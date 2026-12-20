@@ -1,7 +1,7 @@
 {
   "id": "dia_cindy_kosmetik",
-  "npcId": "npc_cindy",
-  "npcName": "Kak Cindy",
+  "npcId": "npc_mbak_maya",
+  "npcName": "Mbak Maya",
   "portrait": "assets/portraits/portrait_penjaga_kosmetik.png",
   "nodes": {
     "start": {
@@ -53,25 +53,56 @@
           "text": "Cuma lihat-lihat etalase dulu Kak Cindy.",
           "next": "just_browsing"
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "buy_skincare": {
       "id": "buy_skincare",
       "speaker": "npc",
       "text": "Pilihan tepat! Melindungi kulit dari matahari sejak muda itu investasi kesehatan jangka panjang.",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "test_product": {
       "id": "test_product",
       "speaker": "npc",
       "text": "Silakan dicoba di punggung tangan! Kulit tetap lembab tanpa harus beli mahal.",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "just_browsing": {
       "id": "just_browsing",
       "speaker": "npc",
       "text": "Santai saja, boleh keliling lihat-lihat varian aroma dan produk lainnya ya!",
-      "next": null
+      "next": null,
+      "expression": "surprised",
+      "playerExpression": "surprised"
     }
-  }
+  },
+  "timeGreetings": {
+    "pagi": "Halo cantik/ganteng, selamat pagi!",
+    "siang": "Siang {player}, mau perawatan?",
+    "sore": "Sore {player}, wajah tetap segar ya!",
+    "malam": "Malam {player}, jaga perawatan kulitmu ya!"
+  },
+  "variedChats": [
+    {
+      "text": "Merawat diri itu tidak harus boros! Pilih perawatan di meja cermin kami untuk menaikkan Penampilan +5 secara instan.",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Penampilan yang rapi dan percaya diri sangat berpengaruh di tahap Pasca-SMA, terutama untuk bidang Marketing & PR!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Jangan lupa pakai sunscreen dan minum cukup air putih setiap hari ya, {player}.",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    }
+  ]
 }

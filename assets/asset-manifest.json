@@ -4,32 +4,32 @@
   "assets": [
     {
       "id": "terrain_plate_hub",
-      "file": "assets/terrain/terrain_plate_hub.png",
+      "file": "assets/terrain/terrain_plate_hub_v7.png",
       "type": "image",
       "status": "ready",
-      "source": "ai-generated-swatch-synthesis",
-      "tool": "Gemini Image Generator + Rule 76 Synthesizer",
-      "generatedAt": "2026-11-08",
+      "source": "v7-expanded-60x32-swatch-synthesis",
+      "tool": "Life Journey v7 Terrain Synthesizer",
+      "generatedAt": "2026-12-17",
       "qa": {
-        "pass": true,
-        "conformanceIoU": {
-          "jalan": 0.8812,
-          "trotoar": 0.8763,
-          "halaman": 0.9867,
-          "rumput": 0.974
-        }
+        "pass": true
       }
     },
     {
       "id": "char_player_m_casual",
       "file": "assets/characters/char_player_m_casual.png",
       "type": "spritesheet",
-      "frameWidth": 32,
+      "frameWidth": 48,
       "frameHeight": 64,
       "frames": {
         "idle_down": 0,
-        "idle_up": 1,
-        "idle_left": 2,
+        "walk_down_l": 1,
+        "walk_down_r": 2,
+        "idle_up": 3,
+        "walk_up_l": 4,
+        "walk_up_r": 5,
+        "idle_left": 6,
+        "walk_left_l": 7,
+        "walk_left_r": 8,
         "idle_right": {
           "mirrorOf": "idle_left"
         }
@@ -39,9 +39,9 @@
         1
       ],
       "status": "ready",
-      "source": "ai-generated",
-      "tool": "Gemini Image Generator",
-      "generatedAt": "2026-11-07",
+      "source": "v7-walkcycle-3x3",
+      "tool": "Gemini Image Generator + v7 Walk-Cycle Builder",
+      "generatedAt": "2026-12-17",
       "qa": {
         "pass": true
       }
@@ -50,12 +50,18 @@
       "id": "char_player_f_casual",
       "file": "assets/characters/char_player_f_casual.png",
       "type": "spritesheet",
-      "frameWidth": 32,
+      "frameWidth": 48,
       "frameHeight": 64,
       "frames": {
         "idle_down": 0,
-        "idle_up": 1,
-        "idle_left": 2,
+        "walk_down_l": 1,
+        "walk_down_r": 2,
+        "idle_up": 3,
+        "walk_up_l": 4,
+        "walk_up_r": 5,
+        "idle_left": 6,
+        "walk_left_l": 7,
+        "walk_left_r": 8,
         "idle_right": {
           "mirrorOf": "idle_left"
         }
@@ -65,9 +71,9 @@
         1
       ],
       "status": "ready",
-      "source": "ai-generated",
-      "tool": "Gemini Image Generator",
-      "generatedAt": "2026-11-07",
+      "source": "v7-walkcycle-3x3",
+      "tool": "Gemini Image Generator + v7 Walk-Cycle Builder",
+      "generatedAt": "2026-12-17",
       "qa": {
         "pass": true
       }
@@ -301,8 +307,12 @@
       "frameWidth": 32,
       "frameHeight": 64,
       "status": "ready",
-      "source": "ai-generated",
-      "tool": "Gemini Image Generator"
+      "source": "v7.6-pixel-rebuild",
+      "tool": "Life Journey v7.6 Pixel NPC Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
     },
     {
       "id": "bg_mainmenu_town",
@@ -3002,11 +3012,14 @@
       "facing": "front",
       "status": "ready",
       "identityVerified": true,
-      "source": "v6-regenerated-clean",
-      "generatedAt": "2026-11-10",
+      "source": "v7.6-pixel-rebuild",
+      "generatedAt": "2026-12-20",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "tool": "Life Journey v7.6 Pixel NPC Builder"
     },
     {
       "id": "npc_sheet_budi_v6",
@@ -3017,8 +3030,8 @@
       "facing": "3-views",
       "status": "ready",
       "identityVerified": true,
-      "source": "v6-regenerated-clean",
-      "generatedAt": "2026-11-10",
+      "source": "v7.6-pixel-rebuild",
+      "generatedAt": "2026-12-20",
       "qa": {
         "pass": true
       },
@@ -3031,6 +3044,107 @@
         "idle_right": {
           "mirrorOf": "idle_left"
         }
+      },
+      "tool": "Life Journey v7.6 Pixel NPC Builder"
+    },
+    {
+      "id": "npc_budi",
+      "file": "assets/npcs/npc_budi.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.6-pixel-rebuild",
+      "tool": "Life Journey v7.6 Pixel NPC Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_siti",
+      "file": "assets/npcs/npc_siti.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.6-pixel-rebuild",
+      "tool": "Life Journey v7.6 Pixel NPC Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_coach_tegar",
+      "file": "assets/npcs/npc_coach_tegar.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.6-pixel-rebuild",
+      "tool": "Life Journey v7.6 Pixel NPC Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_ustadz_farhan",
+      "file": "assets/npcs/npc_ustadz_farhan.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.6-pixel-rebuild",
+      "tool": "Life Journey v7.6 Pixel NPC Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_pak_anto",
+      "file": "assets/npcs/npc_pak_anto.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.6-pixel-rebuild",
+      "tool": "Life Journey v7.6 Pixel NPC Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
       }
     }
   ]

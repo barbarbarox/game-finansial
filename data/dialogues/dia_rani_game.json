@@ -21,25 +21,61 @@
           "text": "Aku lanjut keliling dulu ya Rani.",
           "next": "goodbye"
         }
-      ]
+      ],
+      "expression": "surprised",
+      "playerExpression": "surprised"
     },
     "cheer_rani": {
       "id": "cheer_rani",
       "speaker": "npc",
       "text": "Makasih banyak {player}! Doain ya, nanti kalau menang hadiahnya mau aku tabung di celengan.",
-      "next": null
+      "next": null,
+      "expression": "thinking",
+      "playerExpression": "thinking"
     },
     "budget_advice": {
       "id": "budget_advice",
       "speaker": "npc",
       "text": "Betul banget! Aku cuma alokasikan Rp20.000 per minggu buat hiburan biar kas tetap aman.",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "goodbye": {
       "id": "goodbye",
       "speaker": "npc",
       "text": "Oke {player}, sampai ketemu lagi di sekolah besok!",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     }
-  }
+  },
+  "timeGreetings": {
+    "pagi": "Hai {player}, selamat pagi!",
+    "siang": "Siang {player}!",
+    "sore": "Sore yang cerah ya, {player}!",
+    "malam": "Malam {player}, lampu Kota Harmoni cantik banget ya malam ini!"
+  },
+  "variedChats": [
+    {
+      "text": "Aku suka banget melihat Distrik Timur kota di sore hari! Tidak sabar rasanya lulus SMA dan masuk Universitas Harmoni.",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Tips dariku: membaca buku di Perpustakaan Sekolah menaikkan Kecerdasan lebih cepat daripada belajar sendirian di rumah!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Kamu sudah coba perawatan di Toko Cantik Mbak Maya belum? Penampilan yang rapi sangat membantu saat wawancara kerja nanti lho.",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Kalau malam di dekat taman dan Masjid suka muncul kunang-kunang kecil yang cantik banget!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "defaultMap": "home",
   "defaultSpawn": "kamar_tidur",
   "maps": [
@@ -51,7 +51,52 @@
       "type": "interior",
       "file": "data/maps/game_center.layout.json",
       "openingHoursId": "game_center"
+    },
+    {
+      "id": "gym",
+      "displayName": "Gym Harmoni",
+      "type": "interior",
+      "file": "data/maps/gym.layout.json",
+      "openingHoursId": "gym"
+    },
+    {
+      "id": "masjid",
+      "displayName": "Masjid Al-Harmoni",
+      "type": "interior",
+      "file": "data/maps/masjid.layout.json",
+      "openingHoursId": "masjid"
+    },
+    {
+      "id": "kampus",
+      "displayName": "Universitas Harmoni",
+      "type": "interior",
+      "file": "data/maps/kampus.layout.json",
+      "openingHoursId": "kampus",
+      "postSmaOnly": true
+    },
+    {
+      "id": "kantor",
+      "displayName": "Gedung Perkantoran Harmoni",
+      "type": "interior",
+      "file": "data/maps/kantor.layout.json",
+      "openingHoursId": "kantor",
+      "postSmaOnly": true
+    },
+    {
+      "id": "hunian_kos",
+      "displayName": "Rumah Kos Harmoni",
+      "type": "interior",
+      "file": "data/maps/hunian_kos.layout.json",
+      "openingHoursId": "hunian_kos",
+      "postSmaOnly": true
+    },
+    {
+      "id": "apartemen",
+      "displayName": "Apartemen Studio Harmoni",
+      "type": "interior",
+      "file": "data/maps/apartemen.layout.json",
+      "openingHoursId": "apartemen",
+      "postSmaOnly": true
     }
   ]
 }
-

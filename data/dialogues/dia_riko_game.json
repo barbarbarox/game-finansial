@@ -1,6 +1,6 @@
 {
   "id": "dia_riko_game",
-  "npcId": "npc_riko",
+  "npcId": "npc_operator_game",
   "npcName": "Kak Riko",
   "portrait": "assets/portraits/portrait_penjaga_game.png",
   "nodes": {
@@ -53,25 +53,56 @@
           "text": "Cuma mampir lihat-lihat dulu Kak Riko.",
           "next": "just_looking"
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "play_game": {
       "id": "play_game",
       "speaker": "npc",
       "text": "Ini koin arcadenya! Ingat waktu ya, refreshing boleh tapi tugas sekolah jangan sampai terbengkalai.",
-      "next": null
+      "next": null,
+      "expression": "surprised",
+      "playerExpression": "surprised"
     },
     "watch_tournament": {
       "id": "watch_tournament",
       "speaker": "npc",
       "text": "Pertandingan seru banget! Hiburan gratis sambil belajar strategi tim e-sports sekolah.",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "just_looking": {
       "id": "just_looking",
       "speaker": "npc",
       "text": "Sip, kalau mau mabar atau sewa mesin arcade langsung panggil kasir ya bro!",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     }
-  }
+  },
+  "timeGreetings": {
+    "pagi": "Yo pagi gamer!",
+    "siang": "Siang {player}, siap mabar?",
+    "sore": "Sore! Arena lagi seru nih!",
+    "malam": "Malam! Lampu neon Pixel Arena makin keren kan?"
+  },
+  "variedChats": [
+    {
+      "text": "Main game co-op dengan terkendali di sini melatih Kerja Tim (+5), Komunikasi (+4), dan strategi Kecerdasan (+2) sekaligus!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Tapi ingat prinsip finansial ya: main seperlunya sesuai pos anggaran Hiburan, jangan sampai lupa makan dan nabung!",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Nanti kalau sudah lulus SMA, kamu juga bisa melamar jadi Kru Event & Turnamen sambil kuliah lho!",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    }
+  ]
 }

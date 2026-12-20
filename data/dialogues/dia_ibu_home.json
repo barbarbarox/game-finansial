@@ -24,7 +24,9 @@
           "text": "Aku pamit berangkat sekolah ya Bu.",
           "next": "say_goodbye"
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "allowance_given": {
       "id": "allowance_given",
@@ -54,13 +56,17 @@
           "text": "Terima kasih banyak Bu!",
           "next": "end_conversation"
         }
-      ]
+      ],
+      "expression": "thinking",
+      "playerExpression": "thinking"
     },
     "budget_reminder": {
       "id": "budget_reminder",
       "speaker": "npc",
       "text": "Bagus! Ingat sisihkan tabungan di Celengan Ayam sebelum kamu mulai jajan.",
-      "next": null
+      "next": null,
+      "expression": "proud",
+      "playerExpression": "happy"
     },
     "ask_breakfast": {
       "id": "ask_breakfast",
@@ -81,20 +87,54 @@
           "text": "Nanti saja Bu, terima kasih.",
           "next": null
         }
-      ]
+      ],
+      "expression": "thinking",
+      "playerExpression": "thinking"
     },
     "say_goodbye": {
       "id": "say_goodbye",
       "speaker": "npc",
       "text": "Hati-hati di jalan ya nak! Selalu perhatikan persentase bensin motormu.",
-      "next": null
+      "next": null,
+      "expression": "thinking",
+      "playerExpression": "thinking"
     },
     "end_conversation": {
       "id": "end_conversation",
       "speaker": "npc",
       "text": "Semoga harimu menyenangkan di sekolah!",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     }
   },
-  "portrait": "assets/portraits/portrait_ibu.png"
+  "portrait": "assets/portraits/portrait_ibu.png",
+  "timeGreetings": {
+    "pagi": "Selamat pagi sayang!",
+    "siang": "Baru pulang ya nak?",
+    "sore": "Sore {player}, capek nggak hari ini?",
+    "malam": "Sudah malam nak, jangan begadang ya."
+  },
+  "variedChats": [
+    {
+      "text": "Makan masakan rumah selalu lebih sehat dan hemat lho, {player}. Jangan ragu makan di meja makan kapan saja!",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Ibu senang sekali melihatmu makin mandiri. Setahun lagi kamu lulus SMA, pasti nanti makin dewasa.",
+      "expression": "proud",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Kalau lagi bingung atau lelah, coba mampir ke Masjid Al-Harmoni di sebelah rumah kita. Hati jadi tenang banget.",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Ingat ya, sisihkan uang ke Celengan Ayam di awal bulan supaya tabunganmu terus bertumbuh!",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    }
+  ]
 }

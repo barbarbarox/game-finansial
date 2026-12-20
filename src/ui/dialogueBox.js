@@ -1,16 +1,32 @@
 /**
- * dialogueBox.js — Dialogue System with Character Portraits.
- * Complies with Rule 71 (Dialogue System with Portraits) and Rule 50 (Security).
+ * dialogueBox.js — Anime Portrait Dialogue System with Affinity & Item Gifting (Life Journey v7).
+ *
+ * Features:
+ *  - High-resolution Anime Portraits (384x512, smooth non-pixelated rendering).
+ *  - Live NPC Affinity Stage badge ("♥ Tahap 3 · Kenalan · 30/100") in header.
+ *  - "🎁 Beri Item" gift button right inside dialogue: pick any item from hotbar/backpack
+ *    to gift to the NPC (+30 XP favorite, +15 XP normal, custom warm reaction!).
+ *  - "💬 Ngobrol Santai" varied conversation pool + time-of-day greetings so NPCs feel alive!
+ *  - Daily talk affinity (+10 XP) + Komunikasi (+2) reward (1x/NPC/day).
+ *  - Anti-XSS: textContent only on dynamic data; fixed "Ayah" and "Ibu".
  */
 
 import { getCash, addEntry, createExpenseEntry, createAllowanceEntry } from '../domain/ledger.js';
 import { refuelPercent, refuelAmount } from '../domain/vehicle.js';
 import { addItem } from '../domain/inventory.js';
+import { ITEMS_MAP } from '../domain/itemsCatalog.js';
+import {
+  NPC_REGISTRY, resolveCanonicalNpcId, getNpcAffinity, getAffinityStageInfo,
+  addAffinityPoints, listGiftableItems, giveItemToNPC, XP_PER_STAGE
+} from '../domain/affinity.js';
+import { applyStatGain, ACTIVITY_STAT_GAINS } from '../domain/characterStats.js';
+import { getTimeOfDay } from '../domain/clock.js';
 import { showTimeSkip } from './timeSkip.js';
 import { emit, DOMAIN_EVENTS } from '../domain/events.js';
 
 let dialogueContainer = null;
 let currentDialogue = null;
+let currentNpcId = null;
 let currentNode = null;
 let activeSpeaker = 'npc';
 let isTyping = false;
@@ -18,10 +34,51 @@ let typeInterval = null;
 let currentChoices = [];
 let selectedChoiceIndex = 0;
 let onDialogueClose = null;
+let variedChatCursor = 0;
+let basePlayerPortraitSrc = '';
+let baseNpcPortraitSrc = '';
+let currentPlayerExpression = 'neutral';
+let currentNpcExpression = 'neutral';
 
-/**
- * Ensure dialogue DOM elements are created and mounted.
- */
+const VALID_EXPRESSIONS = new Set(['neutral', 'happy', 'proud', 'surprised', 'thinking']);
+
+function resolveExpressionSrc(baseSrc, expression = 'neutral') {
+  if (!baseSrc) return '';
+  const expr = VALID_EXPRESSIONS.has(expression) ? expression : 'neutral';
+  const m = String(baseSrc).match(/portrait_([a-z0-9_]+)\.png$/i);
+  if (!m) return baseSrc;
+  return `assets/portraits/expressions/${m[1]}_${expr}.png`;
+}
+
+function setPortraitExpression(side, expression = 'neutral') {
+  const expr = VALID_EXPRESSIONS.has(expression) ? expression : 'neutral';
+  const isPlayer = side === 'player';
+  const baseSrc = isPlayer ? basePlayerPortraitSrc : baseNpcPortraitSrc;
+  if (!baseSrc) return;
+
+  const img = document.querySelector(isPlayer ? '#dlg-player-portrait .portrait-img' : '#dlg-npc-portrait .portrait-img');
+  if (!img) return;
+
+  const prev = isPlayer ? currentPlayerExpression : currentNpcExpression;
+  if (isPlayer) currentPlayerExpression = expr;
+  else currentNpcExpression = expr;
+
+  const targetSrc = resolveExpressionSrc(baseSrc, expr);
+  if (img.getAttribute('src') !== targetSrc) {
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = baseSrc;
+    };
+    img.src = targetSrc;
+  }
+
+  if (prev !== expr) {
+    img.classList.remove('expr-pop');
+    void img.offsetWidth;
+    img.classList.add('expr-pop');
+  }
+}
+
 function ensureDialogueDOM() {
   if (dialogueContainer) return dialogueContainer;
 
@@ -35,22 +92,31 @@ function ensureDialogueDOM() {
     <div class="dialogue-backdrop"></div>
     <div class="dialogue-stage">
       <div class="dialogue-portrait-wrap portrait-left" id="dlg-player-portrait">
-        <div class="portrait-box">
+        <div class="portrait-box anime-portrait-box">
           <div class="portrait-img-placeholder">PEMAIN</div>
-          <img class="portrait-img hidden" src="" alt="Player Portrait" />
+          <img class="portrait-img anime-portrait-img hidden" src="" alt="Player Portrait" />
         </div>
       </div>
       <div class="dialogue-portrait-wrap portrait-right" id="dlg-npc-portrait">
-        <div class="portrait-box">
+        <div class="portrait-box anime-portrait-box">
           <div class="portrait-img-placeholder" id="dlg-npc-placeholder">NPC</div>
-          <img class="portrait-img hidden" src="" alt="NPC Portrait" />
+          <img class="portrait-img anime-portrait-img hidden" src="" alt="NPC Portrait" />
         </div>
       </div>
     </div>
     <div class="dialogue-box-container">
+      <div class="dialogue-gift-drawer hidden" id="dlg-gift-drawer"></div>
       <div class="dialogue-choices-menu hidden" id="dlg-choices-menu"></div>
       <div class="dialogue-box" id="dlg-box">
-        <div class="dialogue-nameplate" id="dlg-nameplate">NPC</div>
+        <div class="dialogue-top-strip">
+          <div class="dialogue-nameplate" id="dlg-nameplate">NPC</div>
+          <div class="dialogue-affinity-pill hidden" id="dlg-affinity-pill">♥ Tahap 3 · Kenalan</div>
+          <div class="dialogue-quick-actions" id="dlg-quick-actions">
+            <button type="button" class="dlg-quick-btn" id="dlg-btn-chat" title="Ngobrol variasi topik">💬 Ngobrol</button>
+            <button type="button" class="dlg-quick-btn gift" id="dlg-btn-gift" title="Beri item dari tas untuk tingkatkan keakraban">🎁 Beri Item</button>
+            <button type="button" class="dlg-quick-btn close" id="dlg-btn-close" title="Tutup dialog">✕</button>
+          </div>
+        </div>
         <div class="dialogue-content">
           <p class="dialogue-text" id="dlg-text"></p>
           <span class="dialogue-prompt-hint" id="dlg-prompt-hint">▼ [Spasi / Enter]</span>
@@ -61,16 +127,240 @@ function ensureDialogueDOM() {
 
   document.body.appendChild(dialogueContainer);
 
-  // Setup click & keyboard navigation
   window.addEventListener('keydown', handleDialogueKeydown);
   const dlgBox = document.getElementById('dlg-box');
-  dlgBox.addEventListener('click', handleDialogueAdvance);
+  dlgBox.addEventListener('click', (e) => {
+    if (e.target.closest('.dialogue-quick-actions')) return;
+    handleDialogueAdvance();
+  });
+
+  document.getElementById('dlg-btn-gift').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleGiftDrawer();
+  });
+
+  document.getElementById('dlg-btn-chat').addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerVariedChat();
+  });
+
+  document.getElementById('dlg-btn-close').addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeDialogue();
+  });
 
   return dialogueContainer;
 }
 
+function getStore() {
+  return window.__LJ__?.getStore?.() || window.__GAME__?.registry?.get('store') || null;
+}
+
+function updateAffinityBadge() {
+  const pill = document.getElementById('dlg-affinity-pill');
+  if (!pill) return;
+  const cid = resolveCanonicalNpcId(currentNpcId || currentDialogue?.npcId || '');
+  const meta = NPC_REGISTRY[cid];
+  if (!meta) {
+    pill.classList.add('hidden');
+    return;
+  }
+  const st = getStore()?.getState?.() || {};
+  const aff = getNpcAffinity(st.affinity, cid);
+  const stageInfo = getAffinityStageInfo(aff.stage);
+  pill.textContent = `♥ Tahap ${aff.stage} · ${stageInfo.label} (${aff.xp}/${XP_PER_STAGE})`;
+  pill.style.borderColor = stageInfo.color;
+  pill.classList.remove('hidden');
+}
+
+function triggerVariedChat() {
+  const drawer = document.getElementById('dlg-gift-drawer');
+  if (drawer) drawer.classList.add('hidden');
+
+  const cid = resolveCanonicalNpcId(currentNpcId || currentDialogue?.npcId || '');
+  const store = getStore();
+  const state = store?.getState?.() || {};
+  const phase = getTimeOfDay(state.clock || {});
+
+  const pool = [];
+  if (currentDialogue?.timeGreetings?.[phase]) {
+    const tg = currentDialogue.timeGreetings[phase];
+    pool.push(typeof tg === 'string' ? { text: tg, expression: 'happy', playerExpression: 'happy' } : tg);
+  }
+  if (Array.isArray(currentDialogue?.variedChats)) {
+    currentDialogue.variedChats.forEach((item, idx) => {
+      if (typeof item === 'string') {
+        const cycleExpr = ['happy', 'thinking', 'surprised', 'proud'][idx % 4];
+        pool.push({ text: item, expression: cycleExpr, playerExpression: 'neutral' });
+      } else if (item && item.text) {
+        pool.push(item);
+      }
+    });
+  }
+  if (pool.length === 0) {
+    pool.push(
+      { text: 'Senang sekali bisa mengobrol santai denganmu hari ini, {player}!', expression: 'happy', playerExpression: 'happy' },
+      { text: 'Jangan lupa jaga kesehatan, latih kemampuanmu, dan sisihkan sebagian uang untuk tabungan masa depan ya!', expression: 'thinking', playerExpression: 'neutral' },
+      { text: 'Kalau kamu sudah lulus SMA nanti, Kota Harmoni punya banyak peluang keren di Distrik Timur!', expression: 'proud', playerExpression: 'happy' }
+    );
+  }
+
+  const picked = pool[variedChatCursor % pool.length];
+  variedChatCursor++;
+
+  // Award daily talk affinity (+10 XP) + Komunikasi (+2) once per NPC per day
+  let bonusSuffix = '';
+  if (store && cid && NPC_REGISTRY[cid]) {
+    const cur = store.getState();
+    const day = cur.clock?.day || 1;
+    const affRes = addAffinityPoints(cur.affinity, cid, 10, day, 'talk');
+    if (!affRes.capped && affRes.gained > 0) {
+      const statRes = applyStatGain(cur.stats, ACTIVITY_STAT_GAINS.ngobrol_npc, null, 0);
+      store.setState({ affinity: affRes.affinity, stats: statRes.stats });
+      emit(DOMAIN_EVENTS.AFFINITY_CHANGED, { npcId: cid, ...affRes });
+      emit(DOMAIN_EVENTS.STATS_CHANGED, statRes.stats);
+      bonusSuffix = affRes.stageUp
+        ? `  [♥ Keakraban NAIK ke Tahap ${affRes.newStage}! · +2 🗣️ Komunikasi]`
+        : `  [+10 ♥ Keakraban · +2 🗣️ Komunikasi]`;
+      updateAffinityBadge();
+    }
+  }
+
+  setPortraitExpression('npc', picked.expression || 'happy');
+  setPortraitExpression('player', picked.playerExpression || 'happy');
+  typeDirectLine(currentDialogue?.npcName || NPC_REGISTRY[cid]?.name || 'NPC', `${picked.text}${bonusSuffix}`);
+}
+
+function toggleGiftDrawer() {
+  const drawer = document.getElementById('dlg-gift-drawer');
+  if (!drawer) return;
+
+  if (!drawer.classList.contains('hidden')) {
+    drawer.classList.add('hidden');
+    return;
+  }
+
+  const store = getStore();
+  const state = store?.getState?.() || {};
+  const cid = resolveCanonicalNpcId(currentNpcId || currentDialogue?.npcId || '');
+  const meta = NPC_REGISTRY[cid];
+
+  drawer.replaceChildren();
+
+  const header = document.createElement('div');
+  header.className = 'dlg-gift-header';
+  const title = document.createElement('span');
+  title.textContent = `🎁 Pilih Item untuk Diberikan ke ${meta?.name || 'Karakter'}`;
+  const closeX = document.createElement('button');
+  closeX.type = 'button';
+  closeX.className = 'dlg-gift-close';
+  closeX.textContent = '✕';
+  closeX.addEventListener('click', (e) => {
+    e.stopPropagation();
+    drawer.classList.add('hidden');
+  });
+  header.appendChild(title);
+  header.appendChild(closeX);
+  drawer.appendChild(header);
+
+  const items = listGiftableItems(state.inventory, ITEMS_MAP);
+  if (items.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'dlg-gift-empty';
+    empty.textContent = 'Tasmu sedang kosong. Beli makanan/minuman di Mini Mart atau Kantin dulu untuk dijadikan hadiah!';
+    drawer.appendChild(empty);
+  } else {
+    const list = document.createElement('div');
+    list.className = 'dlg-gift-list';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dlg-gift-item-btn';
+
+      const icon = document.createElement('img');
+      icon.className = 'dlg-gift-icon';
+      icon.src = `assets/items/${item.iconAsset}.png`;
+      icon.alt = item.label;
+
+      const lbl = document.createElement('span');
+      lbl.className = 'dlg-gift-label';
+      lbl.textContent = `${item.label} (×${item.count})`;
+
+      btn.appendChild(icon);
+      btn.appendChild(lbl);
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!store || !cid) return;
+        const cur = store.getState();
+        const day = cur.clock?.day || 1;
+        const res = giveItemToNPC(cur.affinity, cur.inventory, cid, item.itemId, day, ITEMS_MAP);
+        drawer.classList.add('hidden');
+        if (!res.ok) {
+          setPortraitExpression('npc', 'thinking');
+          setPortraitExpression('player', 'surprised');
+          typeDirectLine(meta?.name || 'NPC', res.reason);
+          return;
+        }
+        store.setState({ affinity: res.affinity, inventory: res.inventory });
+        updateAffinityBadge();
+        // v7.5 Live emotional reaction! Favorite gift -> proud (^ ^ blushing!), normal -> happy!
+        setPortraitExpression('npc', res.isFavorite || res.stageUp ? 'proud' : 'happy');
+        setPortraitExpression('player', 'happy');
+        const tag = res.isFavorite ? `★ FAVORIT! +${res.xpGained} ♥` : `+${res.xpGained} ♥`;
+        const stageMsg = res.stageUp ? ` · NAIK KE TAHAP ${res.newStage}!` : '';
+        typeDirectLine(meta?.name || 'NPC', `${res.reaction}  [${tag}${stageMsg}]`);
+      });
+
+      list.appendChild(btn);
+    });
+    drawer.appendChild(list);
+  }
+
+  drawer.classList.remove('hidden');
+}
+
+function typeDirectLine(speakerName, rawText) {
+  const textEl = document.getElementById('dlg-text');
+  const nameplate = document.getElementById('dlg-nameplate');
+  const promptHint = document.getElementById('dlg-prompt-hint');
+  if (!textEl || !nameplate) return;
+
+  nameplate.textContent = speakerName;
+  nameplate.className = 'dialogue-nameplate side-npc';
+
+  const fullText = substituteTokens(rawText);
+  if (currentNode) currentNode._fullText = fullText;
+  textEl.textContent = '';
+  if (promptHint) promptHint.classList.add('hidden');
+  isTyping = true;
+
+  let idx = 0;
+  clearInterval(typeInterval);
+  typeInterval = setInterval(() => {
+    if (idx < fullText.length) {
+      textEl.textContent += fullText[idx];
+      idx++;
+    } else {
+      clearInterval(typeInterval);
+      isTyping = false;
+      onTypingFinished();
+    }
+  }, 18);
+}
+
 function handleDialogueKeydown(e) {
   if (!currentDialogue || dialogueContainer.classList.contains('hidden')) return;
+
+  if (e.key === 'Escape') {
+    const drawer = document.getElementById('dlg-gift-drawer');
+    if (drawer && !drawer.classList.contains('hidden')) {
+      drawer.classList.add('hidden');
+      return;
+    }
+    closeDialogue();
+    return;
+  }
 
   if (currentChoices.length > 0) {
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
@@ -100,19 +390,16 @@ function handleDialogueKeydown(e) {
 
 function handleDialogueAdvance() {
   if (isTyping) {
-    // Fast-skip typewriter
     clearInterval(typeInterval);
     isTyping = false;
     const textEl = document.getElementById('dlg-text');
-    textEl.textContent = currentNode._fullText || '';
+    textEl.textContent = currentNode?._fullText || '';
     onTypingFinished();
     return;
   }
 
-  // If node has choices, wait for choice selection
   if (currentChoices.length > 0) return;
 
-  // Next node or close
   if (currentNode && currentNode.next && currentDialogue.nodes[currentNode.next]) {
     displayNode(currentNode.next);
   } else {
@@ -120,22 +407,16 @@ function handleDialogueAdvance() {
   }
 }
 
-/**
- * Replace tokens in text ({player}, {ibu}, {ayah})
- */
 function substituteTokens(text) {
-  const store = window.__LJ__?.getStore?.();
+  const store = getStore();
   const state = store?.getState?.() || {};
   const char = state.character || {};
-  return text
+  return String(text || '')
     .replace(/{player}/g, char.name || state.playerName || 'Pemain')
-    .replace(/{ibu}/g, char.motherName || state.motherName || 'Ibu')
-    .replace(/{ayah}/g, char.fatherName || state.fatherName || 'Ayah');
+    .replace(/{ibu}/g, 'Ibu')
+    .replace(/{ayah}/g, 'Ayah');
 }
 
-/**
- * Display a dialogue node by id.
- */
 function displayNode(nodeId) {
   const node = currentDialogue.nodes[nodeId];
   if (!node) {
@@ -150,22 +431,23 @@ function displayNode(nodeId) {
   const nameplate = document.getElementById('dlg-nameplate');
   const choicesMenu = document.getElementById('dlg-choices-menu');
   const promptHint = document.getElementById('dlg-prompt-hint');
+  const drawer = document.getElementById('dlg-gift-drawer');
+  if (drawer) drawer.classList.add('hidden');
 
   choicesMenu.classList.add('hidden');
-  choicesMenu.innerHTML = '';
+  choicesMenu.replaceChildren();
   currentChoices = [];
 
-  // Execute node effects if any
   if (node.effects) {
     executeEffects(node.effects);
   }
 
-  const store = window.__LJ__?.getStore?.();
+  const store = getStore();
   const state = store?.getState?.() || {};
   const playerName = state.character?.name || state.playerName || 'Pemain';
-  const npcName = currentDialogue.npcName || 'NPC';
+  const cid = resolveCanonicalNpcId(currentNpcId || currentDialogue.npcId || '');
+  const npcName = NPC_REGISTRY[cid]?.name || currentDialogue.npcName || 'NPC';
 
-  // Update Speaker Highlighting
   const playerWrap = document.getElementById('dlg-player-portrait');
   const npcWrap = document.getElementById('dlg-npc-portrait');
 
@@ -185,8 +467,24 @@ function displayNode(nodeId) {
     playerWrap.classList.remove('speaker-active');
   }
 
-  // Typewriter effect
-  const fullText = substituteTokens(node.text || '');
+  // v7.5 Update facial expressions per dialogue node!
+  const npcExpr = node.expression || (nodeId === 'start' ? 'happy' : 'neutral');
+  const playerExpr = node.playerExpression || (activeSpeaker === 'player' ? 'happy' : 'neutral');
+  setPortraitExpression('npc', npcExpr);
+  setPortraitExpression('player', playerExpr);
+
+  // Dynamic time greeting prefix on 'start' node when configured
+  let rawText = node.text || '';
+  if (nodeId === 'start' && currentDialogue.timeGreetings) {
+    const phase = getTimeOfDay(state.clock || {});
+    const tg = currentDialogue.timeGreetings[phase];
+    const tgText = typeof tg === 'string' ? tg : tg?.text;
+    if (tgText && !rawText.startsWith(tgText)) {
+      rawText = `${tgText} ${rawText}`;
+    }
+  }
+
+  const fullText = substituteTokens(rawText);
   currentNode._fullText = fullText;
   textEl.textContent = '';
   promptHint.classList.add('hidden');
@@ -203,18 +501,16 @@ function displayNode(nodeId) {
       isTyping = false;
       onTypingFinished();
     }
-  }, 22);
+  }, 20);
 }
 
 function onTypingFinished() {
   const promptHint = document.getElementById('dlg-prompt-hint');
 
-  // If node has choices, render them
-  if (currentNode.choices && currentNode.choices.length > 0) {
+  if (currentNode?.choices && currentNode.choices.length > 0) {
     renderChoices(currentNode.choices);
     promptHint.classList.add('hidden');
 
-    // While choices are shown, highlight player (Rule 71 §2)
     const playerWrap = document.getElementById('dlg-player-portrait');
     const npcWrap = document.getElementById('dlg-npc-portrait');
     playerWrap.classList.add('speaker-active');
@@ -226,16 +522,13 @@ function onTypingFinished() {
   }
 }
 
-/**
- * Render choices menu (2–4 options).
- */
 function renderChoices(choices) {
   const choicesMenu = document.getElementById('dlg-choices-menu');
-  choicesMenu.innerHTML = '';
+  choicesMenu.replaceChildren();
   currentChoices = [];
   selectedChoiceIndex = 0;
 
-  const store = window.__LJ__?.getStore?.();
+  const store = getStore();
   const state = store?.getState?.() || {};
   const cash = state.ledger ? getCash(state.ledger) : 0;
 
@@ -292,7 +585,6 @@ function renderChoices(choices) {
     currentChoices.push({ choice, element: btn, disabled });
   });
 
-  // Find first non-disabled choice to highlight
   const firstEnabled = currentChoices.findIndex(c => !c.disabled);
   selectedChoiceIndex = firstEnabled >= 0 ? firstEnabled : 0;
   updateChoiceHighlight();
@@ -302,11 +594,7 @@ function renderChoices(choices) {
 
 function updateChoiceHighlight() {
   currentChoices.forEach((c, idx) => {
-    if (idx === selectedChoiceIndex && !c.disabled) {
-      c.element.classList.add('selected');
-    } else {
-      c.element.classList.remove('selected');
-    }
+    c.element.classList.toggle('selected', idx === selectedChoiceIndex && !c.disabled);
   });
 }
 
@@ -315,23 +603,17 @@ function changeChoiceSelection(dir) {
   let next = selectedChoiceIndex + dir;
   if (next < 0) next = currentChoices.length - 1;
   if (next >= currentChoices.length) next = 0;
-
-  // Skip disabled if possible
   if (currentChoices[next].disabled) {
     next = (next + dir + currentChoices.length) % currentChoices.length;
   }
-
   selectedChoiceIndex = next;
   updateChoiceHighlight();
 }
 
-/**
- * Execute whitelisted effects safely.
- */
 function executeEffects(effects = []) {
   if (!Array.isArray(effects)) return;
 
-  const store = window.__LJ__?.getStore?.();
+  const store = getStore();
   if (!store) return;
   let state = store.getState();
   const hasExplicitRefuel = effects.some(e => e && e.type === 'refuel');
@@ -384,13 +666,9 @@ function executeEffects(effects = []) {
       case 'refuel': {
         const pricePerPercent = state.config?.spbu?.pricePerPercent || 500;
         let res;
-        if (eff.percent !== undefined) {
-          res = refuelPercent(state, eff.percent, pricePerPercent);
-        } else if (eff.amount !== undefined) {
-          res = refuelAmount(state, eff.amount, pricePerPercent);
-        } else {
-          res = refuelPercent(state, 100, pricePerPercent);
-        }
+        if (eff.percent !== undefined) res = refuelPercent(state, eff.percent, pricePerPercent);
+        else if (eff.amount !== undefined) res = refuelAmount(state, eff.amount, pricePerPercent);
+        else res = refuelPercent(state, 100, pricePerPercent);
         if (res) {
           state = { ...state, gasoline: res.newGasoline };
           store.setState({ gasoline: res.newGasoline });
@@ -419,21 +697,50 @@ function executeEffects(effects = []) {
         break;
       }
 
+      case 'open_masjid_prayer': {
+        closeDialogue();
+        document.dispatchEvent(new CustomEvent('lj:openPanel', { detail: { panel: 'masjid' } }));
+        break;
+      }
+
+      case 'add_affinity': {
+        const cid = resolveCanonicalNpcId(eff.npcId || currentNpcId || currentDialogue?.npcId || '');
+        if (cid && NPC_REGISTRY[cid]) {
+          const day = state.clock?.day || 1;
+          const res = addAffinityPoints(state.affinity, cid, eff.points || 10, day, 'choice');
+          state = { ...state, affinity: res.affinity };
+          store.setState({ affinity: res.affinity });
+          emit(DOMAIN_EVENTS.AFFINITY_CHANGED, { npcId: cid, ...res });
+          updateAffinityBadge();
+        }
+        break;
+      }
+
+      case 'add_stats': {
+        if (eff.gains) {
+          const res = applyStatGain(state.stats, eff.gains, state.blessing, 0);
+          state = { ...state, stats: res.stats, blessing: res.blessingState };
+          store.setState({ stats: res.stats, blessing: res.blessingState });
+          emit(DOMAIN_EVENTS.STATS_CHANGED, res.stats);
+        }
+        break;
+      }
+
       case 'start_activity': {
         const actId = eff.activityId;
         if (actId === 'isi_bensin_motor' && !hasExplicitRefuel) {
-          // Fallback refuel 40% only if not already refueled by explicit refuel effect
           const res = refuelPercent(state, 40, state.config?.spbu?.pricePerPercent || 500);
           state = { ...state, gasoline: res.newGasoline };
           store.setState({ gasoline: res.newGasoline });
           emit(DOMAIN_EVENTS.REFUELED, { gasoline: res.newGasoline });
         }
-        const minutes = actId === 'pelajaran_sekolah' ? 120 : (actId === 'main_game' ? 60 : 30);
+        const minutes = actId === 'pelajaran_sekolah' ? 120 : (actId === 'main_game' || actId?.startsWith('gym_') ? 60 : 30);
         showTimeSkip({
           title: `Aktivitas: ${actId}`,
-          minutes: minutes,
+          minutes,
           onComplete: () => {
             if (window.__LJ__) window.__LJ__.advanceTime(minutes, actId);
+            emit(DOMAIN_EVENTS.ACTIVITY_COMPLETED, { activityId: actId });
           }
         });
         break;
@@ -450,6 +757,7 @@ function executeEffects(effects = []) {
       case 'set_flag': {
         if (eff.flagKey) {
           const flags = { ...(state.flags || {}), [eff.flagKey]: eff.value ?? true };
+          state = { ...state, flags };
           store.setState({ flags });
         }
         break;
@@ -471,13 +779,10 @@ function confirmSelectedChoice() {
   if (!chosen || chosen.disabled) return;
 
   const choice = chosen.choice;
-
-  // Execute choice effects
   if (choice.effects) {
     executeEffects(choice.effects);
   }
 
-  // Go to next node or close
   if (choice.next && currentDialogue.nodes[choice.next]) {
     displayNode(choice.next);
   } else {
@@ -485,12 +790,6 @@ function confirmSelectedChoice() {
   }
 }
 
-/**
- * Start a dialogue by id or dialogue object.
- * @param {string|object} dialogueOrId
- * @param {string} [npcId]
- * @param {function} [onClose]
- */
 export async function startDialogue(dialogueOrId, npcId = null, onClose = null) {
   ensureDialogueDOM();
 
@@ -511,79 +810,65 @@ export async function startDialogue(dialogueOrId, npcId = null, onClose = null) 
   }
 
   currentDialogue = dialogue;
+  currentNpcId = resolveCanonicalNpcId(npcId || dialogue.npcId || '');
   onDialogueClose = onClose;
+
+  // Award small daily talk XP when starting conversation with a canonical NPC (once per day)
+  const store = getStore();
+  if (store && currentNpcId && NPC_REGISTRY[currentNpcId]) {
+    const cur = store.getState();
+    const day = cur.clock?.day || 1;
+    const affRes = addAffinityPoints(cur.affinity, currentNpcId, 8, day, 'talk');
+    if (!affRes.capped && affRes.gained > 0) {
+      store.setState({ affinity: affRes.affinity });
+      emit(DOMAIN_EVENTS.AFFINITY_CHANGED, { npcId: currentNpcId, ...affRes });
+    }
+  }
 
   emit(DOMAIN_EVENTS.DIALOGUE_OPENED, {
     dialogueId: typeof dialogueOrId === 'string' ? dialogueOrId : (dialogue?.id || ''),
-    npcId: npcId || ''
+    npcId: currentNpcId || ''
   });
 
   const hotbar = document.getElementById('hud-hotbar');
   if (hotbar) hotbar.style.display = 'none';
 
-  // Set NPC placeholder label
   const npcPlaceholder = document.getElementById('dlg-npc-placeholder');
+  const meta = NPC_REGISTRY[currentNpcId];
   if (npcPlaceholder) {
-    npcPlaceholder.textContent = (dialogue.npcName || npcId || 'NPC').toUpperCase();
+    npcPlaceholder.textContent = (meta?.name || dialogue.npcName || npcId || 'NPC').toUpperCase();
   }
 
-  // Set Player portrait
+  // Player Anime Portrait (v7.5 expression-aware)
   const playerImg = document.querySelector('#dlg-player-portrait .portrait-img');
   const playerPlaceholder = document.querySelector('#dlg-player-portrait .portrait-img-placeholder');
-  const store = window.__LJ__?.getStore?.() || window.__GAME__?.registry?.get('store');
   const state = store?.getState?.() || {};
-  const gender = state.character?.gender;
-  const isFemale = gender === 'f' || gender === 'female';
+  const isFemale = state.character?.gender === 'f' || state.character?.gender === 'female';
   const playerPortraitSrc = isFemale ? 'assets/portraits/portrait_player_f.png' : 'assets/portraits/portrait_player_m.png';
+  basePlayerPortraitSrc = playerPortraitSrc;
+  currentPlayerExpression = 'neutral';
   if (playerImg) {
-    playerImg.src = playerPortraitSrc;
+    playerImg.src = resolveExpressionSrc(playerPortraitSrc, 'neutral');
     playerImg.classList.remove('hidden');
     if (playerPlaceholder) playerPlaceholder.classList.add('hidden');
   }
 
-  // Set NPC portrait if available
+  // NPC Anime Portrait (always canonical v7 anime portrait + v7.5 expressions!)
   const npcImg = document.querySelector('#dlg-npc-portrait .portrait-img');
-  let portraitSrc = dialogue.portrait;
-  if (!portraitSrc) {
-    const portraitMap = {
-      'npc_ibu': 'assets/portraits/portrait_ibu.png',
-      'npc_ayah': 'assets/portraits/portrait_ayah.png',
-      'npc_budi': 'assets/portraits/portrait_teman_l.png',
-      'npc_teman': 'assets/portraits/portrait_teman_l.png',
-      'npc_siti': 'assets/portraits/portrait_teman_p.png',
-      'npc_sri': 'assets/portraits/portrait_penjual_kantin.png',
-      'npc_kantin': 'assets/portraits/portrait_penjual_kantin.png',
-      'npc_penjual': 'assets/portraits/portrait_penjual_kantin.png',
-      'npc_kasir_minimarket': 'assets/portraits/portrait_kasir_minimarket.png',
-      'npc_kasir_mini': 'assets/portraits/portrait_kasir_minimarket.png',
-      'npc_kasir': 'assets/portraits/portrait_kasir_minimarket.png',
-      'npc_cindy': 'assets/portraits/portrait_penjaga_kosmetik.png',
-      'npc_mbak_maya': 'assets/portraits/portrait_penjaga_kosmetik.png',
-      'npc_penjaga_kosmetik': 'assets/portraits/portrait_penjaga_kosmetik.png',
-      'npc_doni': 'assets/portraits/portrait_petugas_spbu.png',
-      'npc_bang_dodi': 'assets/portraits/portrait_petugas_spbu.png',
-      'npc_petugas_spbu': 'assets/portraits/portrait_petugas_spbu.png',
-      'npc_pak_anto': 'assets/portraits/portrait_petugas_spbu.png',
-      'npc_riko': 'assets/portraits/portrait_penjaga_game.png',
-      'npc_operator_game': 'assets/portraits/portrait_penjaga_game.png',
-      'npc_penjaga_game': 'assets/portraits/portrait_penjaga_game.png',
-      'npc_rani': 'assets/portraits/portrait_teman_p.png'
-    };
-    portraitSrc = portraitMap[npcId] || portraitMap[dialogue.npcId];
-  }
-
-  if (portraitSrc) {
-    if (npcImg) {
-      npcImg.src = portraitSrc;
-      npcImg.classList.remove('hidden');
-      if (npcPlaceholder) npcPlaceholder.classList.add('hidden');
-    }
+  const portraitSrc = meta?.portrait || dialogue.portrait;
+  baseNpcPortraitSrc = portraitSrc || '';
+  currentNpcExpression = 'neutral';
+  if (portraitSrc && npcImg) {
+    npcImg.src = resolveExpressionSrc(portraitSrc, 'neutral');
+    npcImg.classList.remove('hidden');
+    if (npcPlaceholder) npcPlaceholder.classList.add('hidden');
   } else {
     if (npcImg) npcImg.classList.add('hidden');
     if (npcPlaceholder) npcPlaceholder.classList.remove('hidden');
   }
 
-  // Show dialogue overlay
+  updateAffinityBadge();
+
   dialogueContainer.classList.remove('hidden');
   dialogueContainer.classList.add('visible');
 
@@ -591,15 +876,16 @@ export async function startDialogue(dialogueOrId, npcId = null, onClose = null) 
   return true;
 }
 
-/**
- * Close dialogue overlay.
- */
 export function closeDialogue() {
   clearInterval(typeInterval);
   isTyping = false;
   currentDialogue = null;
+  currentNpcId = null;
   currentNode = null;
   currentChoices = [];
+
+  const drawer = document.getElementById('dlg-gift-drawer');
+  if (drawer) drawer.classList.add('hidden');
 
   if (dialogueContainer) {
     dialogueContainer.classList.remove('visible');
@@ -616,9 +902,6 @@ export function closeDialogue() {
   }
 }
 
-/**
- * Return current dialogue inspection state for tests & debug.
- */
 export function getDialogueState() {
   if (isTyping) {
     clearInterval(typeInterval);
@@ -631,6 +914,8 @@ export function getDialogueState() {
     active: Boolean(currentDialogue),
     currentNodeId: currentNode?.id || null,
     speaker: activeSpeaker,
+    npcExpression: currentNpcExpression,
+    playerExpression: currentPlayerExpression,
     currentText: currentNode?._fullText || '',
     choices: currentChoices.map(c => ({
       text: c.choice.text,
@@ -655,4 +940,3 @@ export function chooseOption(index) {
   }
   return false;
 }
-

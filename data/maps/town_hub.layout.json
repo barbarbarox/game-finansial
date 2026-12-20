@@ -1,21 +1,72 @@
 {
-  "version": 1,
+  "version": 3,
+  "id": "town_hub",
+  "displayName": "Kota Harmoni",
+  "type": "exterior",
   "terrain": {
     "mode": "plate",
-    "assetId": "terrain_plate_hub"
+    "assetId": "terrain_plate_hub_v7"
   },
   "world": {
-    "widthTiles": 40,
-    "heightTiles": 24,
+    "widthTiles": 60,
+    "heightTiles": 32,
     "tileSize": 32,
     "spawn": {
       "x": 6,
-      "y": 18
+      "y": 27
     },
     "spawns": {
       "default": {
         "x": 6,
-        "y": 18
+        "y": 27
+      },
+      "from_home": {
+        "x": 6,
+        "y": 27
+      },
+      "from_masjid": {
+        "x": 15,
+        "y": 27
+      },
+      "from_school": {
+        "x": 10,
+        "y": 12
+      },
+      "from_minimarket": {
+        "x": 27,
+        "y": 12
+      },
+      "from_kosmetik": {
+        "x": 35,
+        "y": 12
+      },
+      "from_spbu": {
+        "x": 28,
+        "y": 23
+      },
+      "from_gym": {
+        "x": 26,
+        "y": 30
+      },
+      "from_gamecenter": {
+        "x": 35,
+        "y": 30
+      },
+      "from_kampus": {
+        "x": 47,
+        "y": 12
+      },
+      "from_kantor": {
+        "x": 56,
+        "y": 12
+      },
+      "from_kos": {
+        "x": 46,
+        "y": 27
+      },
+      "from_apartemen": {
+        "x": 55,
+        "y": 27
       }
     }
   },
@@ -24,21 +75,21 @@
       "type": "rumput",
       "x": 0,
       "y": 0,
-      "w": 40,
-      "h": 24
+      "w": 60,
+      "h": 32
     },
     {
       "type": "trotoar",
-      "x": 2,
+      "x": 0,
       "y": 14,
-      "w": 36,
-      "h": 3
+      "w": 60,
+      "h": 4
     },
     {
       "type": "jalan",
       "x": 0,
       "y": 15,
-      "w": 40,
+      "w": 60,
       "h": 2
     },
     {
@@ -46,50 +97,37 @@
       "x": 19,
       "y": 0,
       "w": 4,
-      "h": 24
+      "h": 32
     },
     {
       "type": "jalan",
       "x": 20,
       "y": 0,
       "w": 2,
-      "h": 24
+      "h": 32
     },
     {
-      "type": "halaman",
-      "x": 2,
-      "y": 2,
-      "w": 16,
-      "h": 10
+      "type": "trotoar",
+      "x": 39,
+      "y": 0,
+      "w": 4,
+      "h": 32
     },
     {
-      "type": "halaman",
-      "x": 24,
-      "y": 2,
-      "w": 15,
-      "h": 10
-    },
-    {
-      "type": "halaman",
-      "x": 2,
-      "y": 17,
-      "w": 12,
-      "h": 6
-    },
-    {
-      "type": "halaman",
-      "x": 24,
-      "y": 17,
-      "w": 15,
-      "h": 6
+      "type": "jalan",
+      "x": 40,
+      "y": 0,
+      "w": 2,
+      "h": 32
     }
   ],
   "objects": [
     {
       "id": "obj_sekolah",
+      "label": "SMA Negeri 1",
       "assetId": "bld_sekolah",
       "x": 10,
-      "y": 9,
+      "y": 11,
       "layer": "buildings",
       "footprint": {
         "w": 14,
@@ -98,31 +136,70 @@
     },
     {
       "id": "obj_rumah",
+      "label": "Rumah",
       "assetId": "bld_rumah_pemain",
-      "x": 6,
-      "y": 22,
+      "x": 5.5,
+      "y": 26,
       "layer": "buildings",
       "footprint": {
         "w": 9,
-        "h": 3
+        "h": 4
+      }
+    },
+    {
+      "id": "obj_masjid",
+      "label": "Masjid Al-Harmoni",
+      "assetId": "bld_masjid",
+      "x": 15,
+      "y": 26,
+      "layer": "buildings",
+      "footprint": {
+        "w": 7,
+        "h": 4
       }
     },
     {
       "id": "obj_minimarket",
+      "label": "Mini Mart",
       "assetId": "bld_minimarket",
       "x": 27,
-      "y": 8,
+      "y": 11,
       "layer": "buildings",
       "footprint": {
         "w": 8,
-        "h": 3
+        "h": 4
       }
     },
     {
       "id": "obj_kosmetik",
+      "label": "Toko Cantik",
       "assetId": "bld_toko_kosmetik",
-      "x": 35,
-      "y": 8,
+      "x": 35.5,
+      "y": 11,
+      "layer": "buildings",
+      "footprint": {
+        "w": 7,
+        "h": 4
+      }
+    },
+    {
+      "id": "obj_spbu",
+      "label": "SPBU Harmoni",
+      "assetId": "bld_spbu",
+      "x": 28,
+      "y": 22,
+      "layer": "buildings",
+      "footprint": {
+        "w": 10,
+        "h": 3
+      }
+    },
+    {
+      "id": "obj_gym",
+      "label": "Gym Harmoni",
+      "assetId": "bld_gym",
+      "x": 26.5,
+      "y": 29,
       "layer": "buildings",
       "footprint": {
         "w": 7,
@@ -130,25 +207,271 @@
       }
     },
     {
-      "id": "obj_spbu",
-      "assetId": "bld_spbu",
-      "x": 36,
-      "y": 14,
-      "layer": "buildings",
-      "footprint": {
-        "w": 10,
-        "h": 4
-      }
-    },
-    {
       "id": "obj_gamecenter",
+      "label": "Game Center",
       "assetId": "bld_game_center",
-      "x": 30,
-      "y": 22,
+      "x": 35,
+      "y": 29,
       "layer": "buildings",
       "footprint": {
         "w": 8,
         "h": 3
+      }
+    },
+    {
+      "id": "obj_kampus",
+      "label": "Universitas Harmoni",
+      "assetId": "bld_kampus",
+      "postSmaOnly": true,
+      "x": 47.5,
+      "y": 11,
+      "layer": "buildings",
+      "footprint": {
+        "w": 9,
+        "h": 4
+      }
+    },
+    {
+      "id": "obj_kantor",
+      "label": "Gedung Kantor",
+      "assetId": "bld_kantor",
+      "postSmaOnly": true,
+      "x": 56,
+      "y": 11,
+      "layer": "buildings",
+      "footprint": {
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": "obj_hunian_kos",
+      "label": "Rumah Kos",
+      "assetId": "bld_hunian_kos",
+      "postSmaOnly": true,
+      "x": 46.5,
+      "y": 26,
+      "layer": "buildings",
+      "footprint": {
+        "w": 7,
+        "h": 4
+      }
+    },
+    {
+      "id": "obj_apartemen",
+      "label": "Apartemen Studio",
+      "assetId": "bld_apartemen",
+      "postSmaOnly": true,
+      "x": 55,
+      "y": 26,
+      "layer": "buildings",
+      "footprint": {
+        "w": 7,
+        "h": 4
+      }
+    }
+  ],
+  "nightLights": [
+    {
+      "x": 3.8,
+      "y": 24.4,
+      "radius": 88,
+      "color": "#FFD878",
+      "intensity": 0.42,
+      "rect": {
+        "x": 3.0,
+        "y": 23.7,
+        "w": 1.3,
+        "h": 1.1
+      }
+    },
+    {
+      "x": 7.2,
+      "y": 24.4,
+      "radius": 88,
+      "color": "#FFD878",
+      "intensity": 0.42,
+      "rect": {
+        "x": 6.6,
+        "y": 23.7,
+        "w": 1.3,
+        "h": 1.1
+      }
+    },
+    {
+      "x": 15.0,
+      "y": 24.2,
+      "radius": 118,
+      "color": "#FFE088",
+      "intensity": 0.50,
+      "rect": {
+        "x": 12.6,
+        "y": 23.8,
+        "w": 1.1,
+        "h": 1.2
+      }
+    },
+    {
+      "x": 17.0,
+      "y": 24.2,
+      "radius": 88,
+      "color": "#FFE088",
+      "intensity": 0.42,
+      "rect": {
+        "x": 16.3,
+        "y": 23.8,
+        "w": 1.1,
+        "h": 1.2
+      }
+    },
+    {
+      "x": 10.0,
+      "y": 9.8,
+      "radius": 110,
+      "color": "#FFE498",
+      "intensity": 0.35,
+      "rect": {
+        "x": 6.2,
+        "y": 8.6,
+        "w": 2.2,
+        "h": 1.1
+      }
+    },
+    {
+      "x": 13.5,
+      "y": 9.8,
+      "radius": 95,
+      "color": "#FFE498",
+      "intensity": 0.35,
+      "rect": {
+        "x": 12.2,
+        "y": 8.6,
+        "w": 2.2,
+        "h": 1.1
+      }
+    },
+    {
+      "x": 27.0,
+      "y": 9.6,
+      "radius": 125,
+      "color": "#D8F4FF",
+      "intensity": 0.50,
+      "rect": {
+        "x": 24.5,
+        "y": 8.5,
+        "w": 5.0,
+        "h": 1.5
+      }
+    },
+    {
+      "x": 35.5,
+      "y": 9.6,
+      "radius": 105,
+      "color": "#FFD2EC",
+      "intensity": 0.45,
+      "rect": {
+        "x": 33.4,
+        "y": 8.6,
+        "w": 4.2,
+        "h": 1.4
+      }
+    },
+    {
+      "x": 28.0,
+      "y": 20.5,
+      "radius": 135,
+      "color": "#FFF2CC",
+      "intensity": 0.52
+    },
+    {
+      "x": 26.5,
+      "y": 27.2,
+      "radius": 115,
+      "color": "#FFBC70",
+      "intensity": 0.48,
+      "rect": {
+        "x": 23.9,
+        "y": 26.2,
+        "w": 1.8,
+        "h": 1.8
+      }
+    },
+    {
+      "x": 28.8,
+      "y": 27.2,
+      "radius": 95,
+      "color": "#FFBC70",
+      "intensity": 0.44,
+      "rect": {
+        "x": 27.4,
+        "y": 26.2,
+        "w": 1.8,
+        "h": 1.8
+      }
+    },
+    {
+      "x": 35.0,
+      "y": 27.2,
+      "radius": 130,
+      "color": "#B878FF",
+      "intensity": 0.55,
+      "rect": {
+        "x": 32.5,
+        "y": 26.2,
+        "w": 5.0,
+        "h": 1.5
+      }
+    },
+    {
+      "x": 47.5,
+      "y": 9.2,
+      "radius": 120,
+      "color": "#FFE4A0",
+      "intensity": 0.40,
+      "rect": {
+        "x": 44.0,
+        "y": 7.6,
+        "w": 7.0,
+        "h": 1.6
+      }
+    },
+    {
+      "x": 56.0,
+      "y": 8.2,
+      "radius": 125,
+      "color": "#A4DCFF",
+      "intensity": 0.48,
+      "rect": {
+        "x": 54.0,
+        "y": 6.0,
+        "w": 4.0,
+        "h": 3.4
+      }
+    },
+    {
+      "x": 46.5,
+      "y": 24.0,
+      "radius": 100,
+      "color": "#FFD880",
+      "intensity": 0.44,
+      "rect": {
+        "x": 44.0,
+        "y": 22.8,
+        "w": 5.0,
+        "h": 1.4
+      }
+    },
+    {
+      "x": 55.0,
+      "y": 23.4,
+      "radius": 125,
+      "color": "#FFE296",
+      "intensity": 0.48,
+      "rect": {
+        "x": 52.5,
+        "y": 21.0,
+        "w": 5.0,
+        "h": 3.2
       }
     }
   ],
@@ -158,27 +481,27 @@
       "x": -1,
       "y": 0,
       "w": 1,
-      "h": 24
+      "h": 32
     },
     {
       "name": "batas_kanan",
-      "x": 40,
+      "x": 60,
       "y": 0,
       "w": 1,
-      "h": 24
+      "h": 32
     },
     {
       "name": "batas_atas",
       "x": 0,
       "y": -1,
-      "w": 40,
+      "w": 60,
       "h": 1
     },
     {
       "name": "batas_bawah",
       "x": 0,
-      "y": 24,
-      "w": 40,
+      "y": 32,
+      "w": 60,
       "h": 1
     }
   ],
@@ -189,16 +512,31 @@
       "locationId": "rumah",
       "targetMap": "home",
       "targetSpawn": [
-        7,
+        6,
         17
       ],
       "openingHoursId": "home",
-      "x": 6,
-      "y": 21,
+      "x": 4.5,
+      "y": 25.5,
       "w": 2,
       "h": 2,
-      "prompt": "Tekan [E] Masuk Rumah",
-      "panel": "rumah"
+      "prompt": "Tekan [E] Masuk Rumah"
+    },
+    {
+      "id": "int_masjid",
+      "type": "door",
+      "locationId": "masjid",
+      "targetMap": "masjid",
+      "targetSpawn": [
+        11,
+        14
+      ],
+      "openingHoursId": "masjid",
+      "x": 14,
+      "y": 25.5,
+      "w": 2,
+      "h": 2,
+      "prompt": "Tekan [E] Masuk Masjid Al-Harmoni"
     },
     {
       "id": "int_sekolah",
@@ -210,12 +548,11 @@
         19
       ],
       "openingHoursId": "school",
-      "x": 10,
-      "y": 8,
+      "x": 9,
+      "y": 10.5,
       "w": 2,
       "h": 2,
-      "prompt": "Tekan [E] Masuk SMA Negeri 1",
-      "panel": "school"
+      "prompt": "Tekan [E] Masuk SMA Negeri 1"
     },
     {
       "id": "int_minimarket",
@@ -227,12 +564,11 @@
         15
       ],
       "openingHoursId": "minimarket",
-      "x": 27,
-      "y": 7,
+      "x": 26,
+      "y": 10.5,
       "w": 2,
       "h": 2,
-      "prompt": "Tekan [E] Masuk Mini Mart",
-      "panel": "minimarket"
+      "prompt": "Tekan [E] Masuk Mini Mart"
     },
     {
       "id": "int_kosmetik",
@@ -244,12 +580,11 @@
         13
       ],
       "openingHoursId": "toko_kosmetik",
-      "x": 35,
-      "y": 7,
+      "x": 34.5,
+      "y": 10.5,
       "w": 2,
       "h": 2,
-      "prompt": "Tekan [E] Masuk Toko Cantik",
-      "panel": "kosmetik"
+      "prompt": "Tekan [E] Masuk Toko Cantik Kosmetik"
     },
     {
       "id": "int_spbu",
@@ -261,12 +596,27 @@
         15
       ],
       "openingHoursId": "spbu",
-      "x": 36,
-      "y": 13,
+      "x": 27,
+      "y": 21.5,
       "w": 2,
       "h": 2,
-      "prompt": "Tekan [E] Masuk SPBU",
-      "panel": "spbu"
+      "prompt": "Tekan [E] Masuk SPBU Harmoni"
+    },
+    {
+      "id": "int_gym",
+      "type": "door",
+      "locationId": "gym",
+      "targetMap": "gym",
+      "targetSpawn": [
+        11,
+        14
+      ],
+      "openingHoursId": "gym",
+      "x": 25.5,
+      "y": 28.5,
+      "w": 2,
+      "h": 2,
+      "prompt": "Tekan [E] Masuk Gym Harmoni"
     },
     {
       "id": "int_gamecenter",
@@ -278,230 +628,362 @@
         15
       ],
       "openingHoursId": "game_center",
-      "x": 30,
-      "y": 21,
+      "x": 34,
+      "y": 28.5,
       "w": 2,
       "h": 2,
-      "prompt": "Tekan [E] Masuk Game Center",
-      "panel": "gamecenter"
+      "prompt": "Tekan [E] Masuk Pixel Arena Game Center"
+    },
+    {
+      "id": "int_kampus",
+      "type": "door",
+      "locationId": "kampus",
+      "targetMap": "kampus",
+      "targetSpawn": [
+        11,
+        14
+      ],
+      "openingHoursId": "kampus",
+      "postSmaOnly": true,
+      "x": 46.5,
+      "y": 10.5,
+      "w": 2,
+      "h": 2,
+      "prompt": "Tekan [E] Masuk Universitas Harmoni"
+    },
+    {
+      "id": "int_kantor",
+      "type": "door",
+      "locationId": "kantor",
+      "targetMap": "kantor",
+      "targetSpawn": [
+        11,
+        14
+      ],
+      "openingHoursId": "kantor",
+      "postSmaOnly": true,
+      "x": 55,
+      "y": 10.5,
+      "w": 2,
+      "h": 2,
+      "prompt": "Tekan [E] Masuk Gedung Perkantoran"
+    },
+    {
+      "id": "int_hunian_kos",
+      "type": "door",
+      "locationId": "hunian_kos",
+      "targetMap": "hunian_kos",
+      "targetSpawn": [
+        9,
+        13
+      ],
+      "openingHoursId": "hunian_kos",
+      "postSmaOnly": true,
+      "x": 45.5,
+      "y": 25.5,
+      "w": 2,
+      "h": 2,
+      "prompt": "Tekan [E] Masuk Rumah Kos Harmoni"
+    },
+    {
+      "id": "int_apartemen",
+      "type": "door",
+      "locationId": "apartemen",
+      "targetMap": "apartemen",
+      "targetSpawn": [
+        10,
+        14
+      ],
+      "openingHoursId": "apartemen",
+      "postSmaOnly": true,
+      "x": 54,
+      "y": 25.5,
+      "w": 2,
+      "h": 2,
+      "prompt": "Tekan [E] Masuk Apartemen Studio Harmoni"
     }
   ],
   "npcs": [
     {
-      "id": "npc_teman",
+      "id": "npc_budi",
       "name": "Budi",
-      "role": "Teman Sekelas",
-      "assetId": "npc_budi_v6",
-      "color": 7288674,
-      "x": 18,
+      "role": "Sahabat Sekelas",
+      "assetId": "npc_budi",
+      "x": 17,
       "y": 14,
-      "dialog": "Hai! Mau berangkat bareng ke sekolah atau mampir ke kantin dulu?",
-      "choices": [
-        {
-          "id": "kantin",
-          "label": "\ud83c\udf54 Ajak ke Kantin Sekolah",
-          "reply": "Ayo! Di kantin ada nasi uduk enak seharga Rp8.000, pas dan hemat buat sarapan."
-        },
-        {
-          "id": "gamecenter",
-          "label": "\ud83c\udfae Ajak ke Game Center Sore Nanti",
-          "reply": "Boleh aja sesekali refreshing main game, tapi ingat anggaramu jangan sampai jebol ya!"
-        },
-        {
-          "id": "budget",
-          "label": "\ud83d\udcca Tanya Tips Anggaran",
-          "reply": "Buka menu Anggaran di HUD atas, buat pos batas jajan biar nggak bokek sebelum akhir bulan!"
-        },
-        {
-          "id": "bye",
-          "label": "\ud83d\udeb6 Sampai Ketemu di Kelas",
-          "reply": "Siap bro, sampai ketemu di kelas!"
-        }
-      ],
       "dialogId": "dia_budi_school"
     },
     {
       "id": "npc_pak_anto",
       "name": "Pak Anto",
-      "role": "Warga & Penjaga Lingkungan",
-      "assetId": "npc_sheet_vendors",
-      "color": 10100780,
-      "x": 29,
+      "role": "Penjaga Lingkungan Kota",
+      "assetId": "npc_pak_anto",
+      "x": 38,
       "y": 14,
-      "dialog": "Halo nak! Mau isi bensin di SPBU atau belanja kebutuhan di Minimarket?",
-      "choices": [
-        {
-          "id": "spbu",
-          "label": "\u26fd Tanya Lokasi SPBU",
-          "reply": "SPBU ada tepat di sebelah timur. Segera isi bensin bila bar di HUD menunjukkan warna kuning atau merah!"
-        },
-        {
-          "id": "minimarket",
-          "label": "\ud83c\udfea Tips Belanja di Minimarket",
-          "reply": "Minimarket ada di seberang jalan. Belilah barang sesuai kebutuhan pokok, hindari godaan diskon barang yang tidak perlu."
-        },
-        {
-          "id": "bye",
-          "label": "\ud83d\udeb6 Terima kasih Pak Anto!",
-          "reply": "Sama-sama nak, hati-hati menyeberang jalan!"
-        }
-      ],
       "dialogId": "dia_pak_anto_hub"
+    },
+    {
+      "id": "npc_rani",
+      "name": "Rani",
+      "role": "Teman Sekelas",
+      "assetId": "npc_siti",
+      "x": 44,
+      "y": 14,
+      "dialogId": "dia_rani_game"
     }
   ],
   "props": [
     {
-      "id": "tree_sch_1",
-      "assetId": "prop_tree_large",
-      "x": 2,
-      "y": 6
-    },
-    {
-      "id": "tree_sch_2",
-      "assetId": "prop_tree_large",
-      "x": 18,
-      "y": 6
-    },
-    {
-      "id": "tree_sch_3",
-      "assetId": "prop_tree_small",
-      "x": 18,
-      "y": 10
-    },
-    {
-      "id": "tree_home_1",
-      "assetId": "prop_tree_large",
-      "x": 2,
-      "y": 21
-    },
-    {
-      "id": "tree_home_2",
-      "assetId": "prop_tree_small",
-      "x": 12,
-      "y": 21
-    },
-    {
-      "id": "tree_mall_1",
-      "assetId": "prop_tree_large",
-      "x": 24,
-      "y": 6
-    },
-    {
-      "id": "tree_mall_2",
-      "assetId": "prop_tree_small",
-      "x": 39,
-      "y": 6
-    },
-    {
-      "id": "tree_park_1",
-      "assetId": "prop_tree_large",
-      "x": 25,
-      "y": 21
-    },
-    {
-      "id": "tree_park_2",
-      "assetId": "prop_tree_small",
-      "x": 37,
-      "y": 21
-    },
-    {
       "id": "lamp_1",
       "assetId": "prop_street_lamp",
-      "x": 7,
+      "x": 4,
       "y": 14
     },
     {
       "id": "lamp_2",
       "assetId": "prop_street_lamp",
-      "x": 14,
+      "x": 12,
       "y": 14
     },
     {
       "id": "lamp_3",
       "assetId": "prop_street_lamp",
-      "x": 25,
+      "x": 24,
       "y": 14
     },
     {
       "id": "lamp_4",
       "assetId": "prop_street_lamp",
-      "x": 32,
+      "x": 33,
       "y": 14
+    },
+    {
+      "id": "lamp_5",
+      "assetId": "prop_street_lamp",
+      "x": 45,
+      "y": 14
+    },
+    {
+      "id": "lamp_6",
+      "assetId": "prop_street_lamp",
+      "x": 54,
+      "y": 14
+    },
+    {
+      "id": "lamp_7",
+      "assetId": "prop_street_lamp",
+      "x": 8,
+      "y": 17
+    },
+    {
+      "id": "lamp_8",
+      "assetId": "prop_street_lamp",
+      "x": 17,
+      "y": 17
+    },
+    {
+      "id": "lamp_9",
+      "assetId": "prop_street_lamp",
+      "x": 24,
+      "y": 17
+    },
+    {
+      "id": "lamp_10",
+      "assetId": "prop_street_lamp",
+      "x": 36,
+      "y": 17
+    },
+    {
+      "id": "lamp_11",
+      "assetId": "prop_street_lamp",
+      "x": 45,
+      "y": 17
+    },
+    {
+      "id": "lamp_12",
+      "assetId": "prop_street_lamp",
+      "x": 54,
+      "y": 17
+    },
+    {
+      "id": "lamp_13",
+      "assetId": "prop_street_lamp",
+      "x": 11,
+      "y": 27
+    },
+    {
+      "id": "lamp_14",
+      "assetId": "prop_street_lamp",
+      "x": 31,
+      "y": 27
+    },
+    {
+      "id": "tree_1",
+      "assetId": "prop_tree_large",
+      "x": 1,
+      "y": 6
+    },
+    {
+      "id": "tree_2",
+      "assetId": "prop_tree_large",
+      "x": 18,
+      "y": 5
+    },
+    {
+      "id": "tree_3",
+      "assetId": "prop_tree_small",
+      "x": 18,
+      "y": 11
+    },
+    {
+      "id": "tree_4",
+      "assetId": "prop_tree_large",
+      "x": 1,
+      "y": 22
+    },
+    {
+      "id": "tree_5",
+      "assetId": "prop_tree_small",
+      "x": 11,
+      "y": 21
+    },
+    {
+      "id": "tree_6",
+      "assetId": "prop_tree_large",
+      "x": 18,
+      "y": 29
+    },
+    {
+      "id": "tree_7",
+      "assetId": "prop_tree_large",
+      "x": 23,
+      "y": 5
+    },
+    {
+      "id": "tree_8",
+      "assetId": "prop_tree_small",
+      "x": 38,
+      "y": 5
+    },
+    {
+      "id": "tree_9",
+      "assetId": "prop_tree_large",
+      "x": 43,
+      "y": 5
+    },
+    {
+      "id": "tree_10",
+      "assetId": "prop_tree_small",
+      "x": 58,
+      "y": 5
+    },
+    {
+      "id": "tree_11",
+      "assetId": "prop_tree_large",
+      "x": 43,
+      "y": 29
+    },
+    {
+      "id": "tree_12",
+      "assetId": "prop_tree_large",
+      "x": 58,
+      "y": 29
     },
     {
       "id": "bench_1",
       "assetId": "prop_bench",
-      "x": 10,
+      "x": 9,
       "y": 14
     },
     {
       "id": "bench_2",
       "assetId": "prop_bench",
-      "x": 28,
+      "x": 29,
       "y": 14
+    },
+    {
+      "id": "bench_3",
+      "assetId": "prop_bench",
+      "x": 49,
+      "y": 14
+    },
+    {
+      "id": "bench_4",
+      "assetId": "prop_bench",
+      "x": 12,
+      "y": 28
     },
     {
       "id": "bush_1",
       "assetId": "prop_bush",
-      "x": 4,
+      "x": 2,
       "y": 14
     },
     {
       "id": "bush_2",
       "assetId": "prop_bush",
-      "x": 16,
+      "x": 15,
       "y": 14
     },
     {
       "id": "bush_3",
       "assetId": "prop_bush",
-      "x": 22,
+      "x": 23,
       "y": 14
     },
     {
       "id": "bush_4",
       "assetId": "prop_bush",
-      "x": 35,
+      "x": 36,
       "y": 14
     },
     {
-      "id": "trash_1",
-      "assetId": "prop_trashcan",
-      "x": 12,
-      "y": 9
+      "id": "bush_5",
+      "assetId": "prop_bush",
+      "x": 43,
+      "y": 14
     },
     {
-      "id": "trash_2",
-      "assetId": "prop_trashcan",
-      "x": 29,
-      "y": 8
+      "id": "bush_6",
+      "assetId": "prop_bush",
+      "x": 57,
+      "y": 14
+    },
+    {
+      "id": "bush_7",
+      "assetId": "prop_bush",
+      "x": 3,
+      "y": 29
+    },
+    {
+      "id": "bush_8",
+      "assetId": "prop_bush",
+      "x": 16,
+      "y": 29
     },
     {
       "id": "pot_1",
       "assetId": "prop_flowerpot",
-      "x": 4,
-      "y": 21
+      "x": 3,
+      "y": 26
     },
     {
       "id": "pot_2",
       "assetId": "prop_flowerpot",
-      "x": 9,
-      "y": 21
+      "x": 8,
+      "y": 26
     },
     {
       "id": "pot_3",
       "assetId": "prop_flowerpot",
-      "x": 25,
-      "y": 8
+      "x": 12,
+      "y": 26
     },
     {
       "id": "pot_4",
       "assetId": "prop_flowerpot",
-      "x": 33,
-      "y": 8
+      "x": 17,
+      "y": 26
     }
-  ],
-  "id": "town_hub",
-  "displayName": "Pusat Kota Harmoni",
-  "type": "exterior"
+  ]
 }

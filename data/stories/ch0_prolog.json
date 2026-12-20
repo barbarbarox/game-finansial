@@ -1,0 +1,86 @@
+{
+  "id": "ch0_prolog",
+  "number": "Bab 0",
+  "title": "Pagi di Tahun Terakhir SMA",
+  "bgm": "story_warm",
+  "beats": [
+    {
+      "id": "b1",
+      "image": "assets/stories/ch0_scene1_room_{gender}.png",
+      "camera": "zoom_in_slow",
+      "speaker": "Narator",
+      "speakerType": "narrator",
+      "text": "Cahaya matahari pagi menembus tirai kamar. Udara Kota Harmoni terasa sejuk — menandai dimulainya tahun terakhir masa SMA."
+    },
+    {
+      "id": "b2",
+      "image": "assets/stories/ch0_scene1_room_{gender}.png",
+      "speaker": "{player}",
+      "speakerType": "player",
+      "text": "Sudah umur 17 tahun, kelas 12 SMA... Rasanya baru kemarin masuk sekolah, eh setahun lagi sudah harus lulus dan menentukan masa depan."
+    },
+    {
+      "id": "b3",
+      "image": "assets/stories/ch0_scene1_room_{gender}.png",
+      "speaker": "{player}",
+      "speakerType": "player",
+      "text": "Entah nanti aku mau kuliah sambil kerja sambilan atau langsung bekerja dan menyewa tempat tinggal sendiri, semua pasti butuh persiapan sejak hari ini."
+    },
+    {
+      "id": "b4",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "camera": "pan_right",
+      "speaker": "Ibu",
+      "speakerType": "npc",
+      "text": "Pagi, {player}! Ayo sarapan dulu, Ibu sudah siapkan makanan hangat di meja. Hari pertama kelas 12 tidak boleh berangkat dengan perut kosong."
+    },
+    {
+      "id": "b5",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "speaker": "Ayah",
+      "speakerType": "npc",
+      "text": "Betul kata Ibu. Tahun ini penting sekali untukmu, nak. Mulai bulan ini, Ayah dan Ibu percayakan uang saku bulanan Rp1.000.000 supaya kamu belajar mengatur keuangan sendiri."
+    },
+    {
+      "id": "b6",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "speaker": "Ibu",
+      "speakerType": "npc",
+      "text": "Jangan lupa nanti ambil uang sakunya ke Ibu di dapur, susun anggaran, dan sisihkan sebagian ke Celengan Ayam ya. Kalau kamu terbiasa rapi sekarang, nanti saat sudah lulus SMA kamu pasti lebih siap."
+    },
+    {
+      "id": "b7",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "speaker": "{player}",
+      "speakerType": "player",
+      "text": "Siap, Ayah, Ibu! Aku ingin menggunakan tahun terakhir ini sebaik mungkin...",
+      "choices": [
+        {
+          "text": "\"Aku akan rajin belajar dan menabung demi kuliah atau karier terbaik!\"",
+          "effects": { "stats": { "kecerdasan": 2, "finansial": 2 }, "affinity": { "npc_ibu": 10, "npc_ayah": 10 } },
+          "reply": { "speaker": "Ayah", "text": "Bagus sekali tekadmu! Ayah dan Ibu selalu mendoakan langkahmu." }
+        },
+        {
+          "text": "\"Aku juga mau melatih fisik, komunikasi, dan memperluas pertemanan di kota!\"",
+          "effects": { "stats": { "kekuatan": 2, "komunikasi": 2 }, "affinity": { "npc_ibu": 10, "npc_ayah": 10 } },
+          "reply": { "speaker": "Ibu", "text": "Benar sekali nak! Keseimbangan antara ilmu, kesehatan, dan pergaulan baik itu sangat berharga." }
+        }
+      ]
+    },
+    {
+      "id": "b8",
+      "image": "assets/stories/ch0_scene3_town_{gender}.png",
+      "camera": "zoom_out_slow",
+      "speaker": "Narator",
+      "speakerType": "narrator",
+      "text": "Di luar sana, Kota Harmoni terbentang luas — dari SMA Negeri 1, Gym Harmoni, Masjid Al-Harmoni, hingga Distrik Timur tempat Universitas, Perkantoran, dan Hunian masa depan menanti."
+    },
+    {
+      "id": "b9",
+      "image": "assets/stories/ch0_scene3_town_{gender}.png",
+      "speaker": "{player}",
+      "speakerType": "player",
+      "text": "Baiklah! Saatnya memulai langkah pertama. Setiap pilihan, latihan, dan rupiah hari ini akan membentuk masa depanku!"
+    }
+  ]
+}

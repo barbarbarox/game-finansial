@@ -52,22 +52,22 @@ export class NPCManager {
     let textureKey = null;
     let frame = def.frame ?? 0;
 
-    // 0. Explicit assetId match (highest priority, e.g. npc_budi_v6)
+    // 0. Explicit assetId match (highest priority, e.g. npc_budi, npc_sheet_vendors)
     if (def.assetId && scene.textures.exists(def.assetId)) {
       textureKey = def.assetId;
       if (def.assetId === 'npc_sheet_family') {
         frame = def.id === 'npc_ayah' ? 1 : 0;
       } else if (def.assetId === 'npc_sheet_friends') {
-        frame = def.id === 'npc_siti' ? 1 : 0;
+        frame = (def.id === 'npc_siti' || def.id === 'npc_rani') ? 1 : 0;
       } else if (def.assetId === 'npc_sheet_vendors') {
-        if (def.id === 'npc_kasir_minimarket' || def.id === 'npc_kasir') frame = 1;
-        else if (def.id === 'npc_cindy' || def.id === 'npc_penjaga_kosmetik') frame = 2;
-        else if (def.id === 'npc_doni' || def.id === 'npc_petugas_spbu' || def.id === 'npc_pak_anto') frame = 3;
-        else if (def.id === 'npc_riko' || def.id === 'npc_penjaga_game') frame = 4;
-        else frame = 0;
+        if (['npc_kasir_mini', 'npc_kasir_minimarket', 'npc_kasir'].includes(def.id)) frame = 1;
+        else if (['npc_mbak_maya', 'npc_cindy', 'npc_penjaga_kosmetik'].includes(def.id)) frame = 2;
+        else if (['npc_bang_dodi', 'npc_doni', 'npc_petugas_spbu', 'npc_pak_anto'].includes(def.id)) frame = 3;
+        else if (['npc_operator_game', 'npc_riko', 'npc_penjaga_game'].includes(def.id)) frame = 4;
+        else frame = 0; // npc_sri / kantin
       }
-    } else if ((def.id === 'npc_budi' || def.id === 'npc_teman') && scene.textures.exists('npc_budi_v6')) {
-      textureKey = 'npc_budi_v6';
+    } else if ((def.id === 'npc_budi' || def.id === 'npc_teman') && scene.textures.exists('npc_budi')) {
+      textureKey = 'npc_budi';
     } else if (scene.textures.exists(def.id)) {
       textureKey = def.id;
       frame = 0;
@@ -77,31 +77,24 @@ export class NPCManager {
       textureKey = 'npc_ayah';
     } else if ((def.id === 'npc_budi' || def.id === 'npc_teman') && scene.textures.exists('npc_budi')) {
       textureKey = 'npc_budi';
-    } else if (def.id === 'npc_siti' && scene.textures.exists('npc_siti')) {
+    } else if ((def.id === 'npc_siti' || def.id === 'npc_rani') && scene.textures.exists('npc_siti')) {
       textureKey = 'npc_siti';
-    } else if ((def.id === 'npc_kantin' || def.id === 'npc_penjual') && scene.textures.exists('npc_penjual_kantin')) {
+    } else if ((def.id === 'npc_sri' || def.id === 'npc_kantin' || def.id === 'npc_penjual') && scene.textures.exists('npc_penjual_kantin')) {
       textureKey = 'npc_penjual_kantin';
-    } else if ((def.id === 'npc_kasir_minimarket' || def.id === 'npc_kasir') && scene.textures.exists('npc_kasir_minimarket')) {
+    } else if ((def.id === 'npc_kasir_mini' || def.id === 'npc_kasir_minimarket' || def.id === 'npc_kasir') && scene.textures.exists('npc_kasir_minimarket')) {
       textureKey = 'npc_kasir_minimarket';
-    } else if ((def.id === 'npc_cindy' || def.id === 'npc_penjaga_kosmetik') && scene.textures.exists('npc_penjaga_kosmetik')) {
+    } else if ((def.id === 'npc_mbak_maya' || def.id === 'npc_cindy' || def.id === 'npc_penjaga_kosmetik') && scene.textures.exists('npc_penjaga_kosmetik')) {
       textureKey = 'npc_penjaga_kosmetik';
-    } else if ((def.id === 'npc_doni' || def.id === 'npc_petugas_spbu' || def.id === 'npc_pak_anto') && scene.textures.exists('npc_petugas_spbu')) {
+    } else if ((def.id === 'npc_petugas_spbu' || def.id === 'npc_doni' || def.id === 'npc_bang_dodi') && scene.textures.exists('npc_petugas_spbu')) {
       textureKey = 'npc_petugas_spbu';
-    } else if ((def.id === 'npc_riko' || def.id === 'npc_penjaga_game') && scene.textures.exists('npc_penjaga_game')) {
+    } else if (def.id === 'npc_pak_anto' && scene.textures.exists('npc_pak_anto')) {
+      textureKey = 'npc_pak_anto';
+    } else if (def.id === 'npc_coach_tegar' && scene.textures.exists('npc_coach_tegar')) {
+      textureKey = 'npc_coach_tegar';
+    } else if (def.id === 'npc_ustadz_farhan' && scene.textures.exists('npc_ustadz_farhan')) {
+      textureKey = 'npc_ustadz_farhan';
+    } else if ((def.id === 'npc_riko' || def.id === 'npc_penjaga_game' || def.id === 'npc_operator_game') && scene.textures.exists('npc_penjaga_game')) {
       textureKey = 'npc_penjaga_game';
-    } else if (def.assetId && scene.textures.exists(def.assetId)) {
-      textureKey = def.assetId;
-      if (def.assetId === 'npc_sheet_family') {
-        frame = def.id === 'npc_ayah' ? 1 : 0;
-      } else if (def.assetId === 'npc_sheet_friends') {
-        frame = def.id === 'npc_siti' ? 1 : 0;
-      } else if (def.assetId === 'npc_sheet_vendors') {
-        if (def.id === 'npc_kasir_minimarket' || def.id === 'npc_kasir') frame = 1;
-        else if (def.id === 'npc_cindy' || def.id === 'npc_penjaga_kosmetik') frame = 2;
-        else if (def.id === 'npc_doni' || def.id === 'npc_petugas_spbu' || def.id === 'npc_pak_anto') frame = 3;
-        else if (def.id === 'npc_riko' || def.id === 'npc_penjaga_game') frame = 4;
-        else frame = 0;
-      }
     }
 
     if (textureKey) {
@@ -229,6 +222,9 @@ export class NPCManager {
     if (id === 'npc_bang_dodi' || id === 'npc_doni' || id === 'npc_petugas_spbu') return 'dia_doni_spbu';
     if (id === 'npc_pak_anto') return 'dia_pak_anto_hub';
     if (id === 'npc_operator_game' || id === 'npc_riko' || id === 'npc_penjaga_game') return 'dia_riko_game';
+    if (id === 'npc_rani' || id === 'npc_siti') return 'dia_rani_game';
+    if (id === 'npc_coach_tegar') return 'dia_coach_gym';
+    if (id === 'npc_ustadz_farhan') return 'dia_ustadz_masjid';
     return null;
   }
 

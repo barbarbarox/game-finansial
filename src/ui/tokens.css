@@ -2725,3 +2725,1173 @@ body.lj-light .time-bar-track {
   animation: tutorial-hud-glow 1.2s infinite !important;
   border-color: #D9A441 !important;
 }
+
+
+/* ============================================================================
+   LIFE JOURNEY v7 — ERA KEHIDUPAN & CERITA STYLES
+   (16:9 Anime Cutscenes, Anime Portraits, Affinity & Gifts, Status/Skills,
+    Masjid Prayer, Post-SMA Career/Housing, Character Create v7, Story Gallery)
+   ============================================================================ */
+
+/* ── 1. FULL-SCREEN 16:9 ANIME STORY CUTSCENE ENGINE ─────────────────────── */
+.lj-story-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #090e1c;
+  z-index: 12000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  user-select: none;
+  animation: ljFadeIn 0.35s ease;
+}
+
+body.lj-story-active .hud-hotbar-container,
+body.lj-story-active .hud-container,
+body.lj-story-active .tutorial-banner {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@keyframes ljFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lj-story-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.lj-story-cg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto !important;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  will-change: transform, opacity;
+}
+
+.lj-story-cg.active {
+  opacity: 1;
+}
+
+.lj-story-cg.zoom_in_slow.active {
+  animation: ljKenBurnsIn 14s ease-out forwards;
+}
+.lj-story-cg.zoom_out_slow.active {
+  animation: ljKenBurnsOut 14s ease-out forwards;
+}
+.lj-story-cg.pan_right.active {
+  animation: ljKenBurnsPanR 14s ease-in-out forwards;
+}
+.lj-story-cg.pan_left.active {
+  animation: ljKenBurnsPanL 14s ease-in-out forwards;
+}
+
+@keyframes ljKenBurnsIn   { from { transform: scale(1.0); }  to { transform: scale(1.06); } }
+@keyframes ljKenBurnsOut  { from { transform: scale(1.06); } to { transform: scale(1.0); } }
+@keyframes ljKenBurnsPanR { from { transform: scale(1.05) translateX(-1.5%); } to { transform: scale(1.05) translateX(1.5%); } }
+@keyframes ljKenBurnsPanL { from { transform: scale(1.05) translateX(1.5%); }  to { transform: scale(1.05) translateX(-1.5%); } }
+
+.lj-story-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8,14,28,0.45) 0%, rgba(8,14,28,0) 24%, rgba(8,14,28,0.12) 60%, rgba(8,14,28,0.88) 100%);
+  pointer-events: none;
+}
+
+.lj-story-topbar {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.lj-story-chapter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(14, 22, 42, 0.82);
+  border: 1px solid rgba(217, 164, 65, 0.75);
+  border-radius: 999px;
+  padding: 5px 14px;
+  backdrop-filter: blur(6px);
+}
+
+.lj-story-chapter-num {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #121A2E;
+  background: #D9A441;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.lj-story-chapter-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #F7EEDA;
+}
+
+.lj-story-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.lj-story-progress {
+  font-size: 11px;
+  color: #E9D8B4;
+  background: rgba(14, 22, 42, 0.72);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16);
+}
+
+.lj-story-ctrl-btn {
+  background: rgba(18, 26, 46, 0.86);
+  color: #F7EEDA;
+  border: 1px solid rgba(217, 164, 65, 0.55);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.lj-story-ctrl-btn:hover {
+  background: #D9A441;
+  color: #121A2E;
+}
+
+.lj-story-reward-toast {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #D9A441, #F3CA6E);
+  color: #121A2E;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.55);
+  z-index: 20;
+}
+
+.lj-story-choices {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 78%;
+  max-width: 680px;
+  margin: 0 auto 10px auto;
+}
+
+.lj-story-choice-btn {
+  background: rgba(18, 28, 52, 0.94);
+  color: #F7EEDA;
+  border: 2px solid #D9A441;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  transition: all 0.15s ease;
+}
+
+.lj-story-choice-btn:hover {
+  background: #D9A441;
+  color: #121A2E;
+  transform: translateX(4px);
+}
+
+.lj-story-box-wrap {
+  position: relative;
+  z-index: 12;
+  padding: 0 22px 16px 22px;
+}
+
+.lj-story-nameplate {
+  display: inline-block;
+  padding: 4px 16px;
+  border-radius: 8px 8px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: #D9A441;
+  color: #121A2E;
+  margin-left: 14px;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.35);
+}
+
+.lj-story-nameplate.is-player {
+  background: #5B9BD5;
+  color: #0B1324;
+}
+
+.lj-story-textbox {
+  background: rgba(12, 19, 36, 0.88);
+  border: 2px solid rgba(217, 164, 65, 0.8);
+  border-radius: 12px;
+  padding: 14px 20px 16px 20px;
+  min-height: 92px;
+  position: relative;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+}
+
+.lj-story-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #FBF6EA;
+  margin: 0;
+}
+
+.lj-story-text.narrator {
+  font-style: italic;
+  color: #E9D8B4;
+}
+
+.lj-story-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #D9A441;
+  animation: ljBounceHint 1s infinite ease-in-out;
+}
+
+@keyframes ljBounceHint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+.lj-story-log-modal {
+  position: absolute;
+  inset: 28px 60px;
+  background: rgba(12, 19, 36, 0.96);
+  border: 2px solid #D9A441;
+  border-radius: 12px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px;
+}
+
+.lj-story-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #34456B;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  font-weight: 800;
+  color: #D9A441;
+}
+
+.lj-story-log-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lj-story-log-row {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #F7EEDA;
+  background: rgba(255,255,255,0.04);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.lj-story-log-row strong {
+  color: #D9A441;
+}
+
+/* ── 2. ANIME DIALOGUE PORTRAITS, AFFINITY PILL & GIFT DRAWER ────────────── */
+.anime-portrait-box {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 240px !important;
+  height: 320px !important;
+  overflow: visible !important;
+}
+
+.anime-portrait-img {
+  image-rendering: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+@keyframes ljExprPop {
+  0%   { transform: scale(0.97) translateY(3px); }
+  55%  { transform: scale(1.055) translateY(-6px); }
+  100% { transform: scale(1.04) translateY(-4px); }
+}
+
+.anime-portrait-img.expr-pop {
+  animation: ljExprPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dialogue-portrait-wrap.speaker-active .anime-portrait-img {
+  transform: scale(1.04) translateY(-4px);
+  filter: drop-shadow(0 8px 18px rgba(217, 164, 65, 0.35));
+}
+
+.dialogue-portrait-wrap.speaker-inactive .anime-portrait-img {
+  filter: brightness(0.62) saturate(0.8) drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+}
+
+.dialogue-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.dialogue-top-strip .dialogue-nameplate {
+  position: static !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+
+.dialogue-affinity-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: #F7EEDA;
+  background: rgba(18, 28, 52, 0.92);
+  border: 1.5px solid #5B9BD5;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.dialogue-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.dlg-quick-btn {
+  background: #243354;
+  color: #F7EEDA;
+  border: 1px solid #4A608A;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dlg-quick-btn:hover {
+  background: #344975;
+  border-color: #D9A441;
+}
+
+.dlg-quick-btn.gift {
+  background: #3B2848;
+  border-color: #D67BB5;
+  color: #FFD8F0;
+}
+
+.dlg-quick-btn.gift:hover {
+  background: #D67BB5;
+  color: #121A2E;
+}
+
+.dlg-quick-btn.close {
+  padding: 3px 7px;
+  background: #2A2030;
+  border-color: #6B3A42;
+}
+
+.dialogue-gift-drawer {
+  background: rgba(16, 24, 46, 0.97);
+  border: 2px solid #D67BB5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.7);
+}
+
+.dlg-gift-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FFD8F0;
+  margin-bottom: 8px;
+}
+
+.dlg-gift-close {
+  background: transparent;
+  border: none;
+  color: #F7EEDA;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.dlg-gift-empty {
+  font-size: 12px;
+  color: #B8A88A;
+  padding: 4px 0;
+}
+
+.dlg-gift-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 92px;
+  overflow-y: auto;
+}
+
+.dlg-gift-item-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1F2D4D;
+  border: 1px solid #4A608A;
+  color: #F7EEDA;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dlg-gift-item-btn:hover {
+  background: #D9A441;
+  color: #121A2E;
+  border-color: #F7EEDA;
+}
+
+.dlg-gift-icon {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+/* ── 3. HUD v7 AGE / STAGE & MASJID BUFF BADGES ──────────────────────────── */
+.hm-v7-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.hm-v7-stage-badge,
+.hm-v7-buff-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(217, 164, 65, 0.7);
+  background: rgba(18, 26, 46, 0.92);
+  color: #F7EEDA;
+}
+
+.hm-v7-stage-badge.post-sma {
+  background: linear-gradient(135deg, #27584B, #1D3D35);
+  border-color: #52C4B0;
+  color: #D6FFF5;
+}
+
+.hm-v7-buff-badge {
+  background: linear-gradient(135deg, #543D12, #2F210A);
+  border-color: #FFD700;
+  color: #FFE98A;
+}
+
+/* ── 4. CHARACTER CREATION v7 (ANIME LIVE PREVIEW, FIXED AYAH/IBU) ───────── */
+.lj-charcreate-v7 {
+  width: 680px !important;
+  max-width: 94vw;
+}
+
+.cc-v7-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 18px;
+  padding: 14px 18px 18px 18px;
+  align-items: center;
+}
+
+.cc-v7-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, #1E2C4D 0%, #141E36 100%);
+  border: 1.5px solid #3D507A;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.cc-v7-portrait-frame {
+  width: 185px;
+  height: 235px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 35%, #304775, #141D34);
+}
+
+.cc-v7-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto !important;
+}
+
+.cc-v7-age-badge {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #121A2E;
+  background: #D9A441;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.cc-v7-parent-note {
+  margin-top: 5px;
+  font-size: 10px;
+  color: #B8A88A;
+}
+
+.cc-gender-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cc-gender-btn {
+  background: #1B2742;
+  color: #E9D8B4;
+  border: 1.5px solid #34456B;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cc-gender-btn.active {
+  background: #D9A441;
+  color: #121A2E;
+  border-color: #F7EEDA;
+}
+
+.cc-v7-error {
+  font-size: 11px;
+  color: #FF8E7A;
+  background: rgba(192, 76, 60, 0.2);
+  border: 1px solid #C04C3C;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.cc-v7-submit {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px !important;
+  font-size: 13px !important;
+}
+
+/* ── 5. STATUS / 6 SKILLS / AFFINITY / CAREER & HOUSING MODAL ────────────── */
+.lj-status-panel {
+  width: 820px !important;
+  max-width: 95vw;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lj-status-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px 0 16px;
+  border-bottom: 1px solid #34456B;
+}
+
+.lj-status-tab-btn {
+  background: #19243E;
+  color: #B8A88A;
+  border: 1px solid #34456B;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lj-status-tab-btn.active {
+  background: #D9A441;
+  color: #121A2E;
+  border-color: #D9A441;
+}
+
+.lj-status-content {
+  padding: 14px 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.lj-profile-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+}
+
+.lj-id-card {
+  background: #162038;
+  border: 1px solid #34456B;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lj-id-portrait-wrap {
+  width: 140px;
+  height: 175px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 35%, #2D4470, #121A2E);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.lj-id-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto !important;
+}
+
+.lj-id-name {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #F7EEDA;
+}
+
+.lj-id-stage-pill {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #2C416E;
+  color: #E9D8B4;
+  text-align: center;
+}
+
+.lj-id-stage-pill.post-sma {
+  background: #235B4C;
+  color: #C8FFE8;
+}
+
+.lj-id-meta-list {
+  width: 100%;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lj-id-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #B8A88A;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+  padding-bottom: 3px;
+}
+
+.lj-id-meta-row strong {
+  color: #F7EEDA;
+}
+
+.lj-buff-box {
+  width: 100%;
+  margin-top: 10px;
+  background: rgba(217, 164, 65, 0.12);
+  border: 1px solid rgba(217, 164, 65, 0.5);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+
+.lj-buff-head {
+  font-size: 11px;
+  font-weight: 800;
+  color: #FFD700;
+  margin-bottom: 3px;
+}
+
+.lj-buff-body {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #F7EEDA;
+}
+
+.lj-section-heading {
+  font-size: 12px;
+  font-weight: 800;
+  color: #D9A441;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.lj-skills-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lj-skill-row {
+  background: #162038;
+  border: 1px solid #2A3B60;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.lj-skill-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #F7EEDA;
+  margin-bottom: 4px;
+}
+
+.lj-rank-badge {
+  display: inline-block;
+  color: #121A2E;
+  font-weight: 900;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.lj-skill-track {
+  height: 8px;
+  background: #0E1526;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.lj-skill-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.lj-skill-desc {
+  font-size: 10px;
+  color: #A8B4C8;
+}
+
+/* Relations Grid */
+.lj-rel-intro {
+  font-size: 11px;
+  color: #E9D8B4;
+  margin-bottom: 10px;
+  background: rgba(91, 155, 213, 0.12);
+  border-left: 3px solid #5B9BD5;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.lj-rel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.lj-rel-card {
+  display: flex;
+  gap: 10px;
+  background: #162038;
+  border: 1px solid #2C3E66;
+  border-radius: 9px;
+  padding: 8px 10px;
+  align-items: center;
+}
+
+.lj-rel-avatar {
+  width: 56px;
+  height: 72px;
+  object-fit: contain;
+  image-rendering: auto !important;
+  background: radial-gradient(circle, #2A3F6E, #121A2E);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.lj-rel-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.lj-rel-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #F7EEDA;
+}
+
+.lj-rel-stage-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: #121A2E;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.lj-rel-role {
+  font-size: 10px;
+  color: #B8A88A;
+  margin: 2px 0 4px 0;
+}
+
+.lj-rel-bar-track {
+  height: 6px;
+  background: #0D1426;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lj-rel-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.lj-rel-fav {
+  font-size: 10px;
+  color: #9CB2D4;
+  margin-top: 3px;
+}
+
+.lj-rel-location {
+  font-size: 9.5px;
+  color: #7EE0B8;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lj-rel-milestone {
+  font-size: 9.5px;
+  color: #F0CA78;
+  margin-top: 2px;
+}
+
+/* Career & Housing Cards */
+.lj-lifestage-banner {
+  font-size: 11.5px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+
+.lj-lifestage-banner.locked {
+  background: rgba(217, 164, 65, 0.14);
+  border: 1px solid #D9A441;
+  color: #F7EEDA;
+}
+
+.lj-lifestage-banner.unlocked {
+  background: rgba(82, 196, 176, 0.15);
+  border: 1px solid #52C4B0;
+  color: #E2FFF8;
+}
+
+.lj-cards-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.lj-cards-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.lj-option-card {
+  background: #162038;
+  border: 1px solid #30446C;
+  border-radius: 9px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lj-option-card.active {
+  border: 2px solid #52C4B0;
+  background: #172B3A;
+}
+
+.lj-option-card.wide {
+  margin-bottom: 6px;
+}
+
+.lj-opt-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #F7EEDA;
+}
+
+.lj-opt-price {
+  font-size: 11px;
+  font-weight: 800;
+  color: #D9A441;
+}
+
+.lj-opt-desc {
+  font-size: 10.5px;
+  color: #B8C4D8;
+  line-height: 1.35;
+}
+
+.lj-opt-list {
+  list-style: none;
+  padding: 0;
+  margin: 2px 0 4px 0;
+  font-size: 10px;
+  color: #A5D6B7;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── 6. MASJID AL-HARMONI PRAYER MODAL ───────────────────────────────────── */
+.lj-masjid-panel {
+  width: 620px !important;
+  max-width: 94vw;
+}
+
+.lj-masjid-body {
+  padding: 14px 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lj-masjid-status {
+  font-size: 12px;
+  color: #E9D8B4;
+  background: rgba(44, 126, 94, 0.22);
+  border: 1px solid #3B9974;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.lj-masjid-active-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lj-buff-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #18233C;
+  border: 1px solid #34456B;
+  color: #9AA6BC;
+}
+
+.lj-buff-pill.on {
+  background: rgba(217, 164, 65, 0.2);
+  border-color: #FFD700;
+  color: #FFE88E;
+}
+
+.lj-masjid-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.lj-masjid-card {
+  background: #162238;
+  border: 1px solid #2E5258;
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lj-masjid-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #F7EEDA;
+}
+
+.lj-masjid-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: #121A2E;
+  background: #6BBF73;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.lj-masjid-desc {
+  font-size: 11px;
+  color: #C2CEE0;
+  line-height: 1.4;
+}
+
+/* ── 7. MAIN MENU STORY GALLERY MODAL ────────────────────────────────────── */
+.lj-gallery-panel {
+  width: 720px !important;
+  max-width: 94vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lj-gallery-grid {
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.lj-gallery-card {
+  background: #162038;
+  border: 1px solid #34456B;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.lj-gallery-card.locked .lj-gallery-thumb {
+  filter: grayscale(0.9) brightness(0.45);
+}
+
+.lj-gallery-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  image-rendering: auto !important;
+}
+
+.lj-gallery-info {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lj-gallery-num {
+  font-size: 10px;
+  font-weight: 800;
+  color: #D9A441;
+  text-transform: uppercase;
+}
+
+.lj-gallery-info strong {
+  font-size: 13px;
+  color: #F7EEDA;
+}
+
+.lj-gallery-info p {
+  font-size: 11px;
+  color: #B8A88A;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+/* ── 8. v7 COMPACT HUD BUTTONS & STRICT .hidden GUARD ────────────────────── */
+.lj-modal-backdrop {
+  z-index: 5000 !important;
+}
+
+.hud-actions {
+  gap: 5px !important;
+}
+
+.hud-actions .hud-btn {
+  padding: 4px 8px !important;
+  font-size: 10.5px !important;
+  gap: 4px !important;
+}
+
+.hud-mission-pill {
+  min-width: 112px;
+  max-width: 195px;
+}
+
+.lj-story-log-modal.hidden,
+.lj-story-choices.hidden,
+.lj-story-reward-toast.hidden,
+.lj-story-nameplate.hidden,
+.cc-v7-error.hidden,
+.hm-v7-buff-badge.hidden,
+.dialogue-gift-drawer.hidden,
+.dialogue-choices-menu.hidden,
+.dialogue-affinity-pill.hidden,
+.portrait-img.hidden,
+.portrait-img-placeholder.hidden {
+  display: none !important;
+}

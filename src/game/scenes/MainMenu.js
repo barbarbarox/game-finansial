@@ -1,14 +1,18 @@
 /**
- * MainMenu.js — Main menu scene for Life Journey.
- * Fitur:
- * - Visual retro RPG estetis dengan latar kota, bangunan sekolah & rumah, serta karakter SMA.
- * - Tombol Mulai Baru, Lanjutkan, dan Pengaturan yang responsif dan interaktif.
- * - Keyboard navigation (Up/Down/Enter/Space) dan pointer hover/click tanpa bug hitArea.
- * - Anti-XSS & Offline-first.
+ * MainMenu.js — Main menu scene for Life Journey v7 ("Era Kehidupan & Cerita").
+ * Features:
+ *  - Cozy twilight town diorama with glowing streetlamps, fireflies & Masjid/School/Home
+ *  - Detailed Continue button preview (Name, Age, Stage, Day/Month)
+ *  - New "Galeri Cerita (16:9 Anime)" button to replay unlocked story cutscenes anytime
+ *  - Location-aware BGM hook via AudioManager
+ *  - Keyboard + Pointer navigation, Anti-XSS.
  */
 
 import { hasValidSave, loadGame } from '../../state/persistence.js';
 import { createStore } from '../../state/store.js';
+import { STORY_CHAPTERS } from '../../domain/story.js';
+import { playStoryChapter } from '../../ui/storyCutscene.js';
+import { audioManager } from '../audioManager.js';
 
 export class MainMenu extends Phaser.Scene {
   constructor() {
@@ -16,35 +20,32 @@ export class MainMenu extends Phaser.Scene {
     this._buttons = [];
     this._selectedIndex = 0;
     this._cursor = null;
+    this._fireflies = [];
   }
 
   create() {
     const { width, height } = this.scale;
     this._buttons = [];
     this._selectedIndex = 0;
+    this._fireflies = [];
+
+    audioManager.playTrack('main_menu');
 
     const meta = this.cache.json.get('meta') || {
       gameTitle: 'Life Journey',
-      subtitle: 'Simulasi Kehidupan Finansial Siswa SMA',
-      version: '0.1.0-prototype'
+      subtitle: 'Simulasi Kehidupan, Kemampuan & Literasi Finansial',
+      version: '2.0.0-v7'
     };
 
-    // 1. LATAR BELAKANG KOTA ESTETIS (Sky, Road, Buildings, Props, Characters)
     this._createScenicBackground(width, height);
-
-    // 2. HEADER BANNER TITLE CARD
     this._createTitleBanner(width, height, meta);
-
-    // 3. PANEL TOMBOL MENU UTAMA
     this._createMenuPanel(width, height);
 
-    // 4. FOOTER VERSION
-    const versionText = this.add.text(width - 16, height - 14, `v${meta.version || '0.1.0-prototype'} · Life Journey`, {
+    this.add.text(width - 16, height - 14, `v7.0 · Life Journey — Era Kehidupan & Cerita`, {
       font: '11px sans-serif',
       fill: '#B8A88A',
     }).setOrigin(1, 1).setDepth(20);
 
-    // 5. KEYBOARD NAVIGATION
     this.input.keyboard.on('keydown-UP', () => this._moveCursor(-1));
     this.input.keyboard.on('keydown-W', () => this._moveCursor(-1));
     this.input.keyboard.on('keydown-DOWN', () => this._moveCursor(1));
@@ -53,186 +54,171 @@ export class MainMenu extends Phaser.Scene {
     this.input.keyboard.on('keydown-SPACE', () => this._activateSelected());
   }
 
+  update(time) {
+    const sec = time / 1000;
+    for (const f of this._fireflies) {
+      f.dot.x = f.bx + Math.sin(sec * f.sx + f.px) * 18;
+      f.dot.y = f.by + Math.cos(sec * f.sy + f.py) * 12;
+      const blink = Math.max(0, Math.sin(sec * f.sb + f.pb));
+      f.dot.setAlpha(0.15 + 0.85 * blink * blink);
+    }
+  }
+
   _createScenicBackground(width, height) {
-    // Sky gradient (Midnight navy -> Warm dusk horizon)
     const sky = this.add.graphics();
-    sky.fillGradientStyle(0x0F172A, 0x0F172A, 0x2A1F36, 0x382D42, 1);
+    sky.fillGradientStyle(0x0B132B, 0x0B132B, 0x241E3A, 0x3A2942, 1);
     sky.fillRect(0, 0, width, height);
 
-    // Ambient stars in sky
+    // Stars & crescent moon
     const stars = this.add.graphics();
-    stars.fillStyle(0xF7EEDA, 0.4);
+    stars.fillStyle(0xF7EEDA, 0.55);
     const starCoords = [
-      [60, 40], [140, 70], [240, 30], [350, 60], [620, 45],
-      [730, 80], [840, 35], [910, 65], [180, 110], [800, 120]
+      [55, 36], [135, 65], [235, 28], [345, 58], [625, 42],
+      [735, 76], [845, 32], [912, 62], [175, 108], [805, 118],
+      [485, 22], [545, 62], [685, 30]
     ];
     for (const [sx, sy] of starCoords) {
       stars.fillRect(sx, sy, 2, 2);
     }
+    stars.fillStyle(0xFFEFA8, 0.9);
+    stars.fillCircle(865, 58, 16);
+    stars.fillStyle(0x0B132B, 1);
+    stars.fillCircle(873, 53, 14);
 
-    // Ground: Sidewalk curb & Road asphalt
+    // Sidewalk & road
     const ground = this.add.graphics();
-    // Sidewalk layer (y: 400 - 450)
     ground.fillStyle(0x28344F, 1);
-    ground.fillRect(0, 400, width, 50);
-    ground.fillStyle(0x34456B, 1);
-    ground.fillRect(0, 400, width, 3); // Curb line
-
-    // Road layer (y: 450 - 540)
+    ground.fillRect(0, 405, width, 45);
+    ground.fillStyle(0x3D4F7A, 1);
+    ground.fillRect(0, 405, width, 3);
     ground.fillStyle(0x162038, 1);
     ground.fillRect(0, 450, width, 90);
-    // Road dashed stripes
-    ground.fillStyle(0xD9A441, 0.7);
+    ground.fillStyle(0xD9A441, 0.72);
     for (let rx = 20; rx < width; rx += 60) {
       ground.fillRect(rx, 492, 36, 4);
     }
 
-    // Background Buildings
-    const groundY = 405;
+    const groundY = 408;
 
-    // Sekolah di sisi kiri
+    // Scenic Buildings: Sekolah (left), Masjid (mid-left), Rumah (right), Apartemen silhouette (mid-right)
     if (this.textures.exists('bld_sekolah')) {
-      const bldSekolah = this.add.image(130, groundY, 'bld_sekolah')
-        .setOrigin(0.5, 1.0)
-        .setScale(0.82)
-        .setAlpha(0.9)
-        .setDepth(2);
+      this.add.image(118, groundY, 'bld_sekolah').setOrigin(0.5, 1.0).setScale(0.68).setAlpha(0.92).setDepth(2);
     }
-
-    // Rumah Pemain di sisi kanan
+    if (this.textures.exists('bld_masjid')) {
+      this.add.image(270, groundY, 'bld_masjid').setOrigin(0.5, 1.0).setScale(0.66).setAlpha(0.92).setDepth(2);
+    }
+    if (this.textures.exists('bld_apartemen')) {
+      this.add.image(700, groundY, 'bld_apartemen').setOrigin(0.5, 1.0).setScale(0.66).setAlpha(0.9).setDepth(2);
+    }
     if (this.textures.exists('bld_rumah_pemain')) {
-      const bldRumah = this.add.image(835, groundY, 'bld_rumah_pemain')
-        .setOrigin(0.5, 1.0)
-        .setScale(0.85)
-        .setAlpha(0.9)
-        .setDepth(2);
+      this.add.image(855, groundY, 'bld_rumah_pemain').setOrigin(0.5, 1.0).setScale(0.75).setAlpha(0.92).setDepth(2);
     }
 
-    // Pepohonan dekoratif
     if (this.textures.exists('prop_tree_large')) {
-      this.add.image(285, groundY, 'prop_tree_large').setOrigin(0.5, 1.0).setDepth(3);
-      this.add.image(690, groundY, 'prop_tree_large').setOrigin(0.5, 1.0).setDepth(3);
-    }
-    if (this.textures.exists('prop_tree_small')) {
-      this.add.image(35, groundY, 'prop_tree_small').setOrigin(0.5, 1.0).setDepth(3);
-      this.add.image(925, groundY, 'prop_tree_small').setOrigin(0.5, 1.0).setDepth(3);
+      this.add.image(35, groundY, 'prop_tree_large').setOrigin(0.5, 1.0).setDepth(3);
+      this.add.image(930, groundY, 'prop_tree_large').setOrigin(0.5, 1.0).setDepth(3);
     }
 
-    // Lampu jalan dengan pendaran cahaya hangat
+    // Glowing Streetlamps
     if (this.textures.exists('prop_street_lamp')) {
-      const lampLeft = this.add.image(45, groundY, 'prop_street_lamp').setOrigin(0.5, 1.0).setDepth(4);
-      const lampRight = this.add.image(915, groundY, 'prop_street_lamp').setOrigin(0.5, 1.0).setDepth(4);
-
-      // Light glow
+      const lampXs = [55, 295, 665, 905];
       const glow = this.add.graphics().setDepth(3);
-      glow.fillStyle(0xFDF6B2, 0.12);
-      glow.fillCircle(45, groundY - 45, 36);
-      glow.fillCircle(915, groundY - 45, 36);
+      for (const lx of lampXs) {
+        this.add.image(lx, groundY + 4, 'prop_street_lamp').setOrigin(0.5, 1.0).setDepth(4);
+        glow.fillStyle(0xFFD97D, 0.16);
+        glow.fillCircle(lx, groundY - 40, 44);
+        glow.fillStyle(0xFFEFA8, 0.25);
+        glow.fillCircle(lx, groundY - 40, 18);
+      }
     }
 
-    // Karakter Siswa SMA (Budi & Siswi) berdiri di trotoar
+    // Characters standing on sidewalk using crisp v7 frame 0
     if (this.textures.exists('char_player_m_casual')) {
-      const charM = this.add.sprite(220, groundY + 24, 'char_player_m_casual', 0)
-        .setOrigin(0.5, 1.0)
-        .setScale(1.25)
-        .setDepth(5);
-
-      // Subtle breathing idle animation
-      this.tweens.add({
-        targets: charM,
-        y: groundY + 21,
-        duration: 1200,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut'
-      });
+      const charM = this.add.sprite(195, groundY + 26, 'char_player_m_casual', 0)
+        .setOrigin(0.5, 1.0).setScale(1.2).setDepth(5);
+      this.tweens.add({ targets: charM, y: groundY + 23, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    if (this.textures.exists('char_player_f_casual')) {
+      const charF = this.add.sprite(775, groundY + 26, 'char_player_f_casual', 0)
+        .setOrigin(0.5, 1.0).setScale(1.2).setDepth(5);
+      this.tweens.add({ targets: charF, y: groundY + 23, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 200 });
     }
 
-    if (this.textures.exists('char_player_f_casual')) {
-      const charF = this.add.sprite(750, groundY + 24, 'char_player_f_casual', 0)
-        .setOrigin(0.5, 1.0)
-        .setScale(1.25)
-        .setDepth(5);
-
-      this.tweens.add({
-        targets: charF,
-        y: groundY + 21,
-        duration: 1300,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-        delay: 200
+    // Gentle glowing night fireflies
+    for (let i = 0; i < 16; i++) {
+      const bx = 40 + Math.random() * (width - 80);
+      const by = 220 + Math.random() * 195;
+      const dot = this.add.circle(bx, by, 2 + Math.random() * 1.5, 0xE8FF8A, 0.7).setDepth(6);
+      this._fireflies.push({
+        dot, bx, by,
+        sx: 0.5 + Math.random() * 0.6,
+        sy: 0.4 + Math.random() * 0.5,
+        sb: 1.2 + Math.random() * 1.3,
+        px: Math.random() * 6.28,
+        py: Math.random() * 6.28,
+        pb: Math.random() * 6.28
       });
     }
   }
 
   _createTitleBanner(width, height, meta) {
     const bannerX = width / 2;
-    const bannerY = 82;
-    const bannerW = 540;
-    const bannerH = 100;
+    const bannerY = 66;
+    const bannerW = 560;
+    const bannerH = 92;
 
-    // Outer card
-    const bannerBg = this.add.rectangle(bannerX, bannerY, bannerW, bannerH, 0x121A2E, 0.94)
-      .setOrigin(0.5)
-      .setStrokeStyle(2, 0xD9A441, 1)
-      .setDepth(10);
+    this.add.rectangle(bannerX, bannerY, bannerW, bannerH, 0x121A2E, 0.94)
+      .setOrigin(0.5).setStrokeStyle(2, 0xD9A441, 1).setDepth(10);
 
-    // Top Category Tag
-    const tag = this.add.text(bannerX, bannerY - 32, 'SIMULASI LITERASI FINANSIAL SISWA SMA', {
-      font: 'bold 11px sans-serif',
+    this.add.text(bannerX, bannerY - 30, 'SIMULASI KEHIDUPAN · KEMAMPUAN · LITERASI FINANSIAL', {
+      font: 'bold 10px sans-serif',
       fill: '#D9A441',
-      letterSpacing: 1
     }).setOrigin(0.5).setDepth(11);
 
-    // Main Title
-    const titleText = this.add.text(bannerX, bannerY - 4, meta.gameTitle || 'Life Journey', {
-      font: 'bold 36px sans-serif',
+    this.add.text(bannerX, bannerY - 3, meta.gameTitle || 'Life Journey', {
+      font: 'bold 34px sans-serif',
       fill: '#F7EEDA',
       stroke: '#121A2E',
       strokeThickness: 5,
     }).setOrigin(0.5).setDepth(11);
 
-    // Subtitle
-    const subtitleText = this.add.text(bannerX, bannerY + 28, 'Rencanakan · Belanja Bijak · Tabung Masa Depan', {
-      font: '13px sans-serif',
+    this.add.text(bannerX, bannerY + 26, 'Dari Bangku SMA Menuju Karier, Kuliah & Kemandirian Masa Depan', {
+      font: '12px sans-serif',
       fill: '#B8A88A',
     }).setOrigin(0.5).setDepth(11);
   }
 
   _createMenuPanel(width, height) {
     const panelX = width / 2;
-    const panelY = 300;
-    const panelW = 360;
-    const panelH = 250;
+    const panelY = 296;
+    const panelW = 376;
+    const panelH = 294;
 
-    // Background Card
-    const panelBg = this.add.rectangle(panelX, panelY, panelW, panelH, 0x121A2E, 0.95)
-      .setOrigin(0.5)
-      .setStrokeStyle(2, 0x34456B, 1)
-      .setDepth(10);
+    this.add.rectangle(panelX, panelY, panelW, panelH, 0x121A2E, 0.95)
+      .setOrigin(0.5).setStrokeStyle(2, 0x34456B, 1).setDepth(10);
 
-    // Panel Top Decorative Line
-    const decoLine = this.add.rectangle(panelX, panelY - panelH / 2 + 18, panelW - 40, 1, 0x34456B, 1)
-      .setOrigin(0.5)
-      .setDepth(11);
+    this.add.rectangle(panelX, panelY - panelH / 2 + 16, panelW - 40, 1, 0x34456B, 1)
+      .setOrigin(0.5).setDepth(11);
 
-    const panelLabel = this.add.text(panelX, panelY - panelH / 2 + 10, 'PILIH MENU', {
+    this.add.text(panelX, panelY - panelH / 2 + 10, 'MENU UTAMA', {
       font: 'bold 10px sans-serif',
       fill: '#D9A441',
       backgroundColor: '#121A2E',
       padding: { x: 8, y: 0 }
     }).setOrigin(0.5).setDepth(12);
 
-    // Check save state
     const hasSave = hasValidSave();
     let saveInfoText = '(Belum ada data tersimpan)';
+    let savedState = null;
     if (hasSave) {
       const saved = loadGame();
-      if (saved.success && saved.state?.clock) {
-        saveInfoText = `Tersimpan: Bulan ${saved.state.clock.month || 1} · Hari ${saved.state.clock.day || 1}`;
-      } else {
-        saveInfoText = 'Tersedia data simpanan';
+      if (saved.success && saved.state) {
+        savedState = saved.state;
+        const nm = savedState.character?.name || 'Pemain';
+        const age = savedState.lifeStage?.age || 17;
+        const stg = savedState.lifeStage?.stage === 'post_sma' ? 'Pasca-SMA' : 'SMA';
+        const clk = savedState.clock || {};
+        saveInfoText = `${nm} · ${age} Thn (${stg}) · Bln ${clk.month || 1} Hari ${clk.day || 1}`;
       }
     }
 
@@ -240,7 +226,7 @@ export class MainMenu extends Phaser.Scene {
       {
         id: 'new',
         label: 'Mulai Petualangan Baru',
-        sublabel: 'Buat karakter & mulai bulan 1',
+        sublabel: 'Buat karakter, tonton Prolog Anime 16:9 & mulai SMA',
         action: () => this._startNew(),
         enabled: true,
         primary: true,
@@ -254,32 +240,38 @@ export class MainMenu extends Phaser.Scene {
         primary: false,
       },
       {
+        id: 'gallery',
+        label: 'Galeri Cerita (Story 16:9)',
+        sublabel: 'Tonton ulang adegan cerita anime yang sudah terbuka',
+        action: () => this._openStoryGallery(savedState),
+        enabled: true,
+        primary: false,
+      },
+      {
         id: 'settings',
         label: 'Pengaturan & Bantuan',
-        sublabel: 'Audio, petunjuk singkat, & kredit',
+        sublabel: 'Audio BGM/SFX, tema, panduan singkat & kredit',
         action: () => this._openSettings(),
         enabled: true,
         primary: false,
       },
     ];
 
-    const startY = panelY - 55;
-    const btnGap = 64;
+    const startY = panelY - 88;
+    const btnGap = 60;
 
     buttonDefs.forEach((def, i) => {
       this._addButton(panelX, startY + i * btnGap, def, i);
     });
 
-    // Cursor Indicator (Animated Arrow)
-    this._cursor = this.add.text(panelX - 170, startY, '►', {
-      font: 'bold 18px sans-serif',
+    this._cursor = this.add.text(panelX - 176, startY, '►', {
+      font: 'bold 17px sans-serif',
       fill: '#D9A441'
     }).setOrigin(0.5).setDepth(15);
 
-    // Gentle cursor bounce tween
     this.tweens.add({
       targets: this._cursor,
-      x: panelX - 164,
+      x: panelX - 170,
       duration: 450,
       yoyo: true,
       repeat: -1,
@@ -290,83 +282,54 @@ export class MainMenu extends Phaser.Scene {
   }
 
   _addButton(x, y, def, index) {
-    const btnW = 310;
-    const btnH = 50;
+    const btnW = 326;
+    const btnH = 48;
     const enabled = def.enabled;
 
-    // Background Card
-    let bgColor = enabled ? (def.primary ? 0x2A3654 : 0x1F2A44) : 0x161E2E;
-    let strokeColor = enabled ? (def.primary ? 0xD9A441 : 0x34456B) : 0x26334D;
+    const bgColor = enabled ? (def.primary ? 0x2A3654 : 0x1F2A44) : 0x161E2E;
+    const strokeColor = enabled ? (def.primary ? 0xD9A441 : 0x34456B) : 0x26334D;
 
     const bg = this.add.rectangle(x, y, btnW, btnH, bgColor)
-      .setOrigin(0.5)
-      .setStrokeStyle(enabled ? (def.primary ? 2 : 1) : 1, strokeColor, 1)
-      .setDepth(11);
+      .setOrigin(0.5).setStrokeStyle(enabled ? (def.primary ? 2 : 1) : 1, strokeColor, 1).setDepth(11);
 
-    // Primary Tag / Action Indicator
     const prefix = enabled ? '▶  ' : '   ';
-
-    // Main Text
-    const text = this.add.text(x - btnW / 2 + 18, y - 9, `${prefix}${def.label}`, {
-      font: 'bold 14px sans-serif',
+    const text = this.add.text(x - btnW / 2 + 16, y - 9, `${prefix}${def.label}`, {
+      font: 'bold 13px sans-serif',
       fill: enabled ? (def.primary ? '#D9A441' : '#F7EEDA') : '#64748B',
     }).setOrigin(0, 0.5).setDepth(12);
 
-    // Subtitle Text
-    const subtext = this.add.text(x - btnW / 2 + 18, y + 11, def.sublabel, {
+    const subtext = this.add.text(x - btnW / 2 + 16, y + 10, def.sublabel, {
       font: '10px sans-serif',
       fill: enabled ? '#B8A88A' : '#475569',
     }).setOrigin(0, 0.5).setDepth(12);
 
-    // Invisible Hit Zone covering the full button
     const hitZone = this.add.rectangle(x, y, btnW, btnH, 0x000000, 0)
-      .setOrigin(0.5)
-      .setDepth(14);
+      .setOrigin(0.5).setDepth(14);
 
     if (enabled) {
       hitZone.setInteractive({ useHandCursor: true });
-
       hitZone.on('pointerover', () => {
         this._selectedIndex = index;
         this._updateButtonHighlight();
       });
-
       hitZone.on('pointerdown', () => {
         this._clickFeedback(bg, () => def.action());
       });
     }
 
-    this._buttons.push({
-      bg,
-      text,
-      subtext,
-      hitZone,
-      def,
-      enabled,
-      x,
-      y
-    });
+    this._buttons.push({ bg, text, subtext, hitZone, def, enabled, x, y });
   }
 
   _clickFeedback(bg, callback) {
-    // Quick punch animation on click
     this.tweens.add({
-      targets: bg,
-      scaleX: 0.98,
-      scaleY: 0.96,
-      duration: 60,
-      yoyo: true,
-      onComplete: () => {
-        if (callback) callback();
-      }
+      targets: bg, scaleX: 0.98, scaleY: 0.96, duration: 60, yoyo: true,
+      onComplete: () => { if (callback) callback(); }
     });
   }
 
   _moveCursor(dir) {
     let idx = this._selectedIndex + dir;
-    while (idx >= 0 && idx < this._buttons.length && !this._buttons[idx].enabled) {
-      idx += dir;
-    }
+    while (idx >= 0 && idx < this._buttons.length && !this._buttons[idx].enabled) idx += dir;
     if (idx >= 0 && idx < this._buttons.length && this._buttons[idx].enabled) {
       this._selectedIndex = idx;
       this._updateButtonHighlight();
@@ -377,7 +340,6 @@ export class MainMenu extends Phaser.Scene {
     this._buttons.forEach((btn, i) => {
       if (!btn.enabled) return;
       const isSelected = i === this._selectedIndex;
-
       if (isSelected) {
         btn.bg.setFillStyle(0xD9A441, 1);
         btn.bg.setStrokeStyle(2, 0xF7EEDA, 1);
@@ -393,23 +355,15 @@ export class MainMenu extends Phaser.Scene {
       }
     });
 
-    // Move cursor arrow to selected button
     const selBtn = this._buttons[this._selectedIndex];
     if (selBtn && this._cursor) {
-      this.tweens.add({
-        targets: this._cursor,
-        y: selBtn.y,
-        duration: 100,
-        ease: 'Cubic.easeOut'
-      });
+      this.tweens.add({ targets: this._cursor, y: selBtn.y, duration: 100, ease: 'Cubic.easeOut' });
     }
   }
 
   _activateSelected() {
     const btn = this._buttons[this._selectedIndex];
-    if (btn?.enabled) {
-      this._clickFeedback(btn.bg, () => btn.def.action());
-    }
+    if (btn?.enabled) this._clickFeedback(btn.bg, () => btn.def.action());
   }
 
   _startNew() {
@@ -423,6 +377,91 @@ export class MainMenu extends Phaser.Scene {
       this.game.registry.set('store', store);
       this.scene.start('World');
     }
+  }
+
+  _openStoryGallery(savedState) {
+    const container = document.getElementById('ui-container') || document.body;
+    const existing = container.querySelector('.lj-gallery-backdrop');
+    if (existing) existing.remove();
+
+    const unlocked = new Set(savedState?.story?.unlockedGallery || ['ch0_prolog']);
+    unlocked.add('ch0_prolog'); // Prolog preview always watchable from Gallery!
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'lj-modal-backdrop lj-gallery-backdrop';
+
+    const modal = document.createElement('div');
+    modal.className = 'lj-panel lj-gallery-panel';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'panel-header';
+    const title = document.createElement('h2');
+    title.className = 'panel-title';
+    title.textContent = '🎬 Galeri Cerita Anime (16:9)';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-close';
+    closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', () => backdrop.remove());
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    modal.appendChild(header);
+
+    const grid = document.createElement('div');
+    grid.className = 'lj-gallery-grid';
+
+    STORY_CHAPTERS.forEach(ch => {
+      const isOpen = unlocked.has(ch.id);
+      const card = document.createElement('div');
+      card.className = `lj-gallery-card ${isOpen ? '' : 'locked'}`;
+
+      const thumb = document.createElement('img');
+      thumb.className = 'lj-gallery-thumb';
+      thumb.src = ch.thumbnail;
+      thumb.alt = ch.title;
+
+      const info = document.createElement('div');
+      info.className = 'lj-gallery-info';
+      const num = document.createElement('span');
+      num.className = 'lj-gallery-num';
+      num.textContent = ch.number;
+      const ttl = document.createElement('strong');
+      ttl.textContent = ch.title;
+      const sub = document.createElement('p');
+      sub.textContent = isOpen ? ch.subtitle : '🔒 Buka chapter ini di dalam gameplay untuk memutarnya.';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-sm ${isOpen ? 'btn-primary' : 'btn-tertiary'}`;
+      btn.textContent = isOpen ? '▶ Putar Scene' : 'Terkunci';
+      btn.disabled = !isOpen;
+      if (isOpen) {
+        btn.addEventListener('click', () => {
+          backdrop.remove();
+          const mockStore = savedState ? { getState: () => savedState } : {
+            getState: () => ({ character: { name: 'Raka', gender: 'm' } })
+          };
+          playStoryChapter(ch.file, mockStore, () => {
+            audioManager.playTrack('main_menu');
+          }, { replayMode: true });
+        });
+      }
+
+      info.appendChild(num);
+      info.appendChild(ttl);
+      info.appendChild(sub);
+      info.appendChild(btn);
+      card.appendChild(thumb);
+      card.appendChild(info);
+      grid.appendChild(card);
+    });
+
+    modal.appendChild(grid);
+    backdrop.appendChild(modal);
+    container.appendChild(backdrop);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.remove(); });
   }
 
   _openSettings() {

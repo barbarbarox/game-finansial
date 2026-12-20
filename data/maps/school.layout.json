@@ -536,7 +536,7 @@
       "y": 3.5,
       "w": 3,
       "h": 2.5,
-      "prompt": "Tekan [E] Ikuti Pelajaran Sekolah",
+      "prompt": "Tekan [E] Ikut Pelajaran (+6 🧠, +3 🗣️, +3 🤝)",
       "action": "school_lesson"
     },
     {
@@ -558,7 +558,7 @@
       "y": 17,
       "w": 3,
       "h": 1,
-      "prompt": "Tekan [E] Membaca Buku Literasi Keuangan",
+      "prompt": "Tekan [E] Baca Buku di Perpustakaan (+5 🧠 Kecerdasan)",
       "action": "read_book"
     },
     {
@@ -567,12 +567,22 @@
       "targetMap": "town_hub",
       "targetSpawn": [
         10,
-        9
+        12
       ],
       "x": 16,
       "y": 19,
       "w": 2,
       "h": 1
+    },
+    {
+      "id": "int_ujian_kelulusan",
+      "type": "graduation_exam",
+      "action": "open_graduation",
+      "x": 5,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "prompt": "Tekan [E] Papan Ujian Kelulusan SMA (Menuju Tahap Pasca-SMA)"
     }
   ],
   "npcs": [
@@ -580,7 +590,7 @@
       "id": "npc_budi",
       "name": "Budi",
       "role": "Ketua Kelas",
-      "assetId": "npc_budi_v6",
+      "assetId": "npc_budi",
       "color": 7288674,
       "x": 7.5,
       "y": 6,
@@ -588,17 +598,17 @@
       "choices": [
         {
           "id": "belajar",
-          "label": "\ud83d\udcda Diskusi Soal Finansial",
+          "label": "📚 Diskusi Soal Finansial",
           "reply": "Keren! Pak Guru tadi bilang kalau kita menabung rutin Rp5.000 sehari, setahun bisa dapat hampir dua juta rupiah!"
         },
         {
           "id": "kantin",
-          "label": "\ud83c\udf5b Ajak ke Kantin",
+          "label": "🍛 Ajak ke Kantin",
           "reply": "Ayo ke kantin saat jam istirahat! Nasi uduk Bu Sri selalu laris manis."
         },
         {
           "id": "bye",
-          "label": "\ud83d\udc4b Siap Budi!",
+          "label": "👋 Siap Budi!",
           "reply": "Sampai ketemu lagi!"
         }
       ],
@@ -616,17 +626,17 @@
       "choices": [
         {
           "id": "menu",
-          "label": "\ud83c\udf71 Buka Menu Kantin",
+          "label": "🍱 Buka Menu Kantin",
           "reply": "Silakan pilih makanan sehat berenergi di menu kantin!"
         },
         {
           "id": "hemat",
-          "label": "\ud83d\udca1 Tips Jajan Sehat & Hemat",
+          "label": "💡 Tips Jajan Sehat & Hemat",
           "reply": "Pilihlah makanan bernutrisi seperti nasi dan telur, hindari jajan manis berlebihan ya!"
         },
         {
           "id": "bye",
-          "label": "\ud83d\udc4b Terima kasih Bu Sri!",
+          "label": "👋 Terima kasih Bu Sri!",
           "reply": "Sama-sama nak, selamat belajar!"
         }
       ],

@@ -1,0 +1,148 @@
+{
+  "id": "dia_coach_gym",
+  "npcId": "npc_coach_tegar",
+  "npcName": "Coach Tegar",
+  "portrait": "assets/portraits/portrait_coach_tegar.png",
+  "timeGreetings": {
+    "pagi": "Pagi juara!",
+    "siang": "Siang bro/sis! Semangat terus!",
+    "sore": "Sore! Waktu paling pas buat bakar keringat!",
+    "malam": "Malam! Masih semangat nge-gym nih?"
+  },
+  "variedChats": [
+    {
+      "text": "Ingat ya {player}, tubuh yang bugar itu investasi terbaik! Makin tinggi Kekuatanmu, makin besar kapasitas energimu seharian.",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Kalau habis berdoa di Masjid Al-Harmoni dan dapat Berkah Ilmu 2×, latihan beban di sini hasilnya langsung naik DUA KALI LIPAT!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Setelah lulus SMA nanti, fisik yang kuat juga membuka jalur karier Personal Trainer atau kuat menjalani kuliah sambil kerja sambilan.",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Jangan lupa minum minuman isotonik atau makan pisang sebelum latihan intensif biar tidak kelelahan!",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "id": "start",
+      "speaker": "npc",
+      "text": "Selamat datang di Gym Harmoni, {player}! Mau melatih kekuatan dan kebugaran hari ini?",
+      "choices": [
+        {
+          "text": "💪 Latihan Beban Intensif (Rp15.000 · +6 Kekuatan)",
+          "requires": {
+            "minCash": 15000
+          },
+          "disabledReason": "(Kurang Rp15.000)",
+          "next": "after_train",
+          "effects": [
+            {
+              "type": "ledger_expense",
+              "categoryId": "gym",
+              "amount": 15000,
+              "description": "Latihan beban di Gym Harmoni"
+            },
+            {
+              "type": "start_activity",
+              "activityId": "gym_beban"
+            },
+            {
+              "type": "add_affinity",
+              "npcId": "npc_coach_tegar",
+              "points": 10
+            }
+          ]
+        },
+        {
+          "text": "🏃 Latihan Kardio Treadmill (Rp10.000 · +4 Kekuatan)",
+          "requires": {
+            "minCash": 10000
+          },
+          "disabledReason": "(Kurang Rp10.000)",
+          "next": "after_train",
+          "effects": [
+            {
+              "type": "ledger_expense",
+              "categoryId": "gym",
+              "amount": 10000,
+              "description": "Latihan kardio di Gym Harmoni"
+            },
+            {
+              "type": "start_activity",
+              "activityId": "gym_kardio"
+            },
+            {
+              "type": "add_affinity",
+              "npcId": "npc_coach_tegar",
+              "points": 8
+            }
+          ]
+        },
+        {
+          "text": "🔥 Sesi Privat Bareng Coach (Rp25.000 · +7 Kekuatan, +2 Kerja Tim)",
+          "requires": {
+            "minCash": 25000
+          },
+          "disabledReason": "(Kurang Rp25.000)",
+          "next": "after_coach",
+          "effects": [
+            {
+              "type": "ledger_expense",
+              "categoryId": "gym",
+              "amount": 25000,
+              "description": "Sesi privat Coach Tegar"
+            },
+            {
+              "type": "start_activity",
+              "activityId": "gym_coach"
+            },
+            {
+              "type": "add_affinity",
+              "npcId": "npc_coach_tegar",
+              "points": 15
+            }
+          ]
+        },
+        {
+          "text": "Nanti dulu Coach, aku cuma mampir menyapa.",
+          "next": "bye"
+        }
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
+    },
+    "after_train": {
+      "id": "after_train",
+      "speaker": "npc",
+      "text": "Keren banget! Posturmu makin bagus, {player}. Jaga konsistensi latihan dan istirahat cukup ya!",
+      "next": null,
+      "expression": "proud",
+      "playerExpression": "happy"
+    },
+    "after_coach": {
+      "id": "after_coach",
+      "speaker": "npc",
+      "text": "Mantap jiwa! Fokus, disiplin, dan kerja sama kita hari ini luar biasa. Siap hadapi tantangan masa depan!",
+      "next": null,
+      "expression": "proud",
+      "playerExpression": "happy"
+    },
+    "bye": {
+      "id": "bye",
+      "speaker": "npc",
+      "text": "Siap! Pintu Gym Harmoni selalu terbuka dari jam 06:00 sampai 21:00. Stay strong!",
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
+    }
+  }
+}

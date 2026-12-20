@@ -1,6 +1,6 @@
 {
   "id": "dia_sri_kantin",
-  "npcId": "npc_kantin",
+  "npcId": "npc_sri",
   "npcName": "Ibu Sri",
   "nodes": {
     "start": {
@@ -68,26 +68,57 @@
           "text": "Cuma lihat-lihat dulu Bu Sri, terima kasih.",
           "next": "just_browsing"
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "buy_food": {
       "id": "buy_food",
       "speaker": "npc",
       "text": "Ini nasi kuningnya hangat! Makan yang teratur biar kuat konsentrasi belajar ya.",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "buy_drink": {
       "id": "buy_drink",
       "speaker": "npc",
       "text": "Ini teh manisnya, terima kasih sudah mampir ke kantin!",
-      "next": null
+      "next": null,
+      "expression": "surprised",
+      "playerExpression": "surprised"
     },
     "just_browsing": {
       "id": "just_browsing",
       "speaker": "npc",
       "text": "Silakan, kalau butuh makan siang langsung ke sini saja ya nak.",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     }
   },
-  "portrait": "assets/portraits/portrait_penjual_kantin.png"
+  "portrait": "assets/portraits/portrait_penjual_kantin.png",
+  "timeGreetings": {
+    "pagi": "Pagi nak {player}!",
+    "siang": "Siang nak, ayo makan dulu!",
+    "sore": "Sore nak, kantin hampir tutup nih.",
+    "malam": "Halo nak!"
+  },
+  "variedChats": [
+    {
+      "text": "Nasi kuning dan bakso Ibu Sri bikin energimu langsung penuh lagi buat ikut pelajaran sampai sore!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Jajan boleh nak, yang penting tetap catat di anggaran biar uang saku Rp1.000.000 cukup sampai akhir bulan.",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Anak-anak kelas 12 tahun ini rajin-rajin sekali, Ibu doakan kalian semua lulus dengan nilai terbaik!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    }
+  ]
 }

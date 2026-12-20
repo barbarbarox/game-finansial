@@ -1,7 +1,7 @@
 {
   "id": "dia_doni_spbu",
-  "npcId": "npc_doni",
-  "npcName": "Mas Doni",
+  "npcId": "npc_bang_dodi",
+  "npcName": "Bang Dodi",
   "portrait": "assets/portraits/portrait_petugas_spbu.png",
   "nodes": {
     "start": {
@@ -58,25 +58,56 @@
           "text": "Bensin masih cukup Mas Doni, terima kasih.",
           "next": "just_passing"
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "fill_gas": {
       "id": "fill_gas",
       "speaker": "npc",
       "text": "Tangki bensin sudah penuh 100%! Selalu patuhi rambu lalu lintas dan helm standar ya dek.",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "pump_air": {
       "id": "pump_air",
       "speaker": "npc",
       "text": "Tekanan ban depan dan belakang sudah pas 30 psi. Ban yang terawat bikin bensin makin hemat!",
-      "next": null
+      "next": null,
+      "expression": "thinking",
+      "playerExpression": "thinking"
     },
     "just_passing": {
       "id": "just_passing",
       "speaker": "npc",
       "text": "Hati-hati di jalan ya dek, berkendara aman dan utamakan keselamatan!",
-      "next": null
+      "next": null,
+      "expression": "proud",
+      "playerExpression": "happy"
     }
-  }
+  },
+  "timeGreetings": {
+    "pagi": "Pagi bos muda!",
+    "siang": "Siang panas-panas tetap semangat!",
+    "sore": "Sore bos, bensin aman?",
+    "malam": "Malam bos, hati-hati berkendara ya!"
+  },
+  "variedChats": [
+    {
+      "text": "Jangan tunggu bensin merah baru isi ya {player}, biar motormu nggak mogok di tengah jalan!",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Kota Harmoni sekarang makin luas sampai ke Distrik Timur! Naik motor [V] bikin keliling kota jauh lebih cepat.",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Kalau habis nge-gym di sebelah, biasanya minum isotonik dingin tuh paling seger!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    }
+  ]
 }

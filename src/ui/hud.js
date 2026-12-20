@@ -28,7 +28,7 @@ function makeBtnIcon(src) {
   return img;
 }
 
-export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpenSettings, onToggleVehicle) {
+export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpenSettings, onToggleVehicle, onOpenProfile, onOpenRelations) {
   const hudElement = document.createElement('header');
   hudElement.className = 'lj-hud';
   hudElement.setAttribute('role', 'region');
@@ -156,6 +156,19 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   energyContainer.appendChild(energyTrack);
   statusWidget.appendChild(energyContainer);
 
+  // v7 Status Badges Row: Umur/Tahap + Active Masjid Buff
+  const v7BadgesRow = document.createElement('div');
+  v7BadgesRow.className = 'hm-v7-badges-row';
+  const stageBadge = document.createElement('span');
+  stageBadge.className = 'hm-v7-stage-badge hud-val-stage';
+  stageBadge.textContent = '17 Thn · SMA';
+  const buffBadge = document.createElement('span');
+  buffBadge.className = 'hm-v7-buff-badge hud-val-buff hidden';
+  buffBadge.textContent = '';
+  v7BadgesRow.appendChild(stageBadge);
+  v7BadgesRow.appendChild(buffBadge);
+  statusWidget.appendChild(v7BadgesRow);
+
   hudElement.appendChild(statusWidget);
 
   // ================= 2. MISI AKTIF (TENGAH ATAS) =================
@@ -220,6 +233,28 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
     settingsBtn.addEventListener('click', onOpenSettings);
   }
 
+  const profileBtn = document.createElement('button');
+  profileBtn.type = 'button';
+  profileBtn.className = 'lj-btn secondary btn-sm hud-btn hud-btn-profile';
+  const pfLabel = document.createElement('span');
+  pfLabel.textContent = '👤 Status [C]';
+  profileBtn.appendChild(pfLabel);
+  if (onOpenProfile) {
+    profileBtn.addEventListener('click', onOpenProfile);
+  }
+
+  const relBtn = document.createElement('button');
+  relBtn.type = 'button';
+  relBtn.className = 'lj-btn secondary btn-sm hud-btn hud-btn-rel';
+  const rlLabel = document.createElement('span');
+  rlLabel.textContent = '♥ Relasi [R]';
+  relBtn.appendChild(rlLabel);
+  if (onOpenRelations) {
+    relBtn.addEventListener('click', onOpenRelations);
+  }
+
+  navGroup.appendChild(profileBtn);
+  navGroup.appendChild(relBtn);
   navGroup.appendChild(vehicleBtn);
   navGroup.appendChild(cashbookBtn);
   navGroup.appendChild(budgetBtn);
@@ -322,6 +357,25 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
     // Active mission title
     const activeM = state.missions?.find(m => !m.completed);
     missionTitle.textContent = activeM ? activeM.title : 'Semua Selesai';
+
+    // v7 Age / Life Stage badge & Active Masjid Buff indicator
+    const ls = state.lifeStage || { stage: 'sma', age: 17 };
+    const stageShort = ls.stage === 'post_sma'
+      ? (ls.pathway === 'kuliah' ? 'Kuliah' : (ls.pathway === 'kerja' ? 'Kerja' : 'Pasca-SMA'))
+      : 'SMA';
+    stageBadge.textContent = `${ls.age || 17} Thn · ${stageShort}`;
+    stageBadge.classList.toggle('post-sma', ls.stage === 'post_sma');
+
+    const bless = state.blessing || {};
+    if (bless.statBoostCharges > 0) {
+      buffBadge.textContent = `✨ 2× Stat (${bless.statBoostCharges}/3)`;
+      buffBadge.classList.remove('hidden');
+    } else if (bless.pendingRezeki) {
+      buffBadge.textContent = '🤲 Rezeki di Rumah';
+      buffBadge.classList.remove('hidden');
+    } else {
+      buffBadge.classList.add('hidden');
+    }
 
     // Vehicle active button styling (Rule 75 §1)
     if (state.vehicle?.mounted) {

@@ -248,8 +248,8 @@
       "type": "exit",
       "targetMap": "town_hub",
       "targetSpawn": [
-        36,
-        14
+        28,
+        23
       ],
       "x": 12,
       "y": 16,
@@ -261,7 +261,7 @@
     {
       "id": "npc_bang_dodi",
       "name": "Bang Dodi",
-      "role": "Operator SPBU",
+      "role": "Petugas SPBU",
       "assetId": "npc_sheet_vendors",
       "color": 8947848,
       "x": 7,
@@ -270,17 +270,17 @@
       "choices": [
         {
           "id": "isi_bbm",
-          "label": "\u26fd Isi Bensin Penuh (Rp25.000)",
+          "label": "⛽ Isi Bensin Penuh (Rp25.000)",
           "reply": "Siap! Dimulai dari angka nol ya, tangki motor kembali penuh 100%!"
         },
         {
           "id": "tips_kendaraan",
-          "label": "\ud83d\udef5 Tips Rawat Motor",
+          "label": "🛵 Tips Rawat Motor",
           "reply": "Rutin cek angin ban dan jangan biarkan tangki bensin sampai kosong melompong!"
         },
         {
           "id": "bye",
-          "label": "\ud83d\udc4b Siap Bang Dodi, mantap!",
+          "label": "👋 Siap Bang Dodi, mantap!",
           "reply": "Hati-hati berkendara di jalan raya, patuhi rambu lalu lintas!"
         }
       ],

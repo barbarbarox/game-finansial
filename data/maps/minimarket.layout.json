@@ -303,7 +303,7 @@
       "targetMap": "town_hub",
       "targetSpawn": [
         27,
-        8
+        12
       ],
       "x": 12,
       "y": 16,
@@ -324,17 +324,17 @@
       "choices": [
         {
           "id": "belanja",
-          "label": "\ud83d\uded2 Buka Katalog Belanja",
+          "label": "🛒 Buka Katalog Belanja",
           "reply": "Silakan pilih barang yang kamu perlukan di menu belanja!"
         },
         {
           "id": "diskon",
-          "label": "\ud83c\udff7\ufe0f Tanya Promo Hari Ini",
+          "label": "🏷️ Tanya Promo Hari Ini",
           "reply": "Hari ini ada promo roti tawar dan susu kotak, pas buat bekal hemat!"
         },
         {
           "id": "bye",
-          "label": "\ud83d\udc4b Terima kasih Mas Rian!",
+          "label": "👋 Terima kasih Mas Rian!",
           "reply": "Terima kasih telah berbelanja di Mini Mart Harmoni!"
         }
       ],

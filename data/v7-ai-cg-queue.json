@@ -1,0 +1,57 @@
+{
+  "version": "7.6",
+  "purpose": "AI Art & Pixel Asset status for Life Journey v7.6.",
+  "completedDirectlyViaAI": {
+    "animePortraits": 12,
+    "walkCycleSheets": [
+      "assets/characters/char_player_m_casual.png",
+      "assets/characters/char_player_f_casual.png"
+    ],
+    "pixelBuildings2D": [
+      "assets/buildings/bld_masjid.png",
+      "assets/buildings/bld_gym.png",
+      "assets/buildings/bld_kampus.png",
+      "assets/buildings/bld_kantor.png",
+      "assets/buildings/bld_hunian_kos.png",
+      "assets/buildings/bld_apartemen.png",
+      "assets/buildings/bld_spbu.png"
+    ],
+    "storyCutscenes16x9Male": [
+      "assets/stories/ch0_scene1_room_m.png",
+      "assets/stories/ch0_scene2_breakfast_m.png",
+      "assets/stories/ch0_scene3_town_m.png",
+      "assets/stories/ch1_scene1_corridor_m.png",
+      "assets/stories/ch1_scene2_future_m.png",
+      "assets/stories/ch2_scene1_mosque_dusk.png",
+      "assets/stories/ch2_scene2_ustadz_m.png",
+      "assets/stories/ch3_scene1_graduation_m.png",
+      "assets/stories/ch3_scene2_newchapter_m.png"
+    ],
+    "storyCutscenes16x9Female": [
+      "assets/stories/ch0_scene1_room_f.png",
+      "assets/stories/ch0_scene2_breakfast_f.png",
+      "assets/stories/ch0_scene3_town_f.png",
+      "assets/stories/ch1_scene1_corridor_f.png",
+      "assets/stories/ch1_scene2_future_f.png",
+      "assets/stories/ch2_scene1_mosque_dusk.png",
+      "assets/stories/ch2_scene2_ustadz_f.png",
+      "assets/stories/ch3_scene1_graduation_f.png",
+      "assets/stories/ch3_scene2_newchapter_f.png"
+    ]
+  },
+  "rebuiltPixelNpcsV76": [
+    "assets/npcs/npc_budi.png",
+    "assets/npcs/npc_budi_v6.png",
+    "assets/npcs/npc_sheet_budi_v6.png",
+    "assets/npcs/npc_siti.png",
+    "assets/npcs/npc_sheet_friends.png",
+    "assets/npcs/npc_coach_tegar.png",
+    "assets/npcs/npc_ustadz_farhan.png",
+    "assets/npcs/npc_pak_anto.png"
+  ],
+  "optionalFutureUpgrades": [
+    "assets/stories/ch1_scene2_future_m.png (bespoke classroom window scene for male protagonist)",
+    "assets/stories/ch3_scene1_graduation_m.png (bespoke courtyard graduation celebration for male protagonist)",
+    "assets/portraits/portrait_kasir_minimarket.png & portrait_coach_tegar.png (optional AI redraw)"
+  ]
+}

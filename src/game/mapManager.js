@@ -9,31 +9,42 @@
  * before renderCurrentMap() builds the new one — no overlap possible.
  */
 
-import { isLocationOpen, DEFAULT_OPENING_HOURS } from '../domain/clock.js';
+import { isLocationOpen, DEFAULT_OPENING_HOURS, getTimeOfDay } from '../domain/clock.js';
 import { emit, DOMAIN_EVENTS } from '../domain/events.js';
+import { canAccessLocation } from '../domain/lifeStage.js';
+import { getNPCsAtMap, getMapNpcScheduleSignature } from '../domain/npcSchedule.js';
+import { audioManager } from './audioManager.js';
 
 /** Floor colour palette for interior tiles */
 const FLOOR_COLORS = {
-  lantai_kayu_kamar:        { base: 0x8D6346, line: 0x6E4C33 },
-  keramik_kamar_mandi:      { base: 0x4A88B8, line: 0x34658B },
-  keramik_ruang_tamu:       { base: 0xC8B898, line: 0xA89878 },
-  keramik_dapur:            { base: 0x98A8A0, line: 0x788880 },
-  lantai_koridor:           { base: 0xB0A088, line: 0x887860 },
-  lantai_kelas:             { base: 0x7C5C43, line: 0x5C3E28 },
-  lantai_kantin:            { base: 0xA89878, line: 0x887858 },
-  keramik_minimarket:       { base: 0xE0E0D8, line: 0xB8B8B0 },
-  keramik_kosmetik_pastel:  { base: 0xD8B8C8, line: 0xB898A8 },
-  lantai_kios_spbu:         { base: 0x888890, line: 0x686870 },
-  lantai_arcade_neon:       { base: 0x221833, line: 0x3D2855 },
+  lantai_kayu_kamar: { base: 0x8D6346, line: 0x6E4C33 },
+  keramik_kamar_mandi: { base: 0x4A88B8, line: 0x34658B },
+  keramik_ruang_tamu: { base: 0xC8B898, line: 0xA89878 },
+  keramik_dapur: { base: 0x98A8A0, line: 0x788880 },
+  lantai_koridor: { base: 0xB0A088, line: 0x887860 },
+  lantai_kelas: { base: 0x7C5C43, line: 0x5C3E28 },
+  lantai_kantin: { base: 0xA89878, line: 0x887858 },
+  keramik_minimarket: { base: 0xE0E0D8, line: 0xB8B8B0 },
+  keramik_kosmetik_pastel: { base: 0xD8B8C8, line: 0xB898A8 },
+  lantai_kios_spbu: { base: 0x888890, line: 0x686870 },
+  lantai_arcade_neon: { base: 0x221833, line: 0x3D2855 },
+  // v7 New Interiors
+  lantai_gym: { base: 0x383E4C, line: 0x262B36 },
+  lantai_masjid: { base: 0xD8D4C2, line: 0xB4AE98 },
+  lantai_masjid_karpet: { base: 0x2E7D5E, line: 0x215E46 },
+  lantai_kos: { base: 0xB8A68E, line: 0x96846E },
+  lantai_apartemen: { base: 0xA47E5A, line: 0x826042 },
+  lantai_kampus: { base: 0xD0C8B8, line: 0xADA494 },
+  lantai_kantor: { base: 0x606C82, line: 0x4A556A },
 };
 
 /** Exterior ground colour palette */
 const GROUND_COLORS = {
-  rumput:  0x4A6B3E,
-  jalan:   0x2C3A54,
-  tanah:   0x7E7259,
+  rumput: 0x4A6B3E,
+  jalan: 0x2C3A54,
+  tanah: 0x7E7259,
   trotoar: 0xA89878,
-  pasir:   0xC8B080,
+  pasir: 0xC8B080,
 };
 
 export class MapManager {
@@ -52,6 +63,8 @@ export class MapManager {
     this._mapObjects = [];   // generic displayObjects
     this._colliderBodies = []; // physics rectangles
     this._colliderRects = [];  // pixel rects for player translation collision
+    this._activeNpcDefs = [];
+    this._lastNpcScheduleSig = '';
     this.isTransitioning = false;
   }
 
@@ -121,23 +134,46 @@ export class MapManager {
     if (this.scene._syncParkedMotor) {
       this.scene._syncParkedMotor();
     }
+
+    // v7 Dynamic Lighting & BGM per location!
+    if (this.scene._lightingSystem) {
+      this.scene._lightingSystem.configureForMap(layout);
+    }
+    const clock = store?.getState()?.clock || {};
+    audioManager.playForLocation(mapId, getTimeOfDay(clock));
+
+    // v7 Hook: check story chapter triggers & pending Masjid Rezeki when arriving Home!
+    if (this.scene._onMapLoaded) {
+      this.scene._onMapLoaded(mapId, layout);
+    }
   }
 
   /**
    * Transition to another map with a 200 ms fade.
-   * @param {string} targetMapId
-   * @param {string|number[]} [targetSpawn='default']
-   * @param {string|null} [openingHoursId]
+   * Checks Post-SMA Life-Stage Gate AND Opening Hours before allowing entry.
    */
   transitionTo(targetMapId, targetSpawn = 'default', openingHoursId = null) {
     if (this.isTransitioning) return;
 
-    // Opening-hours guard (skip for hub and home)
     const store = this.scene.game.registry.get('store');
-    const clock = store?.getState()?.clock || {};
+    const state = store?.getState() || {};
+
+    // v7 Post-SMA Life-Stage Gate ("Tempat ini bisa diakses jika kamu sudah selesai SMA.")
+    const accessCheck = canAccessLocation(state, targetMapId);
+    if (!accessCheck.allowed) {
+      if (this.scene.showPromptFeedback) {
+        this.scene.showPromptFeedback(`🔒 ${accessCheck.reason}`, 3800);
+      }
+      return;
+    }
+
+    // Opening-hours guard (skip for hub, home, and rented housing)
+    const clock = state.clock || {};
     const checkId = openingHoursId || targetMapId;
 
-    if (targetMapId !== 'town_hub' && targetMapId !== 'home' && DEFAULT_OPENING_HOURS[checkId]) {
+    if (targetMapId !== 'town_hub' && targetMapId !== 'home' &&
+      targetMapId !== 'hunian_kos' && targetMapId !== 'apartemen' &&
+      DEFAULT_OPENING_HOURS[checkId]) {
       const status = isLocationOpen(checkId, clock);
       if (!status.open) {
         if (this.scene.showPromptFeedback) {
@@ -149,7 +185,7 @@ export class MapManager {
 
     this.isTransitioning = true;
 
-    try { this.scene.cameras.main.fadeOut(200, 10, 15, 26); } catch (_) {}
+    try { this.scene.cameras.main.fadeOut(200, 10, 15, 26); } catch (_) { }
 
     const failsafe = setTimeout(() => { this.isTransitioning = false; }, 3000);
 
@@ -159,7 +195,7 @@ export class MapManager {
       } catch (err) {
         console.error('[MapManager] Error during transition:', err);
       }
-      try { this.scene.cameras.main.fadeIn(200, 10, 15, 26); } catch (_) {}
+      try { this.scene.cameras.main.fadeIn(200, 10, 15, 26); } catch (_) { }
       setTimeout(() => {
         clearTimeout(failsafe);
         this.isTransitioning = false;
@@ -177,14 +213,14 @@ export class MapManager {
     }
     for (const obj of this._mapObjects) {
       if (obj && !obj.destroyed) {
-        try { obj.destroy(); } catch (_) {}
+        try { obj.destroy(); } catch (_) { }
       }
     }
     this._mapObjects = [];
 
     for (const body of this._colliderBodies) {
       if (body && !body.destroyed) {
-        try { body.destroy(); } catch (_) {}
+        try { body.destroy(); } catch (_) { }
       }
     }
     this._colliderBodies = [];
@@ -218,6 +254,9 @@ export class MapManager {
     } else if (this.scene._player) {
       this.scene._player.sprite.x = (spawnX + 0.5) * tileSize;
       this.scene._player.sprite.y = (spawnY + 0.5) * tileSize;
+    }
+    if (this.scene._player?.syncVisuals) {
+      this.scene._player.syncVisuals();
     }
   }
 
@@ -408,10 +447,13 @@ export class MapManager {
     const mapH = (layout.world?.heightTiles || 24) * tileSize;
 
     // Rule 76 §4: Plate terrain with fallback to procedural ground
-    const usePlate = this.scene.textures.exists('terrain_plate_hub') && (layout.terrain?.mode !== 'procedural');
+    const plateKey = layout.terrain?.assetId && this.scene.textures.exists(layout.terrain.assetId)
+      ? layout.terrain.assetId
+      : 'terrain_plate_hub';
+    const usePlate = this.scene.textures.exists(plateKey) && (layout.terrain?.mode !== 'procedural');
 
     if (usePlate) {
-      const plate = this.scene.add.image(0, 0, 'terrain_plate_hub');
+      const plate = this.scene.add.image(0, 0, plateKey);
       plate.setOrigin(0, 0).setDepth(-200);
       this._mapObjects.push(plate);
     } else {
@@ -453,6 +495,20 @@ export class MapManager {
       const img = this.scene.add.image(x, y, obj.assetId);
       img.setOrigin(0.5, 1.0).setDepth(y);
       this._mapObjects.push(img);
+
+      // v7 Clean floating building nameplate sign (shows lock badge for Post-SMA buildings while in SMA)
+      if (obj.label) {
+        const store = this.scene.game.registry.get('store');
+        const isLocked = obj.postSmaOnly && (store?.getState()?.lifeStage?.stage !== 'post_sma');
+        const badgeText = isLocked ? `🔒 ${obj.label} (Pasca-SMA)` : obj.label;
+        const lbl = this.scene.add.text(x, y - (img.height || h) - 6, badgeText, {
+          font: 'bold 10px sans-serif',
+          fill: isLocked ? '#F4C97A' : '#F7EEDA',
+          backgroundColor: isLocked ? '#2A1D2E' : '#121A2E',
+          padding: { x: 6, y: 2 }
+        }).setOrigin(0.5, 1.0).setDepth(y + 10);
+        this._mapObjects.push(lbl);
+      }
     } else {
       const gfx = this.scene.add.graphics();
       gfx.fillStyle(0x2C3A54, 1);
@@ -589,16 +645,16 @@ export class MapManager {
 
   _furnitureColor(type = '') {
     const t = type.toLowerCase();
-    if (t.includes('kasur') || t.includes('bed'))      return 0x2E4080;
-    if (t.includes('meja'))                             return 0x4A3828;
-    if (t.includes('kursi') || t.includes('sofa'))     return 0x3A2E5A;
-    if (t.includes('lemari') || t.includes('rak'))     return 0x1E3A30;
-    if (t.includes('kompor') || t.includes('dapur'))   return 0x5A2020;
+    if (t.includes('kasur') || t.includes('bed')) return 0x2E4080;
+    if (t.includes('meja')) return 0x4A3828;
+    if (t.includes('kursi') || t.includes('sofa')) return 0x3A2E5A;
+    if (t.includes('lemari') || t.includes('rak')) return 0x1E3A30;
+    if (t.includes('kompor') || t.includes('dapur')) return 0x5A2020;
     if (t.includes('kulkas') || t.includes('chiller')) return 0x1A4055;
-    if (t.includes('tv') || t.includes('layar'))       return 0x151520;
-    if (t.includes('kasir') || t.includes('counter'))  return 0x402818;
-    if (t.includes('arcade'))                          return 0x280040;
-    if (t.includes('etalase') || t.includes('display'))return 0x1A3040;
+    if (t.includes('tv') || t.includes('layar')) return 0x151520;
+    if (t.includes('kasir') || t.includes('counter')) return 0x402818;
+    if (t.includes('arcade')) return 0x280040;
+    if (t.includes('etalase') || t.includes('display')) return 0x1A3040;
     return 0x1F2A44;
   }
 
@@ -612,10 +668,10 @@ export class MapManager {
 
     // Map boundary walls
     const boundaries = [
-      { cx: -tileSize / 2,       cy: mapH / 2,        w: tileSize, h: mapH },
-      { cx: mapW + tileSize / 2, cy: mapH / 2,        w: tileSize, h: mapH },
-      { cx: mapW / 2,            cy: -tileSize / 2,   w: mapW,     h: tileSize },
-      { cx: mapW / 2,            cy: mapH + tileSize / 2, w: mapW, h: tileSize },
+      { cx: -tileSize / 2, cy: mapH / 2, w: tileSize, h: mapH },
+      { cx: mapW + tileSize / 2, cy: mapH / 2, w: tileSize, h: mapH },
+      { cx: mapW / 2, cy: -tileSize / 2, w: mapW, h: tileSize },
+      { cx: mapW / 2, cy: mapH + tileSize / 2, w: mapW, h: tileSize },
     ];
     for (const b of boundaries) this._addStaticBody(b.cx, b.cy, b.w, b.h);
 
@@ -677,12 +733,27 @@ export class MapManager {
     return this.scene.cache.json.get(`layout_${mapId}`) || null;
   }
 
+  getActiveNPCDefs() {
+    return this._activeNpcDefs || [];
+  }
+
+  _getScheduleContext() {
+    const store = this.scene.game.registry.get('store');
+    const st = store?.getState?.() || {};
+    const tutStep = this.scene._tutorialManager?.getCurrentStep?.();
+    return {
+      clock: st.clock || { day: 1, timeOfDay: 360 },
+      options: {
+        tutorialActive: Boolean(this.scene._tutorialManager?.isActive?.()),
+        tutorialStepId: tutStep?.id || ''
+      }
+    };
+  }
+
   listNPCs(mapId) {
-    const layout = this.getLayout(mapId);
-    if (layout?.npcs) {
-      return layout.npcs.map(n => n.id);
-    }
-    return [];
+    const targetId = mapId || this.currentMapId;
+    const { clock, options } = this._getScheduleContext();
+    return getNPCsAtMap(targetId, clock, options).map(n => n.id);
   }
 
   runCollisionProbe(mapId) {
@@ -779,11 +850,34 @@ export class MapManager {
     return rects;
   }
 
-  // ── NPCs ─────────────────────────────────────────────────────────────────
+  // ── NPCs (v7.5 Unique Schedule Engine — Zero Duplication Across Maps) ────
 
   _spawnNPCs(layout) {
     if (!this.scene._npcManager) return;
-    this.scene._npcManager.setNPCs(layout.npcs || []);
+    const mapId = layout?.id || this.currentMapId;
+    const { clock, options } = this._getScheduleContext();
+    const scheduled = getNPCsAtMap(mapId, clock, options);
+    this._activeNpcDefs = scheduled;
+    this._lastNpcScheduleSig = getMapNpcScheduleSignature(mapId, clock, options);
+    this.scene._npcManager.setNPCs(scheduled);
+  }
+
+  /**
+   * Re-sync NPCs on the active map whenever in-game clock advances.
+   * Ensures NPCs arrive/depart smoothly according to their unique daily schedule
+   * without disrupting an active dialogue box.
+   */
+  syncNPCsForTime() {
+    if (!this.currentMapId || !this.scene._npcManager) return;
+    if (document.querySelector('.dialogue-overlay.visible')) return;
+    const { clock, options } = this._getScheduleContext();
+    const sig = getMapNpcScheduleSignature(this.currentMapId, clock, options);
+    if (sig !== this._lastNpcScheduleSig) {
+      this._lastNpcScheduleSig = sig;
+      const scheduled = getNPCsAtMap(this.currentMapId, clock, options);
+      this._activeNpcDefs = scheduled;
+      this.scene._npcManager.setNPCs(scheduled);
+    }
   }
 
   // ── Interactables ─────────────────────────────────────────────────────────

@@ -340,7 +340,7 @@
    "act": "kota",
    "title": "Toko kosmetik",
    "instruction": "Masuk Toko Kosmetik dan beli satu barang. Tanyakan pada dirimu: kebutuhan atau keinginan?",
-   "hint": "Bicara dengan Kak Cindy atau klik etalase.",
+   "hint": "Bicara dengan Mbak Maya atau klik etalase.",
    "target": {
     "type": "npc",
     "ref": "npc_penjaga_kosmetik",
@@ -382,7 +382,7 @@
    "act": "kota",
    "title": "Isi bensin",
    "instruction": "Di SPBU, isi bensin sebesar Rp10.000 atau lebih.",
-   "hint": "Dekati dispenser atau bicara dengan Mas Doni.",
+   "hint": "Dekati dispenser atau bicara dengan Bang Dodi.",
    "target": {
     "type": "npc",
     "ref": "npc_petugas_spbu",

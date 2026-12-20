@@ -341,9 +341,9 @@ export class PlayerController {
       return;
     }
 
-    const up    = this.cursors.up.isDown    || this.wasd.up.isDown;
-    const down  = this.cursors.down.isDown  || this.wasd.down.isDown;
-    const left  = this.cursors.left.isDown  || this.wasd.left.isDown;
+    const up = this.cursors.up.isDown || this.wasd.up.isDown;
+    const down = this.cursors.down.isDown || this.wasd.down.isDown;
+    const left = this.cursors.left.isDown || this.wasd.left.isDown;
     const right = this.cursors.right.isDown || this.wasd.right.isDown;
     const hasManual = up || down || left || right;
 
@@ -370,10 +370,10 @@ export class PlayerController {
 
       this.vx = 0;
       this.vy = 0;
-      if (left)  { this.vx = -effSpeed; this.facing = 'left'; }
-      if (right) { this.vx =  effSpeed; this.facing = 'right'; }
-      if (up)    { this.vy = -effSpeed; this.facing = 'up'; }
-      if (down)  { this.vy =  effSpeed; this.facing = 'down'; }
+      if (left) { this.vx = -effSpeed; this.facing = 'left'; }
+      if (right) { this.vx = effSpeed; this.facing = 'right'; }
+      if (up) { this.vy = -effSpeed; this.facing = 'up'; }
+      if (down) { this.vy = effSpeed; this.facing = 'down'; }
 
       if (this.vx !== 0 && this.vy !== 0) {
         const factor = 1 / Math.SQRT2;
@@ -475,15 +475,15 @@ export class PlayerController {
   }
 
   _collidesAt(x, y, hw, hh, colliders) {
-    const left   = x - hw;
-    const right  = x + hw;
-    const top    = y - hh;
+    const left = x - hw;
+    const right = x + hw;
+    const top = y - hh;
     const bottom = y + hh;
 
     if (!colliders) return false;
     for (const c of colliders) {
       if (right > c.x && left < c.x + c.w &&
-          bottom > c.y && top < c.y + c.h) {
+        bottom > c.y && top < c.y + c.h) {
         return true;
       }
     }
@@ -512,45 +512,87 @@ export class PlayerController {
   _animate(delta) {
     if (!this.hasTexture) return;
 
-    // Set correct frame according to facing direction
-    // Frame 0: down, 1: up, 2: left
-    if (this.facing === 'down') {
-      this.sprite.setFrame(0);
-      this.sprite.setFlipX(false);
-    } else if (this.facing === 'up') {
-      this.sprite.setFrame(1);
-      this.sprite.setFlipX(false);
-    } else if (this.facing === 'left') {
-      this.sprite.setFrame(2);
-      this.sprite.setFlipX(false);
-    } else if (this.facing === 'right') {
-      this.sprite.setFrame(2);
-      this.sprite.setFlipX(true); // Mirrored left
-    }
-
     if (this.isMounted) {
+      // Mounted motorcycle spritesheet (3 frames: 0=down, 1=up, 2=left, flipX for right)
+      if (this.facing === 'down') {
+        this.sprite.setFrame(0);
+        this.sprite.setFlipX(false);
+      } else if (this.facing === 'up') {
+        this.sprite.setFrame(1);
+        this.sprite.setFlipX(false);
+      } else if (this.facing === 'left') {
+        this.sprite.setFrame(2);
+        this.sprite.setFlipX(false);
+      } else if (this.facing === 'right') {
+        this.sprite.setFrame(2);
+        this.sprite.setFlipX(true);
+      }
       this.walkTimer = 0;
-      this.sprite.setDisplayOrigin(0.5, 64);
+      this.sprite.setDisplayOrigin(24, 64);
       if (this._bikeUnderlay) {
         this._bikeUnderlay.setPosition(this.sprite.x, this.sprite.y + 2);
         this._bikeUnderlay.setDepth(this.sprite.depth - 1);
         this._bikeUnderlay.setFlipX(this.facing === 'right');
       }
-      // Subtle 1px engine vibration when moving
       if (this.moving) {
         this.sprite.y += (Math.random() > 0.5 ? 0.5 : -0.5);
       }
-    } else {
-      // Tahap A walk bounce: vertical oscillation when moving (~8Hz)
-      if (this.moving) {
-        this.walkTimer += delta * 0.018; // approx 8 Hz
-        const bounceOffset = Math.abs(Math.sin(this.walkTimer)) * 3;
-        this.sprite.setDisplayOrigin(0.5, 64 + bounceOffset);
-      } else {
-        this.walkTimer = 0;
-        this.sprite.setDisplayOrigin(0.5, 64);
-      }
+      return;
     }
+
+    // v7 True 3x3 Pixel-Art Walk Cycle (48x64 frames):
+    // Row 0 (Down):  0=Idle, 1=Left Step, 2=Right Step
+    // Row 1 (Up):    3=Idle, 4=Left Step, 5=Right Step
+    // Row 2 (Left):  6=Idle, 7=Left Stride, 8=Right Stride (flipX for Right)
+    const tex = this.scene.textures.get(this.textureKey);
+    const totalFrames = tex ? Math.max(1, tex.frameTotal - 1) : 3;
+    const hasWalkCycle = totalFrames >= 9;
+
+    let baseIdle = 0;
+    let flipX = false;
+
+    if (hasWalkCycle) {
+      if (this.facing === 'down') { baseIdle = 0; flipX = false; }
+      else if (this.facing === 'up') { baseIdle = 3; flipX = false; }
+      else if (this.facing === 'left') { baseIdle = 6; flipX = false; }
+      else if (this.facing === 'right') { baseIdle = 6; flipX = true; }
+
+      this.sprite.setFlipX(flipX);
+
+      if (this.moving) {
+        // Smooth 4-beat step cycle: Left Step -> Idle -> Right Step -> Idle (~7.5 steps/sec)
+        this.walkTimer += delta;
+        const stepDurationMs = 155;
+        const cycleIdx = Math.floor(this.walkTimer / stepDurationMs) % 4;
+        const stepOffsets = [1, 0, 2, 0]; // Left, Idle, Right, Idle
+        this.sprite.setFrame(baseIdle + stepOffsets[cycleIdx]);
+        // Very subtle 1px natural stride lift on step frames
+        const lift = (cycleIdx === 0 || cycleIdx === 2) ? 1 : 0;
+        this.sprite.setDisplayOrigin(24, 64 + lift);
+      } else {
+        // Immediately snap to crisp Idle standing frame when stopped
+        this.walkTimer = 0;
+        this.sprite.setFrame(baseIdle);
+        this.sprite.setDisplayOrigin(24, 64);
+      }
+    } else {
+      // Legacy 3-frame fallback
+      if (this.facing === 'down') { this.sprite.setFrame(0); this.sprite.setFlipX(false); }
+      else if (this.facing === 'up') { this.sprite.setFrame(1); this.sprite.setFlipX(false); }
+      else if (this.facing === 'left') { this.sprite.setFrame(2); this.sprite.setFlipX(false); }
+      else if (this.facing === 'right') { this.sprite.setFrame(2); this.sprite.setFlipX(true); }
+      this.sprite.setDisplayOrigin(16, 64);
+    }
+  }
+
+  syncVisuals() {
+    if (!this.sprite) return;
+    if (this.shadow) {
+      this.shadow.setPosition(this.sprite.x, this.sprite.y);
+      this.shadow.setDepth(this.sprite.y - 1);
+    }
+    this.sprite.setDepth(this.sprite.y);
+    this._updateIndicator();
   }
 
   get x() { return this.sprite.x; }

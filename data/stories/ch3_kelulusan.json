@@ -1,0 +1,52 @@
+{
+  "id": "ch3_kelulusan",
+  "number": "Bab 3",
+  "title": "Gerbang Masa Depan",
+  "bgm": "story_emotional",
+  "beats": [
+    {
+      "id": "b1",
+      "image": "assets/stories/ch3_scene1_graduation_{gender}.png",
+      "camera": "zoom_in_slow",
+      "speaker": "Narator",
+      "speakerType": "narrator",
+      "text": "Hari yang dinantikan akhirnya tiba. Pengumuman kelulusan SMA Negeri 1 berkumandang di bawah langit cerah Kota Harmoni — kamu resmi LULUS dan kini berusia 18 tahun!"
+    },
+    {
+      "id": "b2",
+      "image": "assets/stories/ch3_scene1_graduation_{gender}.png",
+      "speaker": "Ibu",
+      "speakerType": "npc",
+      "text": "Selamat lulus, nak {player}! Ibu bangga sekali melihat kamu tumbuh makin dewasa, makin terampil, dan bijak mengelola keuanganmu sendiri."
+    },
+    {
+      "id": "b3",
+      "image": "assets/stories/ch3_scene1_graduation_{gender}.png",
+      "speaker": "Ayah",
+      "speakerType": "npc",
+      "text": "Mulai hari ini, gerbang Distrik Timur Kota Harmoni terbuka untukmu! Semua kemampuan yang kamu bangun selama SMA akan menentukan beasiswa kuliah maupun peluang kariermu."
+    },
+    {
+      "id": "b4",
+      "image": "assets/stories/ch3_scene1_graduation_{gender}.png",
+      "speaker": "Budi",
+      "speakerType": "npc",
+      "text": "Selamat bro {player}! Kita berhasil melewati masa SMA! Sekarang saatnya memilih mau Kuliah sambil kerja sambilan atau langsung Bekerja penuh waktu — dan jangan lupa pilih tempat tinggal baru!"
+    },
+    {
+      "id": "b5",
+      "image": "assets/stories/ch3_scene2_newchapter_{gender}.png",
+      "camera": "zoom_out_slow",
+      "speaker": "{player}",
+      "speakerType": "player",
+      "text": "Akhirnya babak baru kehidupanku dimulai. Universitas Harmoni, Gedung Perkantoran, Rumah Kos, hingga Apartemen Studio — semuanya kini bisa kuakses!"
+    },
+    {
+      "id": "b6",
+      "image": "assets/stories/ch3_scene2_newchapter_{gender}.png",
+      "speaker": "Narator",
+      "speakerType": "narrator",
+      "text": "Pilih jalur Pasca-SMA dan hunian sewamu dengan cermat sesuai tabungan dan kemampuanmu. Perjalanan hidup sesungguhnya baru saja dimulai!"
+    }
+  ]
+}

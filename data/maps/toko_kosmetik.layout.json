@@ -288,19 +288,31 @@
       "targetMap": "town_hub",
       "targetSpawn": [
         35,
-        8
+        12
       ],
       "x": 11,
       "y": 14,
       "w": 2,
       "h": 1
+    },
+    {
+      "id": "int_perawatan_kosmetik",
+      "type": "activity",
+      "activityId": "perawatan_kosmetik",
+      "cost": 25000,
+      "categoryId": "perawatanDiri",
+      "x": 15,
+      "y": 4,
+      "w": 3,
+      "h": 2.5,
+      "prompt": "Tekan [E] Perawatan Wajah & Grooming (Rp25.000 · +5 ✨ Penampilan)"
     }
   ],
   "npcs": [
     {
       "id": "npc_mbak_maya",
       "name": "Mbak Maya",
-      "role": "Beauty Consultant",
+      "role": "Beauty Advisor",
       "assetId": "npc_sheet_vendors",
       "color": 14184650,
       "x": 14,
@@ -309,17 +321,17 @@
       "choices": [
         {
           "id": "katalog",
-          "label": "\ud83d\udc84 Buka Katalog Kecantikan",
+          "label": "💄 Buka Katalog Kecantikan",
           "reply": "Silakan pilih produk perawatan berkualitas di etalase kami!"
         },
         {
           "id": "tips_skincare",
-          "label": "\u2728 Tips Skincare Hemat",
+          "label": "✨ Tips Skincare Hemat",
           "reply": "Gunakan produk dasar yang esensial: pembersih wajah, pelembap, dan tabir surya!"
         },
         {
           "id": "bye",
-          "label": "\ud83d\udc4b Terima kasih Mbak Maya!",
+          "label": "👋 Terima kasih Mbak Maya!",
           "reply": "Senang bisa membantu, tampil percaya diri ya!"
         }
       ],

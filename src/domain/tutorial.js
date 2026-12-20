@@ -8,18 +8,30 @@ import { DOMAIN_EVENTS, subscribe, emit } from './events.js';
 export const TUTORIAL_MAP_GRAPH = {
   home: { town_hub: { x: 5, y: 18 } },
   town_hub: {
-    home: { x: 6, y: 21 },
-    school: { x: 10, y: 8 },
-    minimarket: { x: 27, y: 7 },
-    toko_kosmetik: { x: 35, y: 7 },
-    spbu: { x: 36, y: 13 },
-    game_center: { x: 30, y: 21 }
+    home: { x: 5.5, y: 26 },
+    masjid: { x: 15, y: 26 },
+    school: { x: 10, y: 11 },
+    minimarket: { x: 27, y: 11 },
+    toko_kosmetik: { x: 35.5, y: 11 },
+    spbu: { x: 28, y: 22 },
+    gym: { x: 26.5, y: 29 },
+    game_center: { x: 35, y: 29 },
+    kampus: { x: 47.5, y: 11 },
+    kantor: { x: 56, y: 11 },
+    hunian_kos: { x: 46.5, y: 26 },
+    apartemen: { x: 55, y: 26 }
   },
   school: { town_hub: { x: 16, y: 19 } },
   minimarket: { town_hub: { x: 12, y: 16 } },
   toko_kosmetik: { town_hub: { x: 11, y: 14 } },
   spbu: { town_hub: { x: 12, y: 16 } },
-  game_center: { town_hub: { x: 13, y: 16 } }
+  game_center: { town_hub: { x: 13, y: 16 } },
+  masjid: { town_hub: { x: 11, y: 15 } },
+  gym: { town_hub: { x: 11, y: 15 } },
+  kampus: { town_hub: { x: 11, y: 15 } },
+  kantor: { town_hub: { x: 11, y: 15 } },
+  hunian_kos: { town_hub: { x: 9, y: 14 } },
+  apartemen: { town_hub: { x: 10, y: 15 } }
 };
 
 export const TARGET_COORDINATES = {
@@ -42,7 +54,7 @@ export const TARGET_COORDINATES = {
     npc_penjaga_kosmetik: { x: 11, y: 7, label: 'Mbak Maya (Kosmetik)' }
   },
   spbu: {
-    npc_petugas_spbu: { x: 12, y: 8, label: 'Pak Doni (SPBU)' }
+    npc_petugas_spbu: { x: 12, y: 8, label: 'Bang Dodi (SPBU)' }
   },
   game_center: {
     arcade_a: { x: 10, y: 8, label: 'Mesin Arcade' }

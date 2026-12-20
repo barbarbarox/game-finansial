@@ -6,6 +6,7 @@
  */
 
 import { resetSave, saveGame } from '../state/persistence.js';
+import { audioManager } from '../game/audioManager.js';
 
 export function createSettingsModal(container, onClose, onOpenCredits, onExitToMainMenu, store) {
   const backdrop = document.createElement('div');
@@ -118,7 +119,9 @@ export function createSettingsModal(container, onClose, onOpenCredits, onExitToM
   const audioGrid = document.createElement('div');
   audioGrid.className = 'settings-options-grid';
 
-  function createToggleRow(labelTxt, defaultActive = true) {
+  const audioPrefs = audioManager.getPrefs();
+
+  function createToggleRow(labelTxt, defaultActive = true, onToggle = null) {
     const row = document.createElement('div');
     row.className = 'settings-row';
     const lbl = document.createElement('span');
@@ -131,15 +134,35 @@ export function createSettingsModal(container, onClose, onOpenCredits, onExitToM
       const isNowActive = tBtn.textContent === 'Nonaktif';
       tBtn.textContent = isNowActive ? 'Aktif' : 'Nonaktif';
       tBtn.className = 'btn btn-sm ' + (isNowActive ? 'btn-secondary' : 'btn-tertiary');
+      if (onToggle) onToggle(isNowActive);
     });
     row.appendChild(lbl);
     row.appendChild(tBtn);
     return row;
   }
 
-  audioGrid.appendChild(createToggleRow('Musik Latar (BGM):', true));
-  audioGrid.appendChild(createToggleRow('Efek Suara (SFX):', true));
-  audioGrid.appendChild(createToggleRow('Animasi Karakter:', true));
+  audioGrid.appendChild(createToggleRow('Musik Latar (BGM Per Lokasi):', audioPrefs.bgmEnabled, (on) => audioManager.setBgmEnabled(on)));
+  audioGrid.appendChild(createToggleRow('Efek Suara (SFX):', audioPrefs.sfxEnabled, (on) => audioManager.setSfxEnabled(on)));
+
+  // Volume Slider
+  const volRow = document.createElement('div');
+  volRow.className = 'settings-row';
+  const volLbl = document.createElement('span');
+  volLbl.textContent = `Volume BGM (${Math.round(audioPrefs.bgmVolume * 100)}%):`;
+  const volSlider = document.createElement('input');
+  volSlider.type = 'range';
+  volSlider.min = '0';
+  volSlider.max = '100';
+  volSlider.value = String(Math.round(audioPrefs.bgmVolume * 100));
+  volSlider.style.width = '120px';
+  volSlider.addEventListener('input', () => {
+    const pct = parseInt(volSlider.value, 10);
+    volLbl.textContent = `Volume BGM (${pct}%):`;
+    audioManager.setBgmVolume(pct / 100);
+  });
+  volRow.appendChild(volLbl);
+  volRow.appendChild(volSlider);
+  audioGrid.appendChild(volRow);
 
   // --- Dark / Light Mode Toggle (interactive, persisted) ---
   const themeRow = document.createElement('div');
@@ -217,11 +240,12 @@ export function createSettingsModal(container, onClose, onOpenCredits, onExitToM
   const guideList = document.createElement('ul');
   guideList.className = 'settings-guide-list';
   const guides = [
-    'Uang saku bulanan sebesar Rp300.000 cair setiap tanggal 1.',
-    'Selalu sisihkan minimal 20% uang saku ke Celengan di Rumah sebelum berbelanja.',
-    'Pantau persentase bensin di HUD; isi ulang di SPBU sebelum mencapai level kritis.',
-    'Gunakan Buku Kas untuk memeriksa riwayat debet/kredit pengeluaranmu.',
-    'Dekati NPC di sekitar kota untuk meminta nasihat atau berinteraksi.'
+    'Uang saku bulanan SMA sebesar Rp1.000.000 — ambil di Ibu dan susun anggaran!',
+    'Tekan [C] untuk melihat Status, Umur & 6 Kemampuan; tekan [R] untuk Keakraban NPC.',
+    'Latih kemampuan di Sekolah/Perpustakaan, Gym Harmoni, Toko Kosmetik, dan Game Center.',
+    'Kunjungi Masjid Al-Harmoni untuk Doa Boost 2× Kemampuan (3× aktivitas) atau Berkah Rezeki.',
+    'Saat berdialog dengan NPC, klik "🎁 Beri Item" untuk memberi hadiah dan menaikkan keakraban.',
+    'Selesaikan SMA lalu ikuti Ujian Kelulusan di Sekolah untuk membuka Kuliah/Kerja & Sewa Kos/Apartemen!'
   ];
   guides.forEach(g => {
     const li = document.createElement('li');

@@ -59,26 +59,62 @@
             }
           ]
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "accept_arcade": {
       "id": "accept_arcade",
       "speaker": "npc",
       "text": "Mantap! Kita tanding Street Fighter ya. Tapi ingat jangan sampai lupa waktu!",
-      "next": null
+      "next": null,
+      "expression": "proud",
+      "playerExpression": "happy"
     },
     "suggest_library": {
       "id": "suggest_library",
       "speaker": "npc",
       "text": "Ide bagus juga tuh! Kebetulan ada komik dan modul baru di perpustakaan. Lebih hemat!",
-      "next": null
+      "next": null,
+      "expression": "thinking",
+      "playerExpression": "thinking"
     },
     "decline_saving": {
       "id": "decline_saving",
       "speaker": "npc",
       "text": "Keren kamu bisa tahan godaan jajan! Kapan-kapan kalau ada tabungan lebih kita main ya.",
-      "next": null
+      "next": null,
+      "expression": "proud",
+      "playerExpression": "happy"
     }
   },
-  "portrait": "assets/portraits/portrait_teman_l.png"
+  "portrait": "assets/portraits/portrait_teman_l.png",
+  "timeGreetings": {
+    "pagi": "Woi pagi {player}!",
+    "siang": "Siang bro! Jam istirahat nih!",
+    "sore": "Sore {player}! Mau nongkrong atau latihan?",
+    "malam": "Wah ketemu malam-malam nih!"
+  },
+  "variedChats": [
+    {
+      "text": "Eh denger-denger kalau main game bareng di Pixel Arena bisa ningkatin Kerja Tim, Komunikasi, sekaligus Kecerdasan lho!",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Kemarin aku coba lari di Gym Harmoni bareng Coach Tegar, pegel sih tapi badan jadi segar banget!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Menurutmu enak kuliah sambil kerja sambilan atau langsung kerja kantoran setelah lulus SMA nanti?",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Kalau kamu punya coklat batang atau gorengan lebih di tas, boleh banget tuh dibagi buat sahabatmu ini, haha!",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    }
+  ]
 }

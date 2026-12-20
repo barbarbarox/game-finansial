@@ -581,7 +581,7 @@
     },
     {
       "id": "fur_sofa_3dudukan",
-      "assetId": "furn_sofa_3dudukan",
+      "assetId": "furn_sofa_3dudukan_back",
       "label": "Sofa 3 Dudukan",
       "class_": "wall_back",
       "x": 8,
@@ -609,7 +609,7 @@
       "x": 16,
       "y": 10,
       "w": 2,
-      "h": 3,
+      "h": 2.8,
       "collidable": true
     },
     {
@@ -723,7 +723,7 @@
       "y": 7.5,
       "w": 3,
       "h": 1,
-      "prompt": "Tekan [E] Belajar Mandiri",
+      "prompt": "Tekan [E] Belajar Mandiri di Rumah (+2 🧠 Kecerdasan)",
       "action": "study"
     },
     {
@@ -734,7 +734,7 @@
       "y": 11,
       "w": 3,
       "h": 1,
-      "prompt": "Tekan [E] Nonton Berita Finansial",
+      "prompt": "Tekan [E] Nonton Berita Finansial (+2 💰 Finansial)",
       "action": "tv"
     },
     {
@@ -765,7 +765,7 @@
       "targetMap": "town_hub",
       "targetSpawn": [
         6,
-        22
+        27
       ],
       "x": 5,
       "y": 18,
@@ -786,17 +786,17 @@
       "choices": [
         {
           "id": "sarapan",
-          "label": "\ud83c\udf73 Sarapan di Meja Makan",
+          "label": "🍳 Sarapan di Meja Makan",
           "reply": "Makanlah sampai kenyang nak, supaya energimu penuh untuk belajar seharian!"
         },
         {
           "id": "uang_saku",
-          "label": "\ud83d\udcb5 Minta Uang Saku Harian",
+          "label": "💵 Minta Uang Saku Harian",
           "reply": "Ini uang saku Rp20.000 untuk hari ini. Gunakan dengan bijak dan catat di buku kas ya!"
         },
         {
           "id": "pamit",
-          "label": "\ud83c\udf92 Pamit Berangkat Sekolah",
+          "label": "🎒 Pamit Berangkat Sekolah",
           "reply": "Hati-hati di jalan ya nak, rajinlah belajar!"
         }
       ],
@@ -814,17 +814,17 @@
       "choices": [
         {
           "id": "tips_investasi",
-          "label": "\ud83d\udcc8 Tanya Tips Finansial",
+          "label": "📈 Tanya Tips Finansial",
           "reply": "Kunci kebebasan finansial ada pada konsistensi menabung dan menghindari belanja impulsif."
         },
         {
           "id": "motor",
-          "label": "\ud83d\udef5 Tanya Soal Motor",
+          "label": "🛵 Tanya Soal Motor",
           "reply": "Motor Ayah parkir di luar. Kamu bisa menaikinya dengan tombol Motor [V] di HUD, tapi pastikan bensin tidak kosong ya!"
         },
         {
           "id": "bye",
-          "label": "\ud83d\udc4b Siap Ayah, terima kasih!",
+          "label": "👋 Siap Ayah, terima kasih!",
           "reply": "Semangat menjalani harimu, nak!"
         }
       ],

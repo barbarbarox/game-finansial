@@ -1,0 +1,85 @@
+{
+  "id": "dia_ustadz_masjid",
+  "npcId": "npc_ustadz_farhan",
+  "npcName": "Ustadz Farhan",
+  "portrait": "assets/portraits/portrait_ustadz_farhan.png",
+  "timeGreetings": {
+    "pagi": "Assalamu'alaikum, selamat pagi nak.",
+    "siang": "Assalamu'alaikum, teduh sekali siang ini ya nak.",
+    "sore": "Assalamu'alaikum, selamat sore di waktu yang indah ini.",
+    "malam": "Assalamu'alaikum, selamat malam nak."
+  },
+  "variedChats": [
+    {
+      "text": "Harta yang paling berkah bukanlah yang paling banyak angkanya, melainkan yang cukup, halal, dan membuat hati tenang.",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Menuntut ilmu di sekolah maupun bekerja keras di gym dan kantor adalah bagian dari ikhtiar. Jangan lupa sertai dengan doa.",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Jika kamu memilih Doa Kelancaran Ilmu di sini, insyaAllah semangatmu bertambah sehingga 3 latihan berikutnya memberi hasil 2× lipat.",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Bakti kepada Ayah dan Ibu adalah salah satu pintu pembuka rezeki yang paling luas. Sering-seringlah menyapa mereka di rumah ya, {player}.",
+      "expression": "proud",
+      "playerExpression": "happy"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "id": "start",
+      "speaker": "npc",
+      "text": "Alhamdulillah melihatmu berkunjung ke Masjid Al-Harmoni, {player}. Ada yang bisa Ustadz bantu hari ini?",
+      "choices": [
+        {
+          "text": "🤲 Saya ingin berdoa & memohon berkah hari ini.",
+          "next": null,
+          "effects": [
+            {
+              "type": "open_masjid_prayer"
+            }
+          ]
+        },
+        {
+          "text": "💡 Minta nasihat tentang masa depan setelah SMA.",
+          "next": "advice",
+          "effects": [
+            {
+              "type": "add_affinity",
+              "npcId": "npc_ustadz_farhan",
+              "points": 10
+            }
+          ]
+        },
+        {
+          "text": "Terima kasih Ustadz, saya pamit dulu.",
+          "next": "bye"
+        }
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
+    },
+    "advice": {
+      "id": "advice",
+      "speaker": "npc",
+      "text": "Persiapkan dirimu sejak sekarang, {player}. Ilmu yang bermanfaat, akhlak yang baik, dan kebiasaan hidup hemat akan membawamu ke tempat terbaik — baik saat kuliah maupun bekerja nanti.",
+      "next": null,
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    "bye": {
+      "id": "bye",
+      "speaker": "npc",
+      "text": "Wa'alaikumussalam, hati-hati di jalan ya nak. Semoga Allah selalu melapangkan langkahmu.",
+      "next": null,
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    }
+  }
+}

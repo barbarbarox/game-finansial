@@ -4,6 +4,7 @@
  */
 
 import { loadAssets, createPlaceholders } from '../assetLoader.js';
+import { audioManager } from '../audioManager.js';
 
 export class Preload extends Phaser.Scene {
   constructor() {
@@ -50,8 +51,23 @@ export class Preload extends Phaser.Scene {
     this.load.json('layout_toko_kosmetik', 'data/maps/toko_kosmetik.layout.json');
     this.load.json('layout_spbu', 'data/maps/spbu.layout.json');
     this.load.json('layout_game_center', 'data/maps/game_center.layout.json');
+    // v7 New Maps
+    this.load.json('layout_gym', 'data/maps/gym.layout.json');
+    this.load.json('layout_masjid', 'data/maps/masjid.layout.json');
+    this.load.json('layout_hunian_kos', 'data/maps/hunian_kos.layout.json');
+    this.load.json('layout_apartemen', 'data/maps/apartemen.layout.json');
+    this.load.json('layout_kampus', 'data/maps/kampus.layout.json');
+    this.load.json('layout_kantor', 'data/maps/kantor.layout.json');
     this.load.json('credits', 'assets/credits.json');
     this.load.json('palette', 'assets/palette.json');
+
+    // v7 New Exterior Buildings
+    this.load.image('bld_masjid', 'assets/buildings/bld_masjid.png');
+    this.load.image('bld_gym', 'assets/buildings/bld_gym.png');
+    this.load.image('bld_kampus', 'assets/buildings/bld_kampus.png');
+    this.load.image('bld_kantor', 'assets/buildings/bld_kantor.png');
+    this.load.image('bld_hunian_kos', 'assets/buildings/bld_hunian_kos.png');
+    this.load.image('bld_apartemen', 'assets/buildings/bld_apartemen.png');
 
     // Load E4 furniture and portraits
     this.load.image('furn_kasur_single', 'assets/furniture/kamar_pemain/furn_kasur_single.png');
@@ -68,6 +84,7 @@ export class Preload extends Phaser.Scene {
       ['furn_meja_rias', 'assets/furniture/home/furn_meja_rias.png'],
       ['furn_kipas_berdiri', 'assets/furniture/home/furn_kipas_berdiri.png'],
       ['furn_sofa_3dudukan', 'assets/furniture/home/furn_sofa_3dudukan.png'],
+      ['furn_sofa_3dudukan_back', 'assets/furniture/home/furn_sofa_3dudukan_back.png'],
       ['furn_sofa_single', 'assets/furniture/home/furn_sofa_single.png'],
       ['furn_meja_tamu', 'assets/furniture/home/furn_meja_tamu.png'],
       ['furn_tv_dan_rak', 'assets/furniture/home/furn_tv_dan_rak.png'],
@@ -90,6 +107,15 @@ export class Preload extends Phaser.Scene {
       ['furn_pintu_kamar', 'assets/furniture/home/furn_pintu_kamar.png'],
       ['furn_pintu_depan', 'assets/furniture/home/furn_pintu_depan.png'],
       ['furn_jendela', 'assets/furniture/home/furn_jendela.png'],
+      ['furn_jendela_dapur_v6', 'assets/furniture/home/furn_jendela.png'],
+      ['furn_rak_piring_dinding_v6', 'assets/furniture/home/furn_rak_piring.png'],
+      ['furn_bak_mandi_v6', 'assets/furniture/home/furn_bak_mandi.png'],
+      ['furn_ember_v6', 'assets/furniture/home/furn_ember.png'],
+      ['furn_toilet_v6', 'assets/furniture/home/furn_toilet.png'],
+      ['furn_rak_handuk_v6', 'assets/furniture/home/furn_rak_handuk.png'],
+      ['furn_wastafel_cermin_v6', 'assets/furniture/home/furn_wastafel_cermin.png'],
+      ['furn_kursi_makan_kiri_v6', 'assets/furniture/home/furn_kursi_makan_kiri.png'],
+      ['furn_kursi_makan_kanan_v6', 'assets/furniture/home/furn_kursi_makan_kanan.png'],
       ['furn_jam_dinding', 'assets/furniture/home/furn_jam_dinding.png'],
       ['furn_bingkai_kosong', 'assets/furniture/home/furn_bingkai_kosong.png']
     ];
@@ -174,6 +200,27 @@ export class Preload extends Phaser.Scene {
       ['furn_kursi_kafe', 'assets/furniture/game_center/furn_kursi_kafe.png'],
       ['furn_tv_besar', 'assets/furniture/game_center/furn_tv_besar.png'],
       ['furn_sofa_nonton', 'assets/furniture/game_center/furn_sofa_nonton.png'],
+
+      // v7 Gym Harmoni
+      ['furn_treadmill', 'assets/furniture/gym/furn_treadmill.png'],
+      ['furn_bench_press', 'assets/furniture/gym/furn_bench_press.png'],
+      ['furn_rak_dumbbell', 'assets/furniture/gym/furn_rak_dumbbell.png'],
+      ['furn_matras_gym', 'assets/furniture/gym/furn_matras_gym.png'],
+      ['furn_loker_gym', 'assets/furniture/gym/furn_loker_gym.png'],
+
+      // v7 Masjid Al-Harmoni
+      ['furn_karpet_sajadah', 'assets/furniture/masjid/furn_karpet_sajadah.png'],
+      ['furn_mimbar', 'assets/furniture/masjid/furn_mimbar.png'],
+      ['furn_rak_alquran', 'assets/furniture/masjid/furn_rak_alquran.png'],
+      ['furn_jam_shalat', 'assets/furniture/masjid/furn_jam_shalat.png'],
+      ['furn_kotak_amal', 'assets/furniture/masjid/furn_kotak_amal.png'],
+
+      // v7 Post-SMA: Kos, Apartemen, Kampus, Kantor
+      ['furn_ac_dinding', 'assets/furniture/hunian/furn_ac_dinding.png'],
+      ['furn_kasur_apartemen', 'assets/furniture/hunian/furn_kasur_apartemen.png'],
+      ['furn_meja_kerja_modern', 'assets/furniture/hunian/furn_meja_kerja_modern.png'],
+      ['furn_podium_kuliah', 'assets/furniture/kampus/furn_podium_kuliah.png'],
+      ['furn_meja_kantor_pc', 'assets/furniture/kantor/furn_meja_kantor_pc.png'],
     ];
 
     for (const [key, path] of furnitureFiles) {
@@ -217,8 +264,11 @@ export class Preload extends Phaser.Scene {
     this.load.image('npc_penjaga_kosmetik', 'assets/npcs/npc_penjaga_kosmetik.png');
     this.load.image('npc_petugas_spbu', 'assets/npcs/npc_petugas_spbu.png');
     this.load.image('npc_penjaga_game', 'assets/npcs/npc_penjaga_game.png');
+    this.load.image('npc_coach_tegar', 'assets/npcs/npc_coach_tegar.png');
+    this.load.image('npc_ustadz_farhan', 'assets/npcs/npc_ustadz_farhan.png');
+    this.load.image('npc_pak_anto', 'assets/npcs/npc_pak_anto.png');
 
-    // Dialogue Portraits
+    // Dialogue Portraits (v7 Anime Style)
     this.load.image('portrait_ibu', 'assets/portraits/portrait_ibu.png');
     this.load.image('portrait_ayah', 'assets/portraits/portrait_ayah.png');
     this.load.image('portrait_teman_l', 'assets/portraits/portrait_teman_l.png');
@@ -228,9 +278,13 @@ export class Preload extends Phaser.Scene {
     this.load.image('portrait_penjaga_kosmetik', 'assets/portraits/portrait_penjaga_kosmetik.png');
     this.load.image('portrait_petugas_spbu', 'assets/portraits/portrait_petugas_spbu.png');
     this.load.image('portrait_penjaga_game', 'assets/portraits/portrait_penjaga_game.png');
+    this.load.image('portrait_pak_anto', 'assets/portraits/portrait_pak_anto.png');
+    this.load.image('portrait_coach_tegar', 'assets/portraits/portrait_coach_tegar.png');
+    this.load.image('portrait_ustadz_farhan', 'assets/portraits/portrait_ustadz_farhan.png');
 
-    // Town Terrain Plate (Rule 76)
-    this.load.image('terrain_plate_hub', 'assets/terrain/terrain_plate_hub.png');
+    // Expanded Town Terrain Plate v7 (60x32)
+    this.load.image('terrain_plate_hub', 'assets/terrain/terrain_plate_hub_v7.png');
+    this.load.image('terrain_plate_hub_v7', 'assets/terrain/terrain_plate_hub_v7.png');
 
     // Retrieve asset manifest loaded in Boot scene
     const manifest = this.cache.json.get('assetManifest');
@@ -241,6 +295,7 @@ export class Preload extends Phaser.Scene {
   }
 
   create() {
+    audioManager.init();
     const manifest = this.cache.json.get('assetManifest');
     const assets = manifest?.assets || [];
 

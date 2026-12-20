@@ -20,7 +20,9 @@
           "text": "Aku pamit berangkat dulu Yah.",
           "next": "goodbye"
         }
-      ]
+      ],
+      "expression": "thinking",
+      "playerExpression": "thinking"
     },
     "financial_tip": {
       "id": "financial_tip",
@@ -31,7 +33,9 @@
           "text": "Siap Yah, aku selalu catat tiap pengeluaran.",
           "next": null
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "motor_tip": {
       "id": "motor_tip",
@@ -42,14 +46,46 @@
           "text": "Oke Yah, nanti aku isi bensin di jalan.",
           "next": null
         }
-      ]
+      ],
+      "expression": "surprised",
+      "playerExpression": "surprised"
     },
     "goodbye": {
       "id": "goodbye",
       "speaker": "npc",
       "text": "Fokus belajar di sekolah dan hati-hati berkendara ya nak.",
-      "next": null
+      "next": null,
+      "expression": "thinking",
+      "playerExpression": "thinking"
     }
   },
-  "portrait": "assets/portraits/portrait_ayah.png"
+  "portrait": "assets/portraits/portrait_ayah.png",
+  "timeGreetings": {
+    "pagi": "Pagi, {player}!",
+    "siang": "Siang nak, gimana sekolahmu?",
+    "sore": "Sore nak! Semangat terus ya.",
+    "malam": "Malam {player}, waktunya evaluasi hari ini."
+  },
+  "variedChats": [
+    {
+      "text": "Ayah bangga kamu mulai melatih banyak kemampuan — mulai dari belajar di sekolah sampai menjaga kebugaran di gym.",
+      "expression": "proud",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Nanti setelah lulus SMA, kamu bisa memilih kuliah dengan beasiswa atau langsung bekerja. Keduanya butuh disiplin keuangan!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Jangan lupa cek Buku Kas [Buka di HUD] secara rutin. Orang bijak selalu tahu ke mana uangnya pergi.",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Kalau mau tinggal mandiri nanti, bandingkan baik-baik biaya Kos dan Apartemen dengan penghasilan bulananmu ya.",
+      "expression": "proud",
+      "playerExpression": "happy"
+    }
+  ]
 }

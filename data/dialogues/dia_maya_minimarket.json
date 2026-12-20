@@ -1,7 +1,7 @@
 {
   "id": "dia_maya_minimarket",
-  "npcId": "npc_kasir_minimarket",
-  "npcName": "Mbak Maya",
+  "npcId": "npc_kasir_mini",
+  "npcName": "Rian",
   "portrait": "assets/portraits/portrait_kasir_minimarket.png",
   "nodes": {
     "start": {
@@ -80,31 +80,64 @@
           "text": "Hanya melihat-lihat dulu Mbak, terima kasih.",
           "next": "just_browsing"
         }
-      ]
+      ],
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "buy_snack": {
       "id": "buy_snack",
       "speaker": "npc",
       "text": "Ini roti dan air mineralnya ya. Terima kasih sudah belanja bijak di Minimarket Harmoni!",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "buy_stationery": {
       "id": "buy_stationery",
       "speaker": "npc",
       "text": "Ini buku dan pulpennya. Semangat terus belajarnya ya dek!",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "photocopy": {
       "id": "photocopy",
       "speaker": "npc",
       "text": "Fotokopinya sudah selesai dan rapi. Semoga nilai ujiannya bagus ya!",
-      "next": null
+      "next": null,
+      "expression": "happy",
+      "playerExpression": "neutral"
     },
     "just_browsing": {
       "id": "just_browsing",
       "speaker": "npc",
       "text": "Silakan dek, kasir selalu siap melayani kalau sudah selesai memilih.",
-      "next": null
+      "next": null,
+      "expression": "neutral",
+      "playerExpression": "neutral"
     }
-  }
+  },
+  "timeGreetings": {
+    "pagi": "Selamat datang di Mini Mart, pagi!",
+    "siang": "Halo, selamat siang di Mini Mart!",
+    "sore": "Selamat sore, ada yang dicari?",
+    "malam": "Selamat malam, belanja hemat ya!"
+  },
+  "variedChats": [
+    {
+      "text": "Tips belanja dari aku: bedakan barang Kebutuhan dan Keinginan sebelum masuk keranjang ya, {player}!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Kamu juga bisa beli camilan atau minuman di sini untuk diberikan sebagai hadiah ke teman atau orang tuamu lho!",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Kerja di minimarket bikin Komunikasi dan ketelitianku terlatih banget. Cocok buat latihan kerja sambilan!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    }
+  ]
 }
