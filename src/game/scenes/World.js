@@ -17,6 +17,8 @@ import { createShopModal, closeShopModal } from '../../ui/shopPanel.js';
 import { createSettingsModal } from '../../ui/settings.js';
 import { createCreditsModal } from '../../ui/credits.js';
 import { createStatusModal, closeStatusModal, isStatusModalOpen } from '../../ui/statusPanel.js';
+import { openSmartphoneMenu, closeSmartphoneMenu, isSmartphoneOpen } from '../../ui/smartphoneMenu.js';
+import { openBusStopModal, closeBusStopModal } from '../../ui/busStopModal.js';
 import { createMasjidModal, closeMasjidModal } from '../../ui/masjidPanel.js';
 import { playStoryChapter, isStoryCutsceneOpen } from '../../ui/storyCutscene.js';
 import { LightingSystem } from '../effects/lightingSystem.js';
@@ -43,6 +45,7 @@ import { changeEnergy, calculateActivityDrain, canPerformActivity, DEFAULT_ENERG
 import { useItem, createInventory, addItem as domainAddItem } from '../../domain/inventory.js';
 import { ITEMS_MAP } from '../../domain/itemsCatalog.js';
 import { canMountVehicle } from '../../domain/vehicle.js';
+import { canOrderOjek, createOjekExpense, pickOjekDriver, OJEK_RIDE_MINUTES } from '../../domain/ojekOnline.js';
 import { NavigationGrid } from '../navigationGrid.js';
 import { findBestInteractionTarget } from '../interactionTarget.js';
 import { emit, subscribe, DOMAIN_EVENTS } from '../../domain/events.js';
@@ -120,6 +123,7 @@ export class World extends Phaser.Scene {
     this.keyTab = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
     this.keyC = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.C);
     this.keyR = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.R);
+    this.keyM = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
 
     // 5. v7 Dynamic Day-Sunset-Night Lighting, Streetlamp Illumination & Night Fireflies
     this._lightingSystem = new LightingSystem(this);
@@ -130,6 +134,7 @@ export class World extends Phaser.Scene {
     const mapsIndex = this.cache.json.get('mapsIndex') || {
       maps: [
         { id: 'town_hub', file: 'data/maps/town_hub.layout.json' },
+        { id: 'kota_pusat', file: 'data/maps/kota_pusat.layout.json' },
         { id: 'home', file: 'data/maps/home.layout.json' },
         { id: 'school', file: 'data/maps/school.layout.json' },
         { id: 'minimarket', file: 'data/maps/minimarket.layout.json' },
@@ -154,32 +159,50 @@ export class World extends Phaser.Scene {
     const startSpawn = this._initData?.spawnTarget || ((savedMap && savedPos) ? 'saved' : 'default');
     this._mapManager.loadMap(startMap, startSpawn);
 
-    // 7. Mount DOM HUD
+    // 7. Mount DOM HUD (v8.0 Minimalist HUD + All-In-One HarmoniOS Smartphone Suite)
     const uiContainer = document.getElementById('ui-container') || document.body;
     if (store) {
+      this._openSmartphone = (initialApp = 'home') => {
+        openSmartphoneMenu(uiContainer, store, {
+          initialApp,
+          onExitToMainMenu: () => this._exitToMainMenu(),
+          onSkipAllTutorial: () => {
+            if (this._tutorialManager) {
+              this._tutorialManager.skipAll(false);
+            }
+          },
+          onOrderOjek: (dest, driver) => this._handleOjekOrder(dest, driver),
+          onFeedback: (m, d) => this.showPromptFeedback(m, d || 3200)
+        });
+      };
+
       this._hudElement = createHUD(
         uiContainer,
         store,
-        () => createCashbookModal(uiContainer, store),
-        () => createBudgetModal(uiContainer, store, config),
-        () => createSettingsModal(uiContainer, null, () => createCreditsModal(uiContainer), () => this._exitToMainMenu(), store),
-        () => this._toggleVehicle(),
-        () => createStatusModal(uiContainer, store, 'profil', (m) => this.showPromptFeedback(m, 3500)),
-        () => createStatusModal(uiContainer, store, 'relasi', (m) => this.showPromptFeedback(m, 3500))
+        () => this._openSmartphone('home'),
+        () => this._toggleVehicle()
       );
 
-      // Listen for panel open events from dialogues (e.g., Masjid Prayer from Ustadz Farhan)
+      // Listen for panel open events from dialogues (opens inside Smartphone frame!)
       this._onOpenPanelEvent = (e) => {
         const p = e.detail?.panel;
         if (p === 'masjid') {
           createMasjidModal(uiContainer, store, (m) => this.showPromptFeedback(m, 4000));
-        } else if (p === 'status' || p === 'profil' || p === 'relasi' || p === 'karier') {
-          createStatusModal(uiContainer, store, p === 'status' ? 'profil' : p, (m) => this.showPromptFeedback(m, 3500));
+        } else if (p === 'budget') {
+          this._openSmartphone('anggaran');
+        } else if (p === 'status' || p === 'profil') {
+          this._openSmartphone('profil');
+        } else if (p === 'relasi') {
+          this._openSmartphone('kontak');
+        } else if (p === 'karier') {
+          this._openSmartphone('karier');
+        } else if (p === 'peta') {
+          this._openSmartphone('peta');
         }
       };
       document.addEventListener('lj:openPanel', this._onOpenPanelEvent);
 
-      // v7 Multi-Stat Gains on Activity / Savings / Budget Completion!
+      // v7 Multi-Stat Gains & v8.5 Tactile SFX on Activity / Cash / Stats / Savings / Budget!
       this._unsubscribers = [
         subscribe(DOMAIN_EVENTS.ACTIVITY_COMPLETED, (payload) => {
           if (payload?.activityId) {
@@ -188,9 +211,20 @@ export class World extends Phaser.Scene {
         }),
         subscribe(DOMAIN_EVENTS.SAVINGS_DEPOSITED, () => {
           this._grantActivityStats('setor_tabungan');
+          audioManager.playSfx('coin');
         }),
         subscribe(DOMAIN_EVENTS.BUDGET_SET, () => {
           this._grantActivityStats('susun_anggaran');
+          audioManager.playSfx('success');
+        }),
+        subscribe(DOMAIN_EVENTS.CASH_CHANGED, () => {
+          audioManager.playSfx('coin');
+        }),
+        subscribe(DOMAIN_EVENTS.STATS_CHANGED, () => {
+          audioManager.playSfx('stat_up');
+        }),
+        subscribe(DOMAIN_EVENTS.LIFE_STAGE_CHANGED, () => {
+          audioManager.playSfx('success');
         })
       ];
 
@@ -273,21 +307,26 @@ export class World extends Phaser.Scene {
       this._lightingSystem.update(timeOfDay, delta, time);
     }
 
-    // Freeze player movement & game shortcuts while Story Cutscene or Dialogue is active
+    // Freeze player movement & game shortcuts while Story Cutscene, Smartphone, or Dialogue is active
     const uiBlocking = isStoryCutsceneOpen() ||
+      isSmartphoneOpen() ||
       Boolean(document.querySelector('.dialogue-overlay.visible')) ||
       Boolean(document.querySelector('.lj-modal-backdrop'));
 
     if (this._player) {
       const uiContainer = document.getElementById('ui-container') || document.body;
       if (!isStoryCutsceneOpen() && !document.querySelector('.dialogue-overlay.visible')) {
+        if (this.keyM && Phaser.Input.Keyboard.JustDown(this.keyM)) {
+          if (isSmartphoneOpen()) closeSmartphoneMenu();
+          else if (!document.querySelector('.lj-modal-backdrop') && this._openSmartphone) this._openSmartphone('home');
+        }
         if (this.keyC && Phaser.Input.Keyboard.JustDown(this.keyC)) {
-          if (isStatusModalOpen()) closeStatusModal();
-          else if (store) createStatusModal(uiContainer, store, 'profil', (m) => this.showPromptFeedback(m, 3500));
+          if (isSmartphoneOpen()) closeSmartphoneMenu();
+          else if (this._openSmartphone) this._openSmartphone('profil');
         }
         if (this.keyR && Phaser.Input.Keyboard.JustDown(this.keyR)) {
-          if (isStatusModalOpen()) closeStatusModal();
-          else if (store) createStatusModal(uiContainer, store, 'relasi', (m) => this.showPromptFeedback(m, 3500));
+          if (isSmartphoneOpen()) closeSmartphoneMenu();
+          else if (this._openSmartphone) this._openSmartphone('kontak');
         }
       }
 
@@ -372,6 +411,16 @@ export class World extends Phaser.Scene {
     if (this._lightingSystem) {
       this._lightingSystem.update(timeOfDay, 16);
     }
+    // Dynamic Day <-> Night BGM crossfade while walking outdoors (town_hub & kota_pusat)
+    const mapId = this._mapManager?.currentMapId;
+    if ((mapId === 'town_hub' || mapId === 'kota_pusat') && !isStoryCutsceneOpen()) {
+      const phase = getTimeOfDay({ timeOfDay });
+      const nightKey = phase === 'malam' ? 'malam' : 'siang';
+      if (this._lastBgmPhase !== `${mapId}:${nightKey}`) {
+        this._lastBgmPhase = `${mapId}:${nightKey}`;
+        audioManager.playForLocation(mapId, phase);
+      }
+    }
   }
 
   /**
@@ -401,22 +450,29 @@ export class World extends Phaser.Scene {
       }
     }
 
-    // 2. Story Cutscene Auto-Triggers (first visit to School & Masjid)
-    if (mapId === 'school' && !hasSeenChapter(st.story, 'ch1_sekolah')) {
-      const ch = getChapterMeta('ch1_sekolah');
+    // 2. Story Cutscene Auto-Triggers (only trigger chapters whose genuine AI 16:9 CG is installed!)
+    const gender = (st.character?.gender === 'f' || st.gender === 'f') ? 'f' : 'm';
+    const BUILDING_INTRO_STORY = {
+      school:        { id: 'ch1_sekolah',         genders: ['m', 'f'] },
+      masjid:        { id: 'ch2_masjid',          genders: ['m', 'f'] },
+      minimarket:    { id: 'ch_intro_minimarket', genders: ['m', 'f'] },
+      spbu:          { id: 'ch_intro_spbu',       genders: ['m'] }
+      // toko_kosmetik, gym, game_center & spbu(f) scripts are ready in data/stories/
+      // and will be enabled here as soon as their genuine AI CGs finish generating after quota reset.
+    };
+    const introEntry = BUILDING_INTRO_STORY[mapId];
+    const introChapterId = (introEntry && introEntry.genders.includes(gender)) ? introEntry.id : null;
+    if (introChapterId && !hasSeenChapter(st.story, introChapterId)) {
+      const ch = getChapterMeta(introChapterId);
       if (ch) {
         setTimeout(() => {
-          playStoryChapter(ch.file, store, () => {
-            audioManager.playForLocation('school', getTimeOfDay(store.getState()?.clock || {}));
-          });
-        }, 350);
-      }
-    } else if (mapId === 'masjid' && !hasSeenChapter(st.story, 'ch2_masjid')) {
-      const ch = getChapterMeta('ch2_masjid');
-      if (ch) {
-        setTimeout(() => {
-          playStoryChapter(ch.file, store, () => {
-            audioManager.playForLocation('masjid', getTimeOfDay(store.getState()?.clock || {}));
+          playStoryChapter(ch.file, store, (rewards) => {
+            audioManager.playForLocation(mapId, getTimeOfDay(store.getState()?.clock || {}));
+            this._mapManager?.syncNPCsForTime?.();
+            saveGame(store.getState());
+            if (Array.isArray(rewards) && rewards.length > 0) {
+              this.showPromptFeedback(`Perkenalan selesai! ${rewards.join(' · ')}`, 4200);
+            }
           });
         }, 350);
       }
@@ -765,6 +821,80 @@ export class World extends Phaser.Scene {
     }
   }
 
+  _handleOjekOrder(dest, driver) {
+    if (this._mapManager?.isTransitioning) return;
+    const store = this.game.registry.get('store');
+    if (!store || !dest) return;
+
+    const state = store.getState();
+    const check = canOrderOjek(state, dest.id);
+    if (!check.ok) {
+      this.showPromptFeedback(check.reason || 'Tidak bisa memesan Ojek Online saat ini.', 3200);
+      return;
+    }
+
+    const drv = driver || pickOjekDriver(state.clock, dest.id);
+    const expense = createOjekExpense(state.clock, dest.name);
+    const ledgerRes = addEntry(state.ledger, expense);
+    if (!ledgerRes.ok || ledgerRes.error) {
+      this.showPromptFeedback(ledgerRes.error || 'Saldo Kas tidak cukup untuk Ojek Online.', 3200);
+      return;
+    }
+
+    // Deduct flat Rp7.000 fare immediately and update ledger
+    store.setState({ ledger: ledgerRes.ledger });
+    emit(DOMAIN_EVENTS.CASH_CHANGED, { cash: getCash(ledgerRes.ledger) });
+    saveGame(store.getState());
+    audioManager.playSfx('ojek_go');
+
+    closeSmartphoneMenu();
+
+    // Dismount personal motor cleanly if currently riding
+    if (this._player?.isMounted) {
+      this._player.dismount();
+      store.setState({
+        vehicle: {
+          ...(store.getState().vehicle || {}),
+          mounted: false
+        }
+      });
+      this._removeParkedMotor();
+    }
+
+    const currentMapId = this._mapManager?.currentMapId || state.currentMap || 'home';
+    const targetMapId = dest.areaId;
+    const dropOff = dest.dropOff;
+
+    showTimeSkip({
+      title: `Ojek Online ke ${dest.name}`,
+      minutes: OJEK_RIDE_MINUTES,
+      costText: `Rp${check.fare.toLocaleString('id-ID')} · ${drv.name} (${drv.plate})`,
+      onComplete: () => {
+        if (window.__LJ__) {
+          window.__LJ__.advanceTime(OJEK_RIDE_MINUTES, 'ojek_online');
+        }
+        if (currentMapId === targetMapId && this._player) {
+          // Same exterior map: smoothly reposition right in front of the ordered building
+          const ts = this._tileSize || 32;
+          const px = (dropOff[0] + 0.5) * ts;
+          const py = (dropOff[1] + 0.5) * ts;
+          this._player.clearPath();
+          this._player.sprite.setPosition(px, py);
+          if (this._player.syncVisuals) this._player.syncVisuals();
+          store.setState({ playerPos: { x: px, y: py } });
+          saveGame(store.getState());
+          this.showPromptFeedback(`Tiba di depan ${dest.name} bersama ${drv.name}!`, 3500);
+        } else if (this._mapManager) {
+          // Ordered from INDOOR room -> exit straight to exterior front door of destination!
+          this._mapManager.transitionTo(targetMapId, dropOff);
+          setTimeout(() => {
+            this.showPromptFeedback(`Tiba di depan ${dest.name} bersama ${drv.name}!`, 3500);
+          }, 420);
+        }
+      }
+    });
+  }
+
   _toggleVehicle() {
     if (document.querySelector('.dialogue-panel:not([style*="display: none"])')) return;
     if (this._mapManager?.isTransitioning) return;
@@ -777,9 +907,9 @@ export class World extends Phaser.Scene {
     if (this._player.isMounted) {
       this._player.dismount(null, () => {
         const currentMap = this._mapManager?.currentMapId || 'town_hub';
-        if (currentMap === 'town_hub') {
+        if (currentMap === 'town_hub' || currentMap === 'kota_pusat') {
           const spawnX = this._player.x + (this._player.facing === 'left' ? 24 : -24);
-          this._spawnParkedMotor(spawnX, this._player.y, 'town_hub');
+          this._spawnParkedMotor(spawnX, this._player.y, currentMap);
         } else {
           this._removeParkedMotor();
           if (store) {
@@ -962,7 +1092,25 @@ export class World extends Phaser.Scene {
       return;
     }
 
-    // 2d. Masjid Al-Harmoni Prayer & Blessing Modal
+    // 2d. Halte Bus Trans-Harmoni (Antar Kawasan Awal <-> Pusat Kota Harmoni)
+    if (int.type === 'bus_stop') {
+      const origin = int.originArea || this._mapManager?.currentMapId || 'town_hub';
+      openBusStopModal(
+        uiContainer,
+        store,
+        origin,
+        (targetMap, targetSpawn) => {
+          if (this._player?.isMounted) {
+            this._player.dismount();
+          }
+          this._mapManager.transitionTo(targetMap, targetSpawn || 'from_bus');
+        },
+        (msg, dur) => this.showPromptFeedback(msg, dur || 3200)
+      );
+      return;
+    }
+
+    // 2d-2. Masjid Al-Harmoni Prayer & Blessing Modal
     if (int.type === 'masjid_prayer' || int.action === 'open_masjid_prayer') {
       createMasjidModal(uiContainer, store, (m) => this.showPromptFeedback(m, 4000));
       return;
@@ -992,7 +1140,7 @@ export class World extends Phaser.Scene {
       const st = store?.getState();
       const check = checkGraduationEligibility(st);
       if (check.alreadyGraduated) {
-        createStatusModal(uiContainer, store, 'karier', (m) => this.showPromptFeedback(m, 3500));
+        if (this._openSmartphone) this._openSmartphone('karier');
         return;
       }
       if (!check.eligible) {
@@ -1007,17 +1155,17 @@ export class World extends Phaser.Scene {
       const ch3 = getChapterMeta('ch3_kelulusan');
       if (ch3) {
         playStoryChapter(ch3.file, store, () => {
-          createStatusModal(uiContainer, store, 'karier', (m) => this.showPromptFeedback(m, 4000));
-          this.showPromptFeedback('🎓 Selamat Lulus SMA! Distrik Timur (Universitas, Kantor, Kos & Apartemen) kini TERBUKA!', 5000);
+          if (this._openSmartphone) this._openSmartphone('karier');
+          this.showPromptFeedback('Selamat Lulus SMA! Naik Bus ke Pusat Kota — Universitas, Kantor, Kos & Apartemen kini TERBUKA!', 5000);
         });
       }
       return;
     }
 
-    // 2g. Post-SMA Housing & Career Portal
+    // 2g. Post-SMA Housing & Career Portal (inside Smartphone!)
     if (int.type === 'housing_manage' || int.type === 'career_manage' ||
       int.action === 'open_housing_panel' || int.action === 'open_career_panel') {
-      createStatusModal(uiContainer, store, 'karier', (m) => this.showPromptFeedback(m, 3800));
+      if (this._openSmartphone) this._openSmartphone('karier');
       return;
     }
 

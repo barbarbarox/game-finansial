@@ -1,13 +1,20 @@
 {
-  "version": 3,
+  "version": 4,
   "defaultMap": "home",
   "defaultSpawn": "kamar_tidur",
   "maps": [
     {
       "id": "town_hub",
-      "displayName": "Kota Harmoni",
+      "displayName": "Kawasan Awal · Kota Harmoni",
       "type": "exterior",
       "file": "data/maps/town_hub.layout.json",
+      "openingHoursId": null
+    },
+    {
+      "id": "kota_pusat",
+      "displayName": "Pusat Kota Harmoni",
+      "type": "exterior",
+      "file": "data/maps/kota_pusat.layout.json",
       "openingHoursId": null
     },
     {

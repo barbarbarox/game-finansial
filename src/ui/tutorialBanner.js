@@ -52,7 +52,10 @@ export class TutorialBanner {
         <div class="tutorial-dots" id="tut-dots"></div>
         <div class="tutorial-card-footer">
           <span class="tutorial-hint" id="tut-hint"></span>
-          <button type="button" class="tutorial-skip-btn hidden" id="tut-skip">Lewati Langkah (Anti-Macet)</button>
+          <div class="tutorial-btn-row">
+            <button type="button" class="tutorial-skip-all-btn" id="tut-skip-all" title="Lewati seluruh tutorial dan siapkan uang saku, tabungan, anggaran & stat secara instan">Lewati Semua Tutorial</button>
+            <button type="button" class="tutorial-skip-btn hidden" id="tut-skip">Lewati Langkah</button>
+          </div>
         </div>
       </div>
     `;
@@ -68,11 +71,19 @@ export class TutorialBanner {
       toggleBtn.textContent = this.collapsed ? '▼' : '▲';
     });
 
-    // Skip button
+    // Skip current step button
     const skipBtn = this.el.querySelector('#tut-skip');
     skipBtn.addEventListener('click', () => {
       this.tutorialManager.skipCurrentStep();
     });
+
+    // Skip ALL tutorial button (always ready -> instant free-play state!)
+    const skipAllBtn = this.el.querySelector('#tut-skip-all');
+    if (skipAllBtn) {
+      skipAllBtn.addEventListener('click', () => {
+        this.tutorialManager.skipAll(false);
+      });
+    }
 
     // Listen to store & tutorial events
     this.unsubscribers.push(
@@ -116,7 +127,7 @@ export class TutorialBanner {
     if (instr) instr.textContent = step.instruction;
 
     const hint = this.el.querySelector('#tut-hint');
-    if (hint) hint.textContent = step.hint ? `💡 ${step.hint}` : '';
+    if (hint) hint.textContent = step.hint ? `Tip: ${step.hint}` : '';
 
     // Render 20 progress dots
     const dotsContainer = this.el.querySelector('#tut-dots');
@@ -164,7 +175,7 @@ export class TutorialBanner {
     this._clearHighlights();
     for (const h of highlights) {
       let targetSelector = null;
-      if (h === 'hud.anggaran') targetSelector = '.hud-nav button:nth-child(3)';
+      if (h === 'hud.anggaran') targetSelector = '.hud-btn-phone';
       else if (h === 'hud.hotbar') targetSelector = '#hud-hotbar';
       else if (h === 'hud.motor') targetSelector = '.hud-btn-vehicle';
       else if (h === 'hud.ransel') targetSelector = '#hud-backpack-btn';

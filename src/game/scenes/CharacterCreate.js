@@ -15,6 +15,7 @@ import { createLifeStageState } from '../../domain/lifeStage.js';
 import { createHousingState } from '../../domain/housing.js';
 import { createCareerState } from '../../domain/career.js';
 import { createStoryState } from '../../domain/story.js';
+import { buildSkipTutorialPatch } from '../../domain/tutorial.js';
 import { saveGame } from '../../state/persistence.js';
 import { SCHEMA_VERSION } from '../../state/schema.js';
 
@@ -98,13 +99,18 @@ export class CharacterCreate extends Phaser.Scene {
         seed: 12345
       };
 
-      saveGame(gameState);
+      let finalState = gameState;
+      if (charData.skipTutorial) {
+        finalState = { ...gameState, ...buildSkipTutorialPatch(gameState) };
+      }
 
-      const store = createStore(gameState);
+      saveGame(finalState);
+
+      const store = createStore(finalState);
       this.game.registry.set('store', store);
 
-      // Start World and trigger Chapter 0 Prolog Cutscene 16:9!
-      this.scene.start('World', { playProlog: true });
+      // Start World (play Chapter 0 Prolog unless player explicitly chose Skip Tutorial!)
+      this.scene.start('World', { playProlog: !charData.skipTutorial });
     });
   }
 }

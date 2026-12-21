@@ -13,6 +13,7 @@ import { isLocationOpen, DEFAULT_OPENING_HOURS, getTimeOfDay } from '../domain/c
 import { emit, DOMAIN_EVENTS } from '../domain/events.js';
 import { canAccessLocation } from '../domain/lifeStage.js';
 import { getNPCsAtMap, getMapNpcScheduleSignature } from '../domain/npcSchedule.js';
+import { getAmbientCitizensAtMap, getAmbientCitizensSignature } from '../domain/ambientCitizens.js';
 import { audioManager } from './audioManager.js';
 
 /** Floor colour palette for interior tiles */
@@ -161,6 +162,7 @@ export class MapManager {
     // v7 Post-SMA Life-Stage Gate ("Tempat ini bisa diakses jika kamu sudah selesai SMA.")
     const accessCheck = canAccessLocation(state, targetMapId);
     if (!accessCheck.allowed) {
+      audioManager.playSfx('warning');
       if (this.scene.showPromptFeedback) {
         this.scene.showPromptFeedback(`🔒 ${accessCheck.reason}`, 3800);
       }
@@ -171,11 +173,12 @@ export class MapManager {
     const clock = state.clock || {};
     const checkId = openingHoursId || targetMapId;
 
-    if (targetMapId !== 'town_hub' && targetMapId !== 'home' &&
+    if (targetMapId !== 'town_hub' && targetMapId !== 'kota_pusat' && targetMapId !== 'home' &&
       targetMapId !== 'hunian_kos' && targetMapId !== 'apartemen' &&
       DEFAULT_OPENING_HOURS[checkId]) {
       const status = isLocationOpen(checkId, clock);
       if (!status.open) {
+        audioManager.playSfx('warning');
         if (this.scene.showPromptFeedback) {
           this.scene.showPromptFeedback(`[TUTUP] ${status.reason}`);
         }
@@ -184,6 +187,7 @@ export class MapManager {
     }
 
     this.isTransitioning = true;
+    audioManager.playSfx('door');
 
     try { this.scene.cameras.main.fadeOut(200, 10, 15, 26); } catch (_) { }
 
@@ -496,11 +500,11 @@ export class MapManager {
       img.setOrigin(0.5, 1.0).setDepth(y);
       this._mapObjects.push(img);
 
-      // v7 Clean floating building nameplate sign (shows lock badge for Post-SMA buildings while in SMA)
+      // v8 Clean floating building nameplate sign (no raw emoji)
       if (obj.label) {
         const store = this.scene.game.registry.get('store');
         const isLocked = obj.postSmaOnly && (store?.getState()?.lifeStage?.stage !== 'post_sma');
-        const badgeText = isLocked ? `🔒 ${obj.label} (Pasca-SMA)` : obj.label;
+        const badgeText = isLocked ? `${obj.label} [Pasca-SMA]` : obj.label;
         const lbl = this.scene.add.text(x, y - (img.height || h) - 6, badgeText, {
           font: 'bold 10px sans-serif',
           fill: isLocked ? '#F4C97A' : '#F7EEDA',
@@ -694,12 +698,18 @@ export class MapManager {
       this._addStaticBody(x, y - fh / 2, fw, fh);
     }
 
-    // Trees
+    // Trees, parked cars & city bus get crisp solid colliders
     for (const p of layout.props || []) {
+      const px = p.x * tileSize + tileSize / 2;
+      const py = p.y * tileSize + tileSize;
       if (p.assetId?.includes('tree')) {
-        const px = p.x * tileSize + tileSize / 2;
-        const py = p.y * tileSize + tileSize;
         this._addStaticBody(px, py - 12, 24, 20);
+      } else if (p.assetId?.includes('mobil')) {
+        this._addStaticBody(px, py - 12, 54, 20);
+      } else if (p.assetId?.includes('bus_kota')) {
+        this._addStaticBody(px, py - 16, 102, 26);
+      } else if (p.assetId?.includes('motor_')) {
+        this._addStaticBody(px, py - 8, 22, 14);
       }
     }
   }
@@ -745,7 +755,8 @@ export class MapManager {
       clock: st.clock || { day: 1, timeOfDay: 360 },
       options: {
         tutorialActive: Boolean(this.scene._tutorialManager?.isActive?.()),
-        tutorialStepId: tutStep?.id || ''
+        tutorialStepId: tutStep?.id || '',
+        seenChapters: st.story?.seenChapters || []
       }
     };
   }
@@ -850,33 +861,42 @@ export class MapManager {
     return rects;
   }
 
-  // ── NPCs (v7.5 Unique Schedule Engine — Zero Duplication Across Maps) ────
+  // ── NPCs (v7.5 Unique Schedule Engine + v7.7 Decorative Ambient NPCs) ────
+
+  _getAmbientNPCs(layout, clock) {
+    const mapId = layout?.id || this.currentMapId;
+    const staticAmbient = (layout?.ambientNpcs || []).map(a => ({ ...a, decorative: true }));
+    const timedCitizens = getAmbientCitizensAtMap(mapId, clock || {});
+    return [...staticAmbient, ...timedCitizens];
+  }
 
   _spawnNPCs(layout) {
     if (!this.scene._npcManager) return;
     const mapId = layout?.id || this.currentMapId;
     const { clock, options } = this._getScheduleContext();
     const scheduled = getNPCsAtMap(mapId, clock, options);
+    const ambient = this._getAmbientNPCs(layout, clock);
     this._activeNpcDefs = scheduled;
-    this._lastNpcScheduleSig = getMapNpcScheduleSignature(mapId, clock, options);
-    this.scene._npcManager.setNPCs(scheduled);
+    this._lastNpcScheduleSig = `${getMapNpcScheduleSignature(mapId, clock, options)}||${getAmbientCitizensSignature(mapId, clock)}`;
+    this.scene._npcManager.setNPCs([...scheduled, ...ambient]);
   }
 
   /**
    * Re-sync NPCs on the active map whenever in-game clock advances.
-   * Ensures NPCs arrive/depart smoothly according to their unique daily schedule
+   * Ensures canonical NPCs AND time-scheduled ambient citizens arrive/depart smoothly
    * without disrupting an active dialogue box.
    */
   syncNPCsForTime() {
     if (!this.currentMapId || !this.scene._npcManager) return;
     if (document.querySelector('.dialogue-overlay.visible')) return;
     const { clock, options } = this._getScheduleContext();
-    const sig = getMapNpcScheduleSignature(this.currentMapId, clock, options);
+    const sig = `${getMapNpcScheduleSignature(this.currentMapId, clock, options)}||${getAmbientCitizensSignature(this.currentMapId, clock)}`;
     if (sig !== this._lastNpcScheduleSig) {
       this._lastNpcScheduleSig = sig;
       const scheduled = getNPCsAtMap(this.currentMapId, clock, options);
+      const ambient = this._getAmbientNPCs(this.currentLayout, clock);
       this._activeNpcDefs = scheduled;
-      this.scene._npcManager.setNPCs(scheduled);
+      this.scene._npcManager.setNPCs([...scheduled, ...ambient]);
     }
   }
 

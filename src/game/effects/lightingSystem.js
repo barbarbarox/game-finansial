@@ -89,23 +89,61 @@ export class LightingSystem {
     const ts = layout.world?.tileSize || 32;
     this._isExterior = layout.type !== 'interior';
 
-    // 1. Exterior Streetlamps (from props)
+    // 1. Exterior Streetlamps & Night-Adaptive Decorative Garden Lights
     for (const p of layout.props || []) {
-      if (p.assetId === 'prop_street_lamp') {
-        const lx = p.x * ts + ts / 2;
+      const cx = p.x * ts + ts / 2;
+      const by = p.y * ts + ts;
+      if (p.assetId === 'prop_street_lamp' || p.assetId === 'prop_lampu_jalan_kota') {
         const ly = p.y * ts - 18; // lamp lantern top
-        this._addLightSource(lx, ly, 130, 0xFFD97D, 0.45, 'lamp');
-        this._addLightSource(lx, ly + 30, 105, 0xFFBE55, 0.25, 'lamp_ground');
+        this._addLightSource(cx, ly, 130, 0xFFD97D, 0.45, 'lamp');
+        this._addLightSource(cx, ly + 30, 105, 0xFFBE55, 0.25, 'lamp_ground');
+      } else if (p.assetId === 'prop_lampu_taman_hias') {
+        this._addLightSource(cx, by - 37, 74, 0xFFCC5C, 0.22, 'decor_lamp', null, { dotR: 4.0, twinkle: 1.8 });
+        this._addLightSource(cx, by - 10, 52, 0xE89B38, 0.10, 'lamp_ground');
+      } else if (p.assetId === 'prop_lampu_pilar_masjid') {
+        this._addLightSource(cx, by - 42, 78, 0xFFD266, 0.22, 'decor_lamp', null, { dotR: 4.2, twinkle: 1.5 });
+        this._addLightSource(cx, by - 12, 54, 0x62C996, 0.08, 'lamp_ground');
+      } else if (p.assetId === 'prop_lampu_hias_gantung') {
+        // Cozy warm pool beneath the draped string lights (no white blowout)
+        this._addLightSource(cx, by - 24, 86, 0xFFBC58, 0.16, 'decor_arch');
+        // 5 individual twinkling fairy bulbs along the draped catenary wire
+        const bulbs = [
+          [-26, -34, 0xFFD966],
+          [-13, -30, 0xFF9E64],
+          [0,   -28, 0xFFE680],
+          [13,  -30, 0xFF9E64],
+          [26,  -34, 0xFFD966]
+        ];
+        for (const [dx, dy, col] of bulbs) {
+          this._addLightSource(cx + dx, by + dy, 15, col, 0.22, 'fairy_bulb', null, { dotR: 2.8, twinkle: 3.4 });
+        }
+      } else if (p.assetId === 'prop_semak_lampu') {
+        this._addLightSource(cx, by - 14, 38, 0xFFCC66, 0.12, 'decor_bush');
+        const sparkles = [[-10, -15], [-3, -20], [5, -14], [10, -18]];
+        for (const [dx, dy] of sparkles) {
+          this._addLightSource(cx + dx, by + dy, 9, 0xFFE27A, 0.20, 'fairy_bulb', null, { dotR: 1.8, twinkle: 4.2 });
+        }
+      } else if (p.assetId === 'prop_gazebo_taman') {
+        this._addLightSource(cx, by - 36, 92, 0xFFC252, 0.24, 'decor_lamp', null, { dotR: 4.5, twinkle: 1.6 });
+        this._addLightSource(cx, by - 10, 66, 0xE69938, 0.10, 'lamp_ground');
       }
     }
 
-    // 2. Building Window & Lantern Lights (explicitly defined in layout.nightLights)
+    // 2. Building Window & Lantern Lights (from layout.nightLights AND per-object obj.nightLights)
     for (const nl of layout.nightLights || []) {
       const lx = nl.x * ts;
       const ly = nl.y * ts;
       const radius = nl.radius || 75;
       const color = typeof nl.color === 'string' ? parseInt(nl.color.replace('#', ''), 16) : (nl.color || 0xFFE08A);
       this._addLightSource(lx, ly, radius, color, nl.intensity ?? 0.36, 'window', nl.rect || null);
+    }
+    for (const obj of layout.objects || []) {
+      for (const nl of obj.nightLights || []) {
+        const lx = obj.x * ts + (nl.dx || 0);
+        const ly = obj.y * ts + (nl.dy || -48);
+        const color = typeof nl.color === 'string' ? parseInt(nl.color.replace('#', '').replace('0x', ''), 16) : (nl.color || 0xFFE08A);
+        this._addLightSource(lx, ly, nl.radius || 80, color, nl.intensity ?? 0.34, 'window');
+      }
     }
 
     // 3. Interior warm indoor lamps (auto-placed near nakas/windows/rooms so interiors look cozy at night)
@@ -126,7 +164,7 @@ export class LightingSystem {
     this.update(this._lastTimeOfDay, 0);
   }
 
-  _addLightSource(x, y, radius, color, intensity, type, rect = null) {
+  _addLightSource(x, y, radius, color, intensity, type, rect = null, extra = null) {
     const glow = this.scene.add.image(x, y, 'lj_light_radial');
     glow.setOrigin(0.5, 0.5);
     glow.setDisplaySize(radius * 2, radius * 2);
@@ -136,17 +174,23 @@ export class LightingSystem {
     glow.setAlpha(0);
     this._glowSprites.push(glow);
 
-    this._lightSources.push({ x, y, radius, color, intensity, type, rect, glow });
+    this._lightSources.push({
+      x, y, radius, color, intensity, type, rect, glow,
+      dotR: extra?.dotR || 0,
+      twinkle: extra?.twinkle || 2.5
+    });
   }
 
   _spawnFireflies(layout, ts) {
     const mapW = (layout.world?.widthTiles || 40) * ts;
     const mapH = (layout.world?.heightTiles || 24) * ts;
 
-    // Seed organic spots around trees, bushes, Home & Masjid garden, plus scenic grass edges
+    // Seed organic spots around trees, bushes, flowerbeds, gazebo, Home & Masjid garden
     const anchors = [];
     for (const p of layout.props || []) {
-      if (p.assetId?.includes('tree') || p.assetId?.includes('bush')) {
+      if (p.assetId?.includes('tree') || p.assetId?.includes('bush') ||
+          p.assetId?.includes('bunga') || p.assetId?.includes('semak') ||
+          p.assetId?.includes('gazebo')) {
         anchors.push({ x: p.x * ts + 16, y: p.y * ts });
       }
     }
@@ -301,13 +345,22 @@ export class LightingSystem {
       }
     }
 
-    // 2. Update warm additive halos & crisp lit pixel window rectangles!
+    // 2. Update warm additive halos, glowing fairy-light bulbs & crisp lit pixel windows!
     if (this._windowGlowGfx) {
       this._windowGlowGfx.clear();
       if (cycle.lampPower > 0.05) {
         for (const ls of this._lightSources) {
-          const pulse = 0.94 + Math.sin(sec * 2.5 + ls.x * 0.05) * 0.06;
+          const twSpeed = ls.twinkle || 2.5;
+          const twDepth = ls.type === 'fairy_bulb' ? 0.22 : 0.06;
+          const pulse = (1 - twDepth) + Math.sin(sec * twSpeed + ls.x * 0.07 + ls.y * 0.05) * twDepth;
           ls.glow.setAlpha(ls.intensity * cycle.lampPower * pulse);
+
+          if (ls.dotR > 0) {
+            this._windowGlowGfx.fillStyle(ls.color, Math.min(1, 0.88 * cycle.lampPower * pulse));
+            this._windowGlowGfx.fillCircle(ls.x, ls.y, ls.dotR);
+            this._windowGlowGfx.fillStyle(0xFFFDF0, Math.min(1, 0.72 * cycle.lampPower * pulse));
+            this._windowGlowGfx.fillCircle(ls.x, ls.y, Math.max(1.2, ls.dotR * 0.45));
+          }
 
           if (ls.rect) {
             const ts = 32;

@@ -36,11 +36,11 @@ export function canMountVehicle(state, currentMapId, config = DEFAULT_VEHICLE_CO
     };
   }
 
-  // 2. Check map allowed (hub only)
-  if (currentMapId !== 'town_hub') {
+  // 2. Check map allowed (exterior areas: Kawasan Awal & Pusat Kota)
+  if (currentMapId !== 'town_hub' && currentMapId !== 'kota_pusat') {
     return {
       canMount: false,
-      reason: 'Motor hanya dapat dikendarai di luar ruangan (Kota Harmoni)!'
+      reason: 'Motor hanya dapat dikendarai di luar ruangan (Kawasan Awal / Pusat Kota)!'
     };
   }
 

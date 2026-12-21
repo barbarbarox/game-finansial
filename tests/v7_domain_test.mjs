@@ -23,7 +23,18 @@ import { createLifeStageState, canAccessLocation, graduateToPostSMA, POST_SMA_GA
 import { getHousingInfo, getPostSmaHousingOptions } from '../src/domain/housing.js';
 import { getBestCollegeTier, FULL_TIME_JOBS, meetsRequirements } from '../src/domain/career.js';
 import { validateSave, migrateSave, SCHEMA_VERSION } from '../src/state/schema.js';
-import { getNPCsAtMap, getNpcLocation, MAP_LABELS, NPC_SCHEDULES } from '../src/domain/npcSchedule.js';
+import { getNPCsAtMap, getNpcLocation, formatNpcWhereabouts, NPC_INTRO_GATES, MAP_LABELS, NPC_SCHEDULES } from '../src/domain/npcSchedule.js';
+import { STORY_CHAPTERS } from '../src/domain/story.js';
+import { getAmbientCitizensAtMap, AMBIENT_CITIZEN_SCHEDULES } from '../src/domain/ambientCitizens.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildSkipTutorialPatch } from '../src/domain/tutorial.js';
+import { getSavings } from '../src/domain/ledger.js';
+import { WORLD_AREAS, resolveAreaForMap } from '../src/domain/worldAtlas.js';
+import {
+  OJEK_FLAT_FARE, OJEK_RIDE_MINUTES, OJEK_DROPOFF_COORDS,
+  getOjekAreaContext, canOrderOjek, createOjekExpense, pickOjekDriver
+} from '../src/domain/ojekOnline.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -173,7 +184,7 @@ test('7. Schema v3 -> v4 migration preserves data & enforces fixed Ayah/Ibu name
   assert.equal(migrated.stats.kecerdasan, 15);
 });
 
-test('8. NPC Schedule Engine guarantees ZERO duplicate NPCs across all 13 maps for all 7 days x 1440 minutes', () => {
+test('8. NPC Schedule Engine guarantees ZERO duplicate NPCs across all 14 maps for all 7 days x 1440 minutes', () => {
   const allMaps = Object.keys(MAP_LABELS);
   // Exhaustive check across 7 days (Senin-Minggu) every 5 minutes (2016 timepoints)
   for (let day = 1; day <= 7; day++) {
@@ -208,6 +219,168 @@ test('8. NPC Schedule Engine guarantees ZERO duplicate NPCs across all 13 maps f
   assert.equal(getNpcLocation('npc_ayah', { day: 1, timeOfDay: 10 * 60 }).mapId, 'kantor');
   assert.equal(getNpcLocation('npc_ayah', { day: 1, timeOfDay: 19 * 60 }).mapId, 'home');
   assert.equal(Object.keys(NPC_SCHEDULES).length, 12);
+});
+
+test('9. Skip All Tutorial produces clean ready-to-play state & WorldAtlas covers both districts', () => {
+  const initState = {
+    ledger: createLedger(),
+    stats: createCharacterStats('akademik'),
+    flags: {},
+    budget: {},
+    gasoline: 60,
+    energy: { current: 80, max: 100 },
+    clock: { day: 1, month: 1, timeOfDay: 360, paused: true },
+    missions: [
+      { id: 'M1', title: 'Terima Uang Saku', completed: false },
+      { id: 'M2', title: 'Susun Anggaran', completed: false },
+      { id: 'M3', title: 'Isi Bensin', completed: false },
+      { id: 'M4', title: 'Tabung Minimal Rp100k', completed: false }
+    ],
+    tutorial: { active: true, completed: false, stepIndex: 0, pausedClock: true },
+    housing: { currentId: 'rumah_ortu' },
+    story: { seenChapters: [], unlockedGallery: [] }
+  };
+  const patch = buildSkipTutorialPatch(initState);
+  assert.equal(patch.tutorial.completed, true);
+  assert.equal(patch.tutorial.active, false);
+  assert.equal(patch.clock.paused, false);
+  assert.equal(getCash(patch.ledger), 850000);
+  assert.equal(getSavings(patch.ledger), 150000);
+  assert.equal(runInvariants(patch.ledger).pass, true);
+  assert.equal(patch.flags.received_allowance_month1, true);
+  assert.ok(patch.budget.tabungan >= 100000);
+  assert.equal(patch.missions.find(m => m.id === 'M1').completed, true);
+  assert.equal(patch.missions.find(m => m.id === 'M2').completed, true);
+  assert.equal(patch.missions.find(m => m.id === 'M4').completed, true);
+  assert.equal(patch.missions.find(m => m.id === 'M3').completed, false);
+  assert.ok(patch.gasoline >= 85);
+  assert.ok(WORLD_AREAS.town_hub.buildings.length >= 9);
+  assert.ok(WORLD_AREAS.kota_pusat.buildings.length >= 10);
+  assert.equal(resolveAreaForMap('kampus'), 'kota_pusat');
+  assert.equal(resolveAreaForMap('school'), 'town_hub');
+});
+
+test('10. Ojek Online flat Rp7.000 fare works indoors & outdoors strictly within active district', () => {
+  assert.equal(OJEK_FLAT_FARE, 7000);
+  assert.equal(OJEK_RIDE_MINUTES, 8);
+
+  // Indoor pickup from `home` -> resolves to Kawasan Awal (`town_hub`)
+  const ctxHome = getOjekAreaContext('home');
+  assert.equal(ctxHome.areaId, 'town_hub');
+  assert.equal(ctxHome.isIndoor, true);
+  assert.ok(ctxHome.destinations.length >= 9);
+  assert.equal(ctxHome.destinations.find(d => d.id === 'home').isCurrentBuilding, true);
+
+  let l = createLedger();
+  l = addEntry(l, createAllowanceEntry(1, 1, 480)).ledger; // Rp1.000.000
+  const stHome = { currentMap: 'home', ledger: l, clock: { day: 1, month: 1, timeOfDay: 480 } };
+
+  // Ordering to SMA Negeri 1 from inside Rumah -> allowed!
+  const okSchool = canOrderOjek(stHome, 'school');
+  assert.equal(okSchool.ok, true);
+  assert.equal(okSchool.fare, 7000);
+  assert.ok(Array.isArray(okSchool.destination.dropOff));
+
+  // Ordering to same building you're already inside (`home`) -> blocked cleanly
+  assert.equal(canOrderOjek(stHome, 'home').ok, false);
+
+  // Cross-district order (`kampus` while in `home`/Kawasan Awal) -> blocked cleanly
+  assert.equal(canOrderOjek(stHome, 'kampus').ok, false);
+
+  // Ordering inside `kampus` -> resolves to Pusat Kota (`kota_pusat`)
+  const stKampus = { currentMap: 'kampus', ledger: l, clock: { day: 1, month: 1, timeOfDay: 600 } };
+  const okApartemen = canOrderOjek(stKampus, 'apartemen');
+  assert.equal(okApartemen.ok, true);
+  assert.equal(okApartemen.fare, 7000);
+  assert.equal(okApartemen.destination.areaId, 'kota_pusat');
+  assert.equal(canOrderOjek(stKampus, 'school').ok, false);
+
+  // Deduct flat Rp7.000 fare in double-entry ledger & verify invariants
+  const exp = createOjekExpense(stHome.clock, okSchool.destination.name);
+  const res = addEntry(l, exp);
+  assert.equal(res.ok, true);
+  assert.equal(getCash(res.ledger), 1000000 - 7000);
+  assert.equal(runInvariants(res.ledger).pass, true);
+
+  // Insufficient cash check (< Rp7.000)
+  const stBroke = { currentMap: 'town_hub', ledger: createLedger(), clock: { day: 1, month: 1, timeOfDay: 480 } };
+  assert.equal(canOrderOjek(stBroke, 'gym').ok, false);
+
+  // Driver picker works cleanly
+  const drv = pickOjekDriver(stHome.clock, 'school');
+  assert.ok(drv.name && drv.plate);
+});
+
+test('11. First-encounter NPC visibility gates & all 5 building intro story JSONs + M/F CGs', () => {
+  // Before entering School (`seenChapters: []`), Budi & Rani MUST NOT spawn on town_hub or game_center
+  const morningStreet = { day: 1, timeOfDay: 390 }; // 06:30 weekday (Budi/Rani walking to school)
+  const eveningArcade = { day: 1, timeOfDay: 1080 }; // 18:00 weekday (Budi/Rani at Game Center)
+  assert.equal(getNpcLocation('npc_budi', morningStreet, { seenChapters: [] }), null);
+  assert.equal(getNpcLocation('npc_rani', morningStreet, { seenChapters: [] }), null);
+  assert.equal(getNpcLocation('npc_budi', eveningArcade, { seenChapters: [] }), null);
+  assert.equal(getNpcLocation('npc_rani', eveningArcade, { seenChapters: [] }), null);
+  assert.ok(formatNpcWhereabouts('npc_budi', morningStreet, { seenChapters: [] }).includes('SMA Negeri 1'));
+
+  // Inside School at 09:00, Budi & Rani ARE present for the intro!
+  const schoolMorning = { day: 1, timeOfDay: 540 };
+  assert.equal(getNpcLocation('npc_budi', schoolMorning, { seenChapters: [] })?.mapId, 'school');
+  assert.equal(getNpcLocation('npc_rani', schoolMorning, { seenChapters: [] })?.mapId, 'school');
+
+  // After ch1_sekolah is seen, Budi & Rani unlock normally on town_hub & game_center!
+  assert.equal(getNpcLocation('npc_budi', morningStreet, { seenChapters: ['ch1_sekolah'] })?.mapId, 'town_hub');
+  assert.equal(getNpcLocation('npc_rani', eveningArcade, { seenChapters: ['ch1_sekolah'] })?.mapId, 'game_center');
+
+  // All 5 building intro story JSONs exist and define stat completionRewards; active genuine AI CGs exist on disk
+  const required = ['ch_intro_minimarket', 'ch_intro_kosmetik', 'ch_intro_spbu', 'ch_intro_gym', 'ch_intro_arcade'];
+  for (const cid of required) {
+    const meta = STORY_CHAPTERS.find(c => c.id === cid);
+    assert.ok(meta, `Missing STORY_CHAPTERS entry: ${cid}`);
+    const jPath = path.resolve('game', meta.file);
+    const data = JSON.parse(fs.readFileSync(jPath, 'utf8'));
+    assert.ok(data.completionRewards?.stats && Object.keys(data.completionRewards.stats).length >= 2, `Missing stat rewards in ${cid}`);
+  }
+  for (const cg of ['intro_minimarket_m.png', 'intro_minimarket_f.png', 'intro_spbu_m.png']) {
+    assert.ok(fs.existsSync(path.resolve('game/assets/stories', cg)), `Missing genuine AI CG: ${cg}`);
+  }
+});
+
+test('12. Ambient citizens appear on Map 1 buildings by schedule (decorative only, zero dupes)', () => {
+  assert.equal(AMBIENT_CITIZEN_SCHEDULES.length, 10);
+  // Masjid during Dzuhur (12:30 = 750) should have praying jamaah (bapak peci, ibu mukena, pemuda koko)
+  const masjidDzuhur = getAmbientCitizensAtMap('masjid', { timeOfDay: 750 });
+  assert.equal(masjidDzuhur.length, 3);
+  assert.ok(masjidDzuhur.every(c => c.decorative === true));
+  // Masjid at 09:00 (non-prayer hour) should be empty of jamaah
+  assert.equal(getAmbientCitizensAtMap('masjid', { timeOfDay: 540 }).length, 0);
+  // Gym at 08:00 (480) has gym-goers
+  assert.equal(getAmbientCitizensAtMap('gym', { timeOfDay: 480 }).length, 2);
+  // Mini Mart at 17:00 (1020) has shoppers
+  assert.ok(getAmbientCitizensAtMap('minimarket', { timeOfDay: 1020 }).length >= 1);
+  // Zero duplicate citizen across all maps at any minute of the day
+  const maps = ['town_hub', 'masjid', 'minimarket', 'gym', 'toko_kosmetik', 'spbu', 'game_center'];
+  for (let m = 0; m < 1440; m += 15) {
+    const seen = new Set();
+    for (const mid of maps) {
+      for (const c of getAmbientCitizensAtMap(mid, { timeOfDay: m })) {
+        assert.ok(!seen.has(c.id), `Duplicate ambient citizen ${c.id} at minute ${m}`);
+        seen.add(c.id);
+      }
+    }
+  }
+});
+
+test('13. Audio soundtrack config is active and all 19 BGM + 10 SFX MP3 files exist on disk', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.resolve('game/data/audio.config.json'), 'utf8'));
+  assert.equal(cfg.hasAudioFiles, true);
+  const trackEntries = Object.entries(cfg.tracks || {});
+  const sfxEntries = Object.entries(cfg.sfx || {});
+  assert.equal(trackEntries.length, 19);
+  assert.equal(sfxEntries.length, 10);
+  for (const [id, def] of [...trackEntries, ...sfxEntries]) {
+    const fp = path.resolve('game', def.file);
+    assert.ok(fs.existsSync(fp), `Missing audio file for ${id}: ${fp}`);
+    assert.ok(fs.statSync(fp).size > 1000, `Audio file too small for ${id}`);
+  }
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);

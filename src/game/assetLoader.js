@@ -42,12 +42,15 @@ function createPlaceholderTexture(scene, key, width, height, label, bgColor = '#
  */
 export function loadAssets(scene, manifest) {
   for (const entry of manifest) {
+    // Audio files are streamed on-demand by audioManager.js via HTML5 Audio
+    if (entry.type === 'audio') continue;
+
     const key = entry.id;
     const isReady = entry.status === 'ready';
 
     registry.set(key, { key, isPlaceholder: !isReady });
 
-    if (entry.file) {
+    if (isReady && entry.file) {
       if (entry.type === 'spritesheet') {
         scene.load.spritesheet(key, entry.file, {
           frameWidth: entry.frameWidth,
@@ -65,6 +68,7 @@ export function loadAssets(scene, manifest) {
  */
 export function createPlaceholders(scene, manifest) {
   for (const entry of manifest) {
+    if (entry.type === 'audio') continue;
     const key = entry.id;
     if (!scene.textures.exists(key)) {
       const w = entry.frameWidth || entry.width || 64;

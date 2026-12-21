@@ -3,14 +3,39 @@
   "npcId": "npc_operator_game",
   "npcName": "Kak Riko",
   "portrait": "assets/portraits/portrait_penjaga_game.png",
+  "timeGreetings": {
+    "pagi": "Yo pagi player! Belum jam sekolah udah login aja nih?",
+    "siang": "Siang {player}! PC dingin, koneksi anti-lag, siap push rank?",
+    "sore": "Sore {player}! Arena lagi rame nih, waktunya clutch!",
+    "malam": "Malam! Lampu neon Pixel Arena makin kerasa vibes esports-nya kan?"
+  },
+  "variedChats": [
+    {
+      "text": "Banyak yang ngira main game cuma buang waktu, padahal main co-op terukur di sini langsung ngasah Kerja Tim (+5), Komunikasi (+4), plus strategi Kecerdasan (+2)!",
+      "expression": "proud",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Tapi tetep pegang aturan pro-player ya: main sesuai pos anggaran Hiburan. Jangan sampai kalah sama FOMO top-up terus akhir bulan makan angin!",
+      "expression": "thinking",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Eh bocoran nih: kalau udah lulus SMA nanti, kamu bisa daftar jadi Kru Event & Turnamen part-time sambil kuliah lho. Gajinya lumayan!",
+      "expression": "happy",
+      "playerExpression": "surprised"
+    }
+  ],
   "nodes": {
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Yo! Selamat datang di Game Center Harmoni. Mau main arcade balap, rhythm game, atau nonton turnamen?",
+      "text": "Yo {player}! Welcome to Pixel Arena! Koneksi hijau, frame rate mulus — mau solo arcade, nonton scrim esports, atau pesan snack kafe dulu?",
+      "expression": "happy",
+      "playerExpression": "happy",
       "choices": [
         {
-          "text": "Beli cemilan/minuman kafe",
+          "text": "Buka menu snack & minuman kafe dong Kak!",
           "next": null,
           "effects": [
             {
@@ -20,11 +45,11 @@
           ]
         },
         {
-          "text": "Beli Koin Main Arcade 1 Jam (Rp20.000)",
+          "text": "Sewa mesin arcade 1 jam Kak! (Rp20.000)",
           "requires": {
             "minCash": 20000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp20.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp20.000)",
           "next": "play_game",
           "effects": [
             {
@@ -40,7 +65,7 @@
           ]
         },
         {
-          "text": "Nonton Teman Tanding E-Sports (Gratis / 30 Mnt)",
+          "text": "Nonton tim sekolah tanding esports (Gratis / 30 Mnt)",
           "next": "watch_tournament",
           "effects": [
             {
@@ -50,59 +75,34 @@
           ]
         },
         {
-          "text": "Cuma mampir lihat-lihat dulu Kak Riko.",
+          "text": "Cuma mampir liat-liat dulu ya Kak Riko.",
           "next": "just_looking"
         }
-      ],
-      "expression": "happy",
-      "playerExpression": "neutral"
+      ]
     },
     "play_game": {
       "id": "play_game",
       "speaker": "npc",
-      "text": "Ini koin arcadenya! Ingat waktu ya, refreshing boleh tapi tugas sekolah jangan sampai terbengkalai.",
+      "text": "Nih koinnya! GLHF (Good Luck Have Fun) ya! Inget waktu, jangan sampai PR keteteran gara-gara ngejar high score!",
       "next": null,
-      "expression": "surprised",
-      "playerExpression": "surprised"
+      "expression": "happy",
+      "playerExpression": "happy"
     },
     "watch_tournament": {
       "id": "watch_tournament",
       "speaker": "npc",
-      "text": "Pertandingan seru banget! Hiburan gratis sambil belajar strategi tim e-sports sekolah.",
+      "text": "Gokil kan comeback-nya barusan?! Nonton gratis gini lumayan banget buat belajar komunikasi tim dan baca strategi!",
       "next": null,
-      "expression": "happy",
-      "playerExpression": "neutral"
+      "expression": "proud",
+      "playerExpression": "happy"
     },
     "just_looking": {
       "id": "just_looking",
       "speaker": "npc",
-      "text": "Sip, kalau mau mabar atau sewa mesin arcade langsung panggil kasir ya bro!",
+      "text": "Siap santai aja! Kapan pun mau mabar atau butuh temen sparring, langsung colek Kak Riko di meja operator!",
       "next": null,
       "expression": "happy",
       "playerExpression": "neutral"
     }
-  },
-  "timeGreetings": {
-    "pagi": "Yo pagi gamer!",
-    "siang": "Siang {player}, siap mabar?",
-    "sore": "Sore! Arena lagi seru nih!",
-    "malam": "Malam! Lampu neon Pixel Arena makin keren kan?"
-  },
-  "variedChats": [
-    {
-      "text": "Main game co-op dengan terkendali di sini melatih Kerja Tim (+5), Komunikasi (+4), dan strategi Kecerdasan (+2) sekaligus!",
-      "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Tapi ingat prinsip finansial ya: main seperlunya sesuai pos anggaran Hiburan, jangan sampai lupa makan dan nabung!",
-      "expression": "thinking",
-      "playerExpression": "thinking"
-    },
-    {
-      "text": "Nanti kalau sudah lulus SMA, kamu juga bisa melamar jadi Kru Event & Turnamen sambil kuliah lho!",
-      "expression": "surprised",
-      "playerExpression": "surprised"
-    }
-  ]
+  }
 }

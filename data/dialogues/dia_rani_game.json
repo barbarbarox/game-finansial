@@ -3,79 +3,79 @@
   "npcId": "npc_rani",
   "npcName": "Rani",
   "portrait": "assets/portraits/portrait_teman_p.png",
+  "timeGreetings": {
+    "pagi": "Hai {player}! Pagi-pagi udah semangat aja nih!",
+    "siang": "Eh {player}! Udah makan siang belum? Jangan telat makan ih!",
+    "sore": "Sore {player}! Langit sore ini cakep banget ya!",
+    "malam": "Malam {player}! Lampu Kota Harmoni aesthetic banget kalau malam!"
+  },
+  "variedChats": [
+    {
+      "text": "Sumpah ya, tiap lewat Distrik Timur aku makin nggak sabar lulus SMA! Pengen banget lolos beasiswa penuh di Universitas Harmoni.",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Pro-tip dari aku nih: baca buku di Perpustakaan Sekolah naikin Kecerdasan jauh lebih ngebut daripada belajar sendirian di kamar!",
+      "expression": "proud",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Kamu udah pernah mampir ke Toko Cantik Mbak Maya belum? Serius deh, rawat penampilan itu ngaruh banget buat percaya diri pas wawancara nanti!",
+      "expression": "happy",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Kalau lagi capek mikirin nilai, coba jalan-jalan pas malam dekat Masjid. Kunang-kunangnya bikin mood langsung balik!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    }
+  ],
   "nodes": {
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Eh, {player}! Kamu lagi di game center juga? Aku lagi latihan game rhythm nih buat turnamen antarkelas.",
+      "text": "Eh {player}! Ketemu juga nih! Aku lagi ngejar skor buat turnamen rhythm antarkelas, tapi tetap bagi waktu buat belajar kok, hehe.",
+      "expression": "surprised",
+      "playerExpression": "happy",
       "choices": [
         {
-          "text": "Wah keren! Semangat ya Rani, semoga juara!",
+          "text": "Wih gokil! Semangat Ran, fix juara satu nih!",
           "next": "cheer_rani"
         },
         {
-          "text": "Jangan lupa batasi anggaran koin game-mu ya Rani.",
+          "text": "Keren sih, tapi budget koinnya aman kan Ran?",
           "next": "budget_advice"
         },
         {
-          "text": "Aku lanjut keliling dulu ya Rani.",
+          "text": "Oke deh, aku lanjut keliling dulu ya Ran!",
           "next": "goodbye"
         }
-      ],
-      "expression": "surprised",
-      "playerExpression": "surprised"
+      ]
     },
     "cheer_rani": {
       "id": "cheer_rani",
       "speaker": "npc",
-      "text": "Makasih banyak {player}! Doain ya, nanti kalau menang hadiahnya mau aku tabung di celengan.",
+      "text": "Aamiin, makasih banyak {player}! Doain ya, kalau menang hadiahnya mau langsung aku masukin celengan buat persiapan kuliah!",
       "next": null,
-      "expression": "thinking",
-      "playerExpression": "thinking"
+      "expression": "happy",
+      "playerExpression": "happy"
     },
     "budget_advice": {
       "id": "budget_advice",
       "speaker": "npc",
-      "text": "Betul banget! Aku cuma alokasikan Rp20.000 per minggu buat hiburan biar kas tetap aman.",
+      "text": "Aman dong! Aku udah kunci jatah hiburan cuma Rp20.000 seminggu. Kalau udah habis ya stop, anti boncos club!",
       "next": null,
-      "expression": "happy",
-      "playerExpression": "neutral"
+      "expression": "proud",
+      "playerExpression": "proud"
     },
     "goodbye": {
       "id": "goodbye",
       "speaker": "npc",
-      "text": "Oke {player}, sampai ketemu lagi di sekolah besok!",
+      "text": "Sip {player}! Jangan lupa istirahat cukup ya, sampai ketemu lagi!",
       "next": null,
       "expression": "happy",
-      "playerExpression": "neutral"
-    }
-  },
-  "timeGreetings": {
-    "pagi": "Hai {player}, selamat pagi!",
-    "siang": "Siang {player}!",
-    "sore": "Sore yang cerah ya, {player}!",
-    "malam": "Malam {player}, lampu Kota Harmoni cantik banget ya malam ini!"
-  },
-  "variedChats": [
-    {
-      "text": "Aku suka banget melihat Distrik Timur kota di sore hari! Tidak sabar rasanya lulus SMA dan masuk Universitas Harmoni.",
-      "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Tips dariku: membaca buku di Perpustakaan Sekolah menaikkan Kecerdasan lebih cepat daripada belajar sendirian di rumah!",
-      "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Kamu sudah coba perawatan di Toko Cantik Mbak Maya belum? Penampilan yang rapi sangat membantu saat wawancara kerja nanti lho.",
-      "expression": "surprised",
-      "playerExpression": "surprised"
-    },
-    {
-      "text": "Kalau malam di dekat taman dan Masjid suka muncul kunang-kunang kecil yang cantik banget!",
-      "expression": "happy",
       "playerExpression": "happy"
     }
-  ]
+  }
 }

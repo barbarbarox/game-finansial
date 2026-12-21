@@ -4,12 +4,12 @@
   "assets": [
     {
       "id": "terrain_plate_hub",
-      "file": "assets/terrain/terrain_plate_hub_v7.png",
+      "file": "assets/terrain/terrain_plate_hub_v8.png",
       "type": "image",
       "status": "ready",
-      "source": "v7-expanded-60x32-swatch-synthesis",
+      "source": "v8-dual-district-46x32",
       "tool": "Life Journey v7 Terrain Synthesizer",
-      "generatedAt": "2026-12-17",
+      "generatedAt": "2026-12-20",
       "qa": {
         "pass": true
       }
@@ -3143,6 +3143,1074 @@
       "source": "v7.6-pixel-rebuild",
       "tool": "Life Journey v7.6 Pixel NPC Builder",
       "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_siswa_1",
+      "file": "assets/npcs/npc_siswa_1.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.7-ambient-school-student",
+      "tool": "Life Journey v7.7 School Student Pixel Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_siswa_2",
+      "file": "assets/npcs/npc_siswa_2.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.7-ambient-school-student",
+      "tool": "Life Journey v7.7 School Student Pixel Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_siswa_3",
+      "file": "assets/npcs/npc_siswa_3.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.7-ambient-school-student",
+      "tool": "Life Journey v7.7 School Student Pixel Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_siswa_4",
+      "file": "assets/npcs/npc_siswa_4.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.7-ambient-school-student",
+      "tool": "Life Journey v7.7 School Student Pixel Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_siswa_5",
+      "file": "assets/npcs/npc_siswa_5.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.7-ambient-school-student",
+      "tool": "Life Journey v7.7 School Student Pixel Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_siswa_6",
+      "file": "assets/npcs/npc_siswa_6.png",
+      "type": "image",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 32,
+      "height": 64,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "status": "ready",
+      "source": "v7.7-ambient-school-student",
+      "tool": "Life Journey v7.7 School Student Pixel Builder",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "terrain_plate_kota",
+      "file": "assets/terrain/terrain_plate_kota_v8.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_mobil_sedan_merah",
+      "file": "assets/props/prop_mobil_sedan_merah.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_mobil_suv_biru",
+      "file": "assets/props/prop_mobil_suv_biru.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_mobil_putih",
+      "file": "assets/props/prop_mobil_putih.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_motor_merah",
+      "file": "assets/props/prop_motor_merah.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_motor_biru",
+      "file": "assets/props/prop_motor_biru.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_motor_hitam",
+      "file": "assets/props/prop_motor_hitam.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_bus_kota",
+      "file": "assets/props/prop_bus_kota.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_halte_bus",
+      "file": "assets/props/prop_halte_bus.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_papan_parkir",
+      "file": "assets/props/prop_papan_parkir.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_pot_bunga",
+      "file": "assets/props/prop_pot_bunga.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_lampu_jalan_kota",
+      "file": "assets/props/prop_lampu_jalan_kota.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bld_dekor_kafe",
+      "file": "assets/buildings/bld_dekor_kafe.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bld_dekor_bank",
+      "file": "assets/buildings/bld_dekor_bank.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bld_dekor_mall",
+      "file": "assets/buildings/bld_dekor_mall.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bld_dekor_menara",
+      "file": "assets/buildings/bld_dekor_menara.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bld_dekor_taman_air",
+      "file": "assets/buildings/bld_dekor_taman_air.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v8-pixel-world-builder",
+      "tool": "build_v8_world_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_rak_bumbu_dapur",
+      "file": "assets/furniture/home/furn_rak_bumbu_dapur.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_meja_makan_panjang",
+      "file": "assets/furniture/home/furn_meja_makan_panjang.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_kursi_makan_atas",
+      "file": "assets/furniture/home/furn_kursi_makan_atas.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_kursi_makan_bawah",
+      "file": "assets/furniture/home/furn_kursi_makan_bawah.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_kursi_makan_kiri_ortho",
+      "file": "assets/furniture/home/furn_kursi_makan_kiri_ortho.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_kursi_makan_kanan_ortho",
+      "file": "assets/furniture/home/furn_kursi_makan_kanan_ortho.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_karpet_makan",
+      "file": "assets/furniture/home/furn_karpet_makan.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_kabinet_ricecooker",
+      "file": "assets/furniture/home/furn_kabinet_ricecooker.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_keset_dapur",
+      "file": "assets/furniture/home/furn_keset_dapur.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "furn_tanaman_dapur",
+      "file": "assets/furniture/home/furn_tanaman_dapur.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v81-kitchen-overhaul",
+      "tool": "build_v81_kitchen_assets.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_bangku_taman_hias",
+      "file": "assets/props/prop_bangku_taman_hias.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_bunga_taman",
+      "file": "assets/props/prop_bunga_taman.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_gazebo_taman",
+      "file": "assets/props/prop_gazebo_taman.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_kotak_surat",
+      "file": "assets/props/prop_kotak_surat.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_lampu_hias_gantung",
+      "file": "assets/props/prop_lampu_hias_gantung.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_lampu_pilar_masjid",
+      "file": "assets/props/prop_lampu_pilar_masjid.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_lampu_taman_hias",
+      "file": "assets/props/prop_lampu_taman_hias.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_pagar_kayu_h",
+      "file": "assets/props/prop_pagar_kayu_h.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_semak_lampu",
+      "file": "assets/props/prop_semak_lampu.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v83-neighborhood-decor",
+      "tool": "build_v83_neighborhood_decor.py",
+      "generatedAt": "2026-12-20",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_pagar_sekolah",
+      "file": "assets/props/prop_pagar_sekolah.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-trees-school",
+      "tool": "build_v84_trees_and_school_decor.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_papan_sekolah",
+      "file": "assets/props/prop_papan_sekolah.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-trees-school",
+      "tool": "build_v84_trees_and_school_decor.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_tiang_bendera",
+      "file": "assets/props/prop_tiang_bendera.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-trees-school",
+      "tool": "build_v84_trees_and_school_decor.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "prop_tree_bunga",
+      "file": "assets/props/prop_tree_bunga.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-trees-school",
+      "tool": "build_v84_trees_and_school_decor.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_bapak_peci",
+      "file": "assets/npcs/npc_warga_bapak_peci.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_ibu_mukena",
+      "file": "assets/npcs/npc_warga_ibu_mukena.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_pemuda_koko",
+      "file": "assets/npcs/npc_warga_pemuda_koko.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_ibu_belanja",
+      "file": "assets/npcs/npc_warga_ibu_belanja.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_bapak_belanja",
+      "file": "assets/npcs/npc_warga_bapak_belanja.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_gym_pria",
+      "file": "assets/npcs/npc_warga_gym_pria.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_gym_wanita",
+      "file": "assets/npcs/npc_warga_gym_wanita.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_remaja_gamer",
+      "file": "assets/npcs/npc_warga_remaja_gamer.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_mahasiswi",
+      "file": "assets/npcs/npc_warga_mahasiswi.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "npc_warga_pekerja",
+      "file": "assets/npcs/npc_warga_pekerja.png",
+      "type": "image",
+      "status": "ready",
+      "source": "v84-stardew-ambient-citizens",
+      "tool": "build_v84_ambient_citizens.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_main_menu",
+      "file": "assets/audio/bgm_main_menu.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_story_warm",
+      "file": "assets/audio/bgm_story_warm.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_story_emotional",
+      "file": "assets/audio/bgm_story_emotional.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_home",
+      "file": "assets/audio/bgm_home.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_town_hub_day",
+      "file": "assets/audio/bgm_town_day.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_town_hub_night",
+      "file": "assets/audio/bgm_town_night.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_kota_pusat_day",
+      "file": "assets/audio/bgm_kota_day.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_kota_pusat_night",
+      "file": "assets/audio/bgm_kota_night.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_school",
+      "file": "assets/audio/bgm_school.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_minimarket",
+      "file": "assets/audio/bgm_minimarket.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_toko_kosmetik",
+      "file": "assets/audio/bgm_kosmetik.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_spbu",
+      "file": "assets/audio/bgm_spbu.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_game_center",
+      "file": "assets/audio/bgm_game_center.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_gym",
+      "file": "assets/audio/bgm_gym.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_masjid",
+      "file": "assets/audio/bgm_masjid.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_kampus",
+      "file": "assets/audio/bgm_kampus.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_kantor",
+      "file": "assets/audio/bgm_kantor.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_hunian_kos",
+      "file": "assets/audio/bgm_hunian.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "bgm_apartemen",
+      "file": "assets/audio/bgm_apartemen.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_ui_click",
+      "file": "assets/audio/sfx_click.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_stat_up",
+      "file": "assets/audio/sfx_stat_up.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_affinity_up",
+      "file": "assets/audio/sfx_affinity_up.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_coin",
+      "file": "assets/audio/sfx_coin.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_door",
+      "file": "assets/audio/sfx_door.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_phone_open",
+      "file": "assets/audio/sfx_phone_open.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_bus_horn",
+      "file": "assets/audio/sfx_bus_horn.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_ojek_go",
+      "file": "assets/audio/sfx_ojek_go.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_success",
+      "file": "assets/audio/sfx_success.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
+      "qa": {
+        "pass": true
+      }
+    },
+    {
+      "id": "sfx_warning",
+      "file": "assets/audio/sfx_warning.mp3",
+      "type": "audio",
+      "status": "ready",
+      "source": "v85-procedural-soundtrack",
+      "tool": "build_v85_soundtrack.py",
+      "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
       }

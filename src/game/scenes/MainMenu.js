@@ -12,6 +12,7 @@ import { hasValidSave, loadGame } from '../../state/persistence.js';
 import { createStore } from '../../state/store.js';
 import { STORY_CHAPTERS } from '../../domain/story.js';
 import { playStoryChapter } from '../../ui/storyCutscene.js';
+import { createSvgIcon } from '../../ui/icons.js';
 import { audioManager } from '../audioManager.js';
 
 export class MainMenu extends Phaser.Scene {
@@ -399,7 +400,8 @@ export class MainMenu extends Phaser.Scene {
     header.className = 'panel-header';
     const title = document.createElement('h2');
     title.className = 'panel-title';
-    title.textContent = '🎬 Galeri Cerita Anime (16:9)';
+    title.appendChild(createSvgIcon('film', 18));
+    title.appendChild(Object.assign(document.createElement('span'), { textContent: 'Galeri Cerita Anime (16:9)' }));
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'btn-close';
@@ -419,7 +421,8 @@ export class MainMenu extends Phaser.Scene {
 
       const thumb = document.createElement('img');
       thumb.className = 'lj-gallery-thumb';
-      thumb.src = ch.thumbnail;
+      const savedGender = (savedState?.character?.gender === 'f' || savedState?.gender === 'f') ? 'f' : 'm';
+      thumb.src = savedGender === 'f' ? ch.thumbnail.replace('_m.png', '_f.png') : ch.thumbnail;
       thumb.alt = ch.title;
 
       const info = document.createElement('div');
@@ -430,12 +433,18 @@ export class MainMenu extends Phaser.Scene {
       const ttl = document.createElement('strong');
       ttl.textContent = ch.title;
       const sub = document.createElement('p');
-      sub.textContent = isOpen ? ch.subtitle : '🔒 Buka chapter ini di dalam gameplay untuk memutarnya.';
+      sub.textContent = isOpen ? ch.subtitle : 'Buka chapter ini di dalam gameplay untuk memutarnya.';
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `btn btn-sm ${isOpen ? 'btn-primary' : 'btn-tertiary'}`;
-      btn.textContent = isOpen ? '▶ Putar Scene' : 'Terkunci';
+      if (isOpen) {
+        btn.appendChild(createSvgIcon('play', 12));
+        btn.appendChild(Object.assign(document.createElement('span'), { textContent: 'Putar Scene' }));
+      } else {
+        btn.appendChild(createSvgIcon('lock', 12));
+        btn.appendChild(Object.assign(document.createElement('span'), { textContent: 'Terkunci' }));
+      }
       btn.disabled = !isOpen;
       if (isOpen) {
         btn.addEventListener('click', () => {

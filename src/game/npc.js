@@ -28,6 +28,7 @@ export class NPCManager {
       if (npc.body && npc.body.destroy) npc.body.destroy();
       if (npc.label && npc.label.destroy) npc.label.destroy();
       if (npc.bubble && npc.bubble.destroy) npc.bubble.destroy();
+      if (npc.promptBubble && npc.promptBubble.destroy) npc.promptBubble.destroy();
     }
     this.npcs = [];
     this.activeNpc = null;
@@ -111,6 +112,26 @@ export class NPCManager {
       body.add([torso, head, outline]);
     }
 
+    if (def.decorative) {
+      // Ambient background pixel character (no nameplate, no talk bubble, non-interactive)
+      if (body && def.flipX && typeof body.setFlipX === 'function') {
+        body.setFlipX(true);
+      }
+      this.npcs.push({
+        def,
+        body,
+        shadow,
+        label: null,
+        promptBubble: null,
+        x,
+        y,
+        decorative: true,
+        inRange: false,
+        autoOpened: false,
+      });
+      return;
+    }
+
     // Name label — Diletakkan di atas kepala karakter (Rule 73 §6: validasi bentrok nama pemain vs NPC)
     const store = scene.game.registry.get('store');
     const playerName = store?.getState()?.character?.name;
@@ -135,7 +156,7 @@ export class NPCManager {
 
     const promptBg = scene.add.rectangle(0, 0, 96, 20, 0x1F2A44, 0.95);
     promptBg.setStrokeStyle(1, 0xD9A441);
-    const promptText = scene.add.text(0, 0, '💬 [E] Bicara', {
+    const promptText = scene.add.text(0, 0, '[E] Bicara', {
       font: 'bold 10px sans-serif',
       fill: '#D9A441',
     }).setOrigin(0.5);
@@ -177,6 +198,7 @@ export class NPCManager {
     const uiContainer = document.getElementById('ui-container') || document.body;
 
     for (const npc of this.npcs) {
+      if (npc.decorative) continue;
       const dx = px - npc.x;
       const dy = py - npc.y;
       const dist = Math.sqrt(dx * dx + dy * dy);

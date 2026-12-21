@@ -5,6 +5,9 @@
  */
 
 export function createProceduralTiles(scene, tileSize = 32) {
+  if (scene.textures.exists('tile_rumput') && scene.textures.exists('tile_halaman')) {
+    return;
+  }
   // 1. Rumput (Grass)
   const grassCanvas = document.createElement('canvas');
   grassCanvas.width = tileSize;

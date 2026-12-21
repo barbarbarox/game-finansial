@@ -12,7 +12,8 @@ import { NPC_REGISTRY } from './affinity.js';
 
 export const MAP_LABELS = {
   home: 'Rumah',
-  town_hub: 'Kota Harmoni (Jalanan)',
+  town_hub: 'Kawasan Awal (Jalanan)',
+  kota_pusat: 'Pusat Kota Harmoni',
   school: 'SMA Negeri 1',
   minimarket: 'Mini Mart',
   toko_kosmetik: 'Toko Cantik Kosmetik',
@@ -128,7 +129,7 @@ export const NPC_SCHEDULES = {
   npc_budi: [
     // Senin-Jumat: berangkat -> SEKOLAH -> pulang di kota -> mabar di Game Center
     { days: 'weekday', start: h(6, 0),  end: h(7, 0),  mapId: 'town_hub',    x: 13,  y: 14, activity: 'Berangkat menuju SMA Negeri 1' },
-    { days: 'weekday', start: h(7, 0),  end: h(14, 30), mapId: 'school',     x: 7.5, y: 6,  activity: 'Mengikuti pelajaran di SMA' },
+    { days: 'weekday', start: h(7, 0),  end: h(14, 30), mapId: 'school',     x: 13.0, y: 5.5,  activity: 'Mengikuti pelajaran di SMA' },
     { days: 'weekday', start: h(14, 30), end: h(17, 0), mapId: 'town_hub',   x: 17,  y: 14, activity: 'Pulang sekolah & santai di kota' },
     { days: 'weekday', start: h(17, 0), end: h(21, 0), mapId: 'game_center', x: 11,  y: 7,  activity: 'Main arcade di Game Center' },
     // Sabtu-Minggu: olahraga pagi di Gym -> sore di Game Center
@@ -143,9 +144,9 @@ export const NPC_SCHEDULES = {
     { days: 'weekday', start: h(7, 0),  end: h(14, 30), mapId: 'school',     x: 14.5, y: 16.5, activity: 'Belajar & membaca di perpustakaan SMA' },
     { days: 'weekday', start: h(14, 30), end: h(16, 30), mapId: 'town_hub',  x: 37,  y: 14, activity: 'Jalan sore dekat Toko Kosmetik' },
     { days: 'weekday', start: h(16, 30), end: h(20, 30), mapId: 'game_center', x: 14, y: 7, activity: 'Main co-op di Game Center' },
-    // Sabtu-Minggu: Toko Kosmetik pagi -> Game Center sore
+    // Sabtu-Minggu: Toko Kosmetik pagi -> Pusat Kota siang -> Game Center sore
     { days: 'weekend', start: h(9, 0),  end: h(13, 0), mapId: 'toko_kosmetik', x: 9.5, y: 6.5, activity: 'Melihat skincare di Toko Cantik' },
-    { days: 'weekend', start: h(13, 0), end: h(15, 0), mapId: 'town_hub',    x: 44,  y: 14, activity: 'Jalan santai akhir pekan' },
+    { days: 'weekend', start: h(13, 0), end: h(15, 0), mapId: 'kota_pusat',    x: 22,  y: 17,  activity: 'Jalan santai di Taman Air Mancur Pusat Kota' },
     { days: 'weekend', start: h(15, 0), end: h(20, 0), mapId: 'game_center', x: 14,  y: 7,  activity: 'Mabar sore di Game Center' }
   ],
 
@@ -211,6 +212,19 @@ export const NPC_SCHEDULES = {
   ]
 };
 
+export const NPC_INTRO_GATES = {
+  npc_budi: {
+    chapterId: 'ch1_sekolah',
+    homeMap: 'school',
+    hint: 'Belum berjumpa · Kunjungi SMA Negeri 1 dulu'
+  },
+  npc_rani: {
+    chapterId: 'ch1_sekolah',
+    homeMap: 'school',
+    hint: 'Belum berjumpa · Kunjungi SMA Negeri 1 dulu'
+  }
+};
+
 function matchesDayRule(ruleDays, dayOfWeek) {
   if (ruleDays === 'all') return true;
   if (ruleDays === 'weekday') return dayOfWeek >= 1 && dayOfWeek <= 5;
@@ -257,8 +271,16 @@ export function getNpcLocation(npcId, clock = {}, options = {}) {
   const slots = NPC_SCHEDULES[npcId];
   if (!slots) return null;
 
+  const introGate = NPC_INTRO_GATES[npcId];
+  const hasIntroFilter = Array.isArray(options.seenChapters);
+  const needsIntro = Boolean(introGate && hasIntroFilter && !options.seenChapters.includes(introGate.chapterId));
+
   for (const slot of slots) {
     if (matchesDayRule(slot.days, dayOfWeek) && minuteOfDay >= slot.start && minuteOfDay < slot.end) {
+      // Do not spawn gated NPCs (e.g. Budi & Rani) outside their intro building before first meeting!
+      if (needsIntro && slot.mapId !== introGate.homeMap) {
+        return null;
+      }
       return {
         npcId,
         mapId: slot.mapId,
@@ -303,11 +325,15 @@ export function getNPCsAtMap(mapId, clock = {}, options = {}) {
  * Get human-readable live whereabouts string for Status/Relations UI.
  */
 export function formatNpcWhereabouts(npcId, clock = {}, options = {}) {
+  const introGate = NPC_INTRO_GATES[npcId];
+  if (introGate && Array.isArray(options.seenChapters) && !options.seenChapters.includes(introGate.chapterId)) {
+    return introGate.hint;
+  }
   const loc = getNpcLocation(npcId, clock, options);
   if (!loc) {
-    return '🏠 Sedang istirahat di rumah';
+    return 'Sedang istirahat di rumah';
   }
-  return `📍 ${loc.mapLabel} · ${loc.activity}`;
+  return `${loc.mapLabel} · ${loc.activity}`;
 }
 
 /**

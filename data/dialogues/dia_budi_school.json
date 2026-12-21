@@ -2,18 +2,54 @@
   "id": "dia_budi_school",
   "npcId": "npc_budi",
   "npcName": "Budi",
+  "portrait": "assets/portraits/portrait_teman_l.png",
+  "timeGreetings": {
+    "pagi": "Woy pagi {player}! Tumben nggak telat, haha!",
+    "siang": "Yoo {player}! Jam istirahat nih, perut udah demo!",
+    "sore": "Eh {player}! Akhirnya kelar juga kelas, mau nongkrong?",
+    "malam": "Buset, malam-malam masih berkeliaran aja lu, {player}!"
+  },
+  "variedChats": [
+    {
+      "text": "Eh seriusan deh, mabar di Pixel Arena bareng tuh bukan buang waktu doang — Kerja Tim, Komunikasi, sama Kecerdasan langsung naik barengan lho!",
+      "expression": "surprised",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Kemarin aku nyoba nge-gym bareng Coach Tegar. Buset, pulangnya kaki gemeteran, tapi paginya badan enteng banget parah!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Eh menurutmu habis lulus nanti enakan kuliah sambil kerja part-time apa langsung tancap gas kerja full-time nih?",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Btw kalau di tasmu ada gorengan atau coklat nganggur, sini dong bagi sahabatmu yang kelaparan ini, wkwk!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Info orang dalem nih: kalau kamu doa dulu di Masjid Al-Harmoni ambil Berkah Ilmu, 3 kali latihan selanjutnya statnya langsung dikali dua!",
+      "expression": "proud",
+      "playerExpression": "surprised"
+    }
+  ],
   "nodes": {
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Hei {player}! Pulang sekolah nanti ke Game Center yuk, main arcade bareng! Seru banget lho.",
+      "text": "Woy {player}! Nanti pulang sekolah gaskeun ke Game Center yuk? Ada mesin arcade baru nih, anti wacana club!",
+      "expression": "happy",
+      "playerExpression": "neutral",
       "choices": [
         {
-          "text": "Ayo gas! Aku ikut main arcade (Rp25.000).",
+          "text": "Gaskeun Bud! Ikut mabar arcade (Rp25.000)",
           "requires": {
             "minCash": 25000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp25.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp25.000)",
           "next": "accept_arcade",
           "effects": [
             {
@@ -34,7 +70,7 @@
           ]
         },
         {
-          "text": "Gimana kalau nongkrong gratis di perpustakaan aja?",
+          "text": "Mending nongkrong gratis di perpus aja yuk, adem!",
           "next": "suggest_library",
           "effects": [
             {
@@ -49,7 +85,7 @@
           ]
         },
         {
-          "text": "Maaf Bud, aku lagi nabung untuk target bulan ini.",
+          "text": "Skip dulu Bud, dompet lagi mode hemat buat nabung nih.",
           "next": "decline_saving",
           "effects": [
             {
@@ -59,14 +95,12 @@
             }
           ]
         }
-      ],
-      "expression": "happy",
-      "playerExpression": "neutral"
+      ]
     },
     "accept_arcade": {
       "id": "accept_arcade",
       "speaker": "npc",
-      "text": "Mantap! Kita tanding Street Fighter ya. Tapi ingat jangan sampai lupa waktu!",
+      "text": "Nah gitu dong, baru temen gue! Siap-siap kalah di Street Fighter ya, tapi jangan sampai lupa waktu juga lho!",
       "next": null,
       "expression": "proud",
       "playerExpression": "happy"
@@ -74,47 +108,18 @@
     "suggest_library": {
       "id": "suggest_library",
       "speaker": "npc",
-      "text": "Ide bagus juga tuh! Kebetulan ada komik dan modul baru di perpustakaan. Lebih hemat!",
+      "text": "Eh boleh juga sih, sekalian ngadem! Kemarin aku lihat ada komik edukasi sama buku soal ujian baru di rak belakang. Hemat pula!",
       "next": null,
       "expression": "thinking",
-      "playerExpression": "thinking"
+      "playerExpression": "happy"
     },
     "decline_saving": {
       "id": "decline_saving",
       "speaker": "npc",
-      "text": "Keren kamu bisa tahan godaan jajan! Kapan-kapan kalau ada tabungan lebih kita main ya.",
+      "text": "Wih salut deh, kuat banget imanmu nahan godaan jajan! Nanti kalau target tabunganmu udah aman, baru kita gas mabar lagi ya!",
       "next": null,
       "expression": "proud",
-      "playerExpression": "happy"
+      "playerExpression": "proud"
     }
-  },
-  "portrait": "assets/portraits/portrait_teman_l.png",
-  "timeGreetings": {
-    "pagi": "Woi pagi {player}!",
-    "siang": "Siang bro! Jam istirahat nih!",
-    "sore": "Sore {player}! Mau nongkrong atau latihan?",
-    "malam": "Wah ketemu malam-malam nih!"
-  },
-  "variedChats": [
-    {
-      "text": "Eh denger-denger kalau main game bareng di Pixel Arena bisa ningkatin Kerja Tim, Komunikasi, sekaligus Kecerdasan lho!",
-      "expression": "surprised",
-      "playerExpression": "surprised"
-    },
-    {
-      "text": "Kemarin aku coba lari di Gym Harmoni bareng Coach Tegar, pegel sih tapi badan jadi segar banget!",
-      "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Menurutmu enak kuliah sambil kerja sambilan atau langsung kerja kantoran setelah lulus SMA nanti?",
-      "expression": "thinking",
-      "playerExpression": "thinking"
-    },
-    {
-      "text": "Kalau kamu punya coklat batang atau gorengan lebih di tas, boleh banget tuh dibagi buat sahabatmu ini, haha!",
-      "expression": "surprised",
-      "playerExpression": "surprised"
-    }
-  ]
+  }
 }

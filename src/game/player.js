@@ -15,22 +15,30 @@ export class PlayerController {
 
     this._store = scene.game.registry.get('store');
     const state = this._store ? this._store.getState() : null;
-    const gender = state?.character?.gender || 'm';
-    const playerName = state?.character?.name || 'Pemain';
+    const rawGender = state?.character?.gender || state?.gender || 'm';
+    const gender = (rawGender === 'f' || rawGender === 'female') ? 'f' : 'm';
+    const playerName = state?.character?.name || state?.playerName || 'Pemain';
     this.textureKey = gender === 'f' ? 'char_player_f_casual' : 'char_player_m_casual';
 
     // Shadow at feet
     this.shadow = scene.add.ellipse(x, y, 22, 10, 0x121A2E, 0.4);
     this.shadow.setOrigin(0.5, 0.5);
 
-    // Sprite (using real spritesheet if loaded, otherwise fallback rectangle)
+    // Sprite (using real spritesheet if loaded, otherwise fallback to other gender or rectangle)
+    if (!scene.textures.exists(this.textureKey) && scene.textures.exists('char_player_m_casual')) {
+      this.textureKey = 'char_player_m_casual';
+    }
     if (scene.textures.exists(this.textureKey)) {
       this.sprite = scene.add.sprite(x, y, this.textureKey, 0);
       this.sprite.setOrigin(0.5, 1.0); // anchor at feet
+      this.sprite.setVisible(true);
+      this.sprite.setAlpha(1);
+      this.sprite.setDepth(y);
       this.hasTexture = true;
     } else {
       this.sprite = scene.add.rectangle(x, y, 24, 48, 0x34456B);
       this.sprite.setOrigin(0.5, 1.0);
+      this.sprite.setDepth(y);
       this.hasTexture = false;
     }
 
@@ -53,8 +61,11 @@ export class PlayerController {
       0xD9A441, 0.9
     ).setOrigin(0.5, 0.5);
 
-    // Adjust indicator width to fit player name
-    indicatorBg.width = Math.max(60, this._indicatorText.width + 16);
+    // Adjust indicator width cleanly using setSize so Phaser stroke aligns with fill
+    const tagW = Math.max(54, Math.ceil(this._indicatorText.width) + 16);
+    indicatorBg.setSize(tagW, 19);
+    indicatorBg.setDisplaySize(tagW, 19);
+    indicatorBg.setOrigin(0.5, 1.0);
 
     // Set initial depths for indicator
     indicatorBg.setDepth(5000);

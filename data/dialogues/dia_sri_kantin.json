@@ -2,14 +2,40 @@
   "id": "dia_sri_kantin",
   "npcId": "npc_sri",
   "npcName": "Ibu Sri",
+  "portrait": "assets/portraits/portrait_penjual_kantin.png",
+  "timeGreetings": {
+    "pagi": "Eh pagi {player}! Belum sarapan ya? Sini merapat!",
+    "siang": "Siang sayang! Ayo makan siang dulu, nasi kuning masih ngebul!",
+    "sore": "Sore {player}, kantin bentar lagi beres-beres nih, mau jajan dulu?",
+    "malam": "Halo {player}, masih semangat aja nih!"
+  },
+  "variedChats": [
+    {
+      "text": "Nasi kuning sama bakso buatan Ibu Sri tuh rahasia anak-anak biar nggak ngantuk pas pelajaran jam terakhir, lho!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Jajan boleh banget, tapi inget dompet juga ya Nak! Beli yang bikin kenyang beneran, bukan cuma lapar mata.",
+      "expression": "thinking",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Ibu lihat angkatanmu tahun ini kompak-kompak banget. Ibu doain semua lulus mulus, sukses kuliah sama kerjanya nanti!",
+      "expression": "proud",
+      "playerExpression": "happy"
+    }
+  ],
   "nodes": {
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Mau beli makan siang apa nak {player}? Semuanya higienis dan harganya pas di kantong siswa.",
+      "text": "Eh jagoan {player}! Mau jajan apa nih? Gorengan baru diangkat, nasi kuning juga masih hangat — harga dijamin ramah kantong pelajar!",
+      "expression": "happy",
+      "playerExpression": "happy",
       "choices": [
         {
-          "text": "Beli sesuatu (Buka Menu Kantin)",
+          "text": "Lihat semua menu kantin dong Bu Sri!",
           "next": null,
           "effects": [
             {
@@ -19,11 +45,11 @@
           ]
         },
         {
-          "text": "Beli Nasi Kuning Komplit (Rp12.000)",
+          "text": "Pesan Nasi Kuning Komplit satu Bu! (Rp12.000)",
           "requires": {
             "minCash": 12000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp12.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp12.000)",
           "next": "buy_food",
           "effects": [
             {
@@ -44,11 +70,11 @@
           ]
         },
         {
-          "text": "Beli Teh Manis Hangat (Rp3.000)",
+          "text": "Es Teh / Teh Manis Hangat satu Bu! (Rp3.000)",
           "requires": {
             "minCash": 3000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp3.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp3.000)",
           "next": "buy_drink",
           "effects": [
             {
@@ -65,60 +91,34 @@
           ]
         },
         {
-          "text": "Cuma lihat-lihat dulu Bu Sri, terima kasih.",
+          "text": "Lagi lihat-lihat dulu Bu Sri, nanti aku balik lagi!",
           "next": "just_browsing"
         }
-      ],
-      "expression": "happy",
-      "playerExpression": "neutral"
+      ]
     },
     "buy_food": {
       "id": "buy_food",
       "speaker": "npc",
-      "text": "Ini nasi kuningnya hangat! Makan yang teratur biar kuat konsentrasi belajar ya.",
+      "text": "Nih nasi kuning spesial plus sambel dikit! Habisin ya biar otak makin encer buat ikut pelajaran!",
       "next": null,
       "expression": "happy",
-      "playerExpression": "neutral"
+      "playerExpression": "happy"
     },
     "buy_drink": {
       "id": "buy_drink",
       "speaker": "npc",
-      "text": "Ini teh manisnya, terima kasih sudah mampir ke kantin!",
+      "text": "Seger nih teh manisnya! Makasih ya {player}, sering-sering mampir!",
       "next": null,
-      "expression": "surprised",
-      "playerExpression": "surprised"
+      "expression": "happy",
+      "playerExpression": "happy"
     },
     "just_browsing": {
       "id": "just_browsing",
       "speaker": "npc",
-      "text": "Silakan, kalau butuh makan siang langsung ke sini saja ya nak.",
+      "text": "Santai aja Nak! Kalau perut udah keroncongan, langsung panggil Ibu Sri ya!",
       "next": null,
       "expression": "happy",
       "playerExpression": "neutral"
     }
-  },
-  "portrait": "assets/portraits/portrait_penjual_kantin.png",
-  "timeGreetings": {
-    "pagi": "Pagi nak {player}!",
-    "siang": "Siang nak, ayo makan dulu!",
-    "sore": "Sore nak, kantin hampir tutup nih.",
-    "malam": "Halo nak!"
-  },
-  "variedChats": [
-    {
-      "text": "Nasi kuning dan bakso Ibu Sri bikin energimu langsung penuh lagi buat ikut pelajaran sampai sore!",
-      "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Jajan boleh nak, yang penting tetap catat di anggaran biar uang saku Rp1.000.000 cukup sampai akhir bulan.",
-      "expression": "surprised",
-      "playerExpression": "surprised"
-    },
-    {
-      "text": "Anak-anak kelas 12 tahun ini rajin-rajin sekali, Ibu doakan kalian semua lulus dengan nilai terbaik!",
-      "expression": "happy",
-      "playerExpression": "happy"
-    }
-  ]
+  }
 }

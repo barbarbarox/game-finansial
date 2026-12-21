@@ -3,6 +3,16 @@
   "number": "Bab 1",
   "title": "Obrolan di Koridor SMA",
   "bgm": "story_warm",
+  "completionRewards": {
+    "stats": {
+      "kecerdasan": 2,
+      "komunikasi": 2
+    },
+    "affinity": {
+      "npc_budi": 10,
+      "npc_rani": 10
+    }
+  },
   "beats": [
     {
       "id": "b1",
@@ -10,21 +20,21 @@
       "camera": "zoom_in_slow",
       "speaker": "Budi",
       "speakerType": "npc",
-      "text": "Woi {player}! Akhirnya sampai juga di kelas 12! Gimana perasaanmu? Bentar lagi kita bukan anak SMA lagi lho."
+      "text": "Woy {player}! Akhirnya kita resmi jadi senior kelas 12 juga! Gimana rasanya? Bentar lagi bukan anak putih abu-abu lagi lho kita!"
     },
     {
       "id": "b2",
       "image": "assets/stories/ch1_scene1_corridor_{gender}.png",
       "speaker": "{player}",
       "speakerType": "player",
-      "text": "Jujur campur aduk sih, Bud. Semangat karena sebentar lagi bebas menentukan jalan hidup, tapi juga deg-degan mikirin biaya dan kemampuan."
+      "text": "Jujur campur aduk sih, Bud. Seru karena bentar lagi bebas nentuin jalan sendiri, tapi agak deg-degan juga mikirin biaya sama skill."
     },
     {
       "id": "b3",
       "image": "assets/stories/ch1_scene1_corridor_{gender}.png",
       "speaker": "Budi",
       "speakerType": "npc",
-      "text": "Nah, makanya! Kemarin aku lewat Distrik Timur kota — Universitas Harmoni sama Gedung Perkantoran kelihatan keren banget, tapi sekarang belum boleh masuk sebelum kita lulus SMA."
+      "text": "Sama banget! Kemarin aku iseng lewat Distrik Timur — Universitas Harmoni sama Gedung Perkantoran tuh megah parah, tapi ya gitu, belum boleh masuk sebelum lulus SMA."
     },
     {
       "id": "b4",
@@ -32,38 +42,61 @@
       "camera": "pan_left",
       "speaker": "Rani",
       "speakerType": "npc",
-      "text": "Eh kalian lagi ngomongin rencana setelah lulus ya? Kata kakak kelasku, semua kemampuan yang kita latih di SMA bakal langsung kepakai pas daftar beasiswa kuliah atau melamar kerja nanti!"
+      "text": "Eh lagi ngomongin rencana habis lulus ya? Kata kakak kelasku, semua stat kemampuan yang kita bangun dari sekarang tuh langsung kepakai buat lolos beasiswa atau ngelamar kerja nanti!"
     },
     {
       "id": "b5",
       "image": "assets/stories/ch1_scene2_future_{gender}.png",
       "speaker": "Rani",
       "speakerType": "npc",
-      "text": "Misalnya baca buku di Perpustakaan sekolah jauh lebih efektif ningkatin Kecerdasan dibanding belajar sendirian di rumah. Terus ikut kelas juga langsung melatih Kecerdasan, Komunikasi, dan Kerja Tim sekaligus."
+      "text": "Nih bocorannya: baca buku di Perpustakaan sekolah naikin Kecerdasan lebih cepat daripada belajar di rumah. Terus ikut kelas langsung ngelatih Kecerdasan, Komunikasi, sama Kerja Tim sekaligus!"
     },
     {
       "id": "b6",
       "image": "assets/stories/ch1_scene2_future_{gender}.png",
       "speaker": "Budi",
       "speakerType": "npc",
-      "text": "Kalau aku paling suka latihan di Gym Harmoni biar fisik kuat, sama sesekali mabar di Game Center buat ngasah Kerja Tim dan Komunikasi! Eh, kamu sendiri paling ingin fokus melatih apa dulu?"
+      "text": "Kalau gue sih paling demen nge-gym biar stamina kuat, plus sesekali mabar di Game Center buat ngasah Kerja Tim sama Komunikasi! Kalau kamu mau fokus upgrade apa dulu nih?"
     },
     {
       "id": "b7",
       "image": "assets/stories/ch1_scene2_future_{gender}.png",
       "speaker": "{player}",
       "speakerType": "player",
-      "text": "Hmm, menurutku rencana terbaik sekarang adalah...",
+      "text": "Hmm, kalau strategi utamaku sekarang sih...",
       "choices": [
         {
-          "text": "\"Fokus belajar di kelas & perpustakaan supaya bisa kejar Beasiswa Kuliah!\"",
-          "effects": { "stats": { "kecerdasan": 3 }, "affinity": { "npc_budi": 10, "npc_rani": 15 } },
-          "reply": { "speaker": "Rani", "text": "Keren banget! Kalau dapat beasiswa penuh, biaya kuliah nanti bisa gratis dan kamu bisa lebih cepat menabung!" }
+          "text": "\"Gas belajar di kelas & perpus biar tembus Beasiswa Kuliah!\"",
+          "effects": {
+            "stats": {
+              "kecerdasan": 3
+            },
+            "affinity": {
+              "npc_budi": 10,
+              "npc_rani": 15
+            }
+          },
+          "reply": {
+            "speaker": "Rani",
+            "text": "Keren banget! Kalau dapet beasiswa penuh, uang kuliah gratis dan tabunganmu bisa makin kenceng naiknya!"
+          }
         },
         {
-          "text": "\"Latih Komunikasi, Kerja Tim, dan Penampilan biar siap langsung bekerja!\"",
-          "effects": { "stats": { "komunikasi": 2, "kerjaTim": 2 }, "affinity": { "npc_budi": 15, "npc_rani": 10 } },
-          "reply": { "speaker": "Budi", "text": "Mantap! Nanti kalau lagi santai kita mabar co-op atau olahraga bareng ya!" }
+          "text": "\"Upgrade Komunikasi, Kerja Tim, sama Penampilan biar siap kerja!\"",
+          "effects": {
+            "stats": {
+              "komunikasi": 2,
+              "kerjaTim": 2
+            },
+            "affinity": {
+              "npc_budi": 15,
+              "npc_rani": 10
+            }
+          },
+          "reply": {
+            "speaker": "Budi",
+            "text": "Mantap jiwa! Kapan-kapan kita gas olahraga atau mabar co-op bareng ya!"
+          }
         }
       ]
     },
@@ -72,7 +105,7 @@
       "image": "assets/stories/ch1_scene2_future_{gender}.png",
       "speaker": "Narator",
       "speakerType": "narrator",
-      "text": "Bel masuk berbunyi lembut di sepanjang koridor SMA Negeri 1. Di depan sana, banyak aktivitas menanti — dan persahabatan yang hangat baru saja dimulai."
+      "text": "Bel masuk berbunyi di sepanjang koridor SMA Negeri 1. Tahun terakhir baru saja dimulai — penuh peluang, tawa bareng sahabat, dan keputusan besar yang menanti."
     }
   ]
 }

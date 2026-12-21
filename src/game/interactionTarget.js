@@ -67,8 +67,9 @@ export function findBestInteractionTarget(player, interactables = [], npcs = [],
 
   const candidates = [];
 
-  // 1. Evaluate NPCs
+  // 1. Evaluate NPCs (skip decorative ambient background characters)
   for (const npc of npcs) {
+    if (npc.decorative) continue;
     const nx = (npc.x !== undefined ? npc.x * 32 + 16 : npc.pixelX ?? 0);
     const ny = (npc.y !== undefined ? npc.y * 32 + 24 : npc.pixelY ?? 0);
     const dist = Math.hypot(nx - px, ny - py);

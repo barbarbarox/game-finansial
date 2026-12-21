@@ -1,16 +1,17 @@
 /**
- * hud.js — HUD DOM overlay untuk Life Journey
- * Mengimplementasikan gaya Status Dashboard Harvest Moon sesuai referensi gambar:
- * - Tab hari di atas (RABU, SENIN, dst.)
- * - Kotak dial langit dinamis dengan marker matahari/bulan di kiri
- * - Kolom informasi inset: Tanggal, Jam Digital, Kas, dan Tabungan
- * - Bar Bensin/Energi visual persentase langsung di bawah kotak
- * - Tombol navigasi Buku Kas, Anggaran, & Pengaturan di sisi kanan atas
- * Anti-XSS: textContent only, no innerHTML.
+ * hud.js — HUD DOM overlay untuk Life Journey (v7.7 Minimalist & Aesthetic).
+ * - Status Dashboard kiri atas (Hari, Dial Langit SVG, Tanggal, Jam, Kas, Tabungan, Bensin, Energi, Stage/Buff)
+ * - Badge Misi Aktif tengah atas
+ * - Menu kanan atas yang ringkas & bersih (bebas emoji):
+ *   1. Motor [V]
+ *   2. Tombol Smartphone HarmoniOS [M] — membuka layar HP pastel berisi aplikasi
+ *      Info Karakter, Kontak, Tabungan, Anggaran, Karier & Pengaturan.
+ * Anti-XSS: textContent & DOM/SVG creation only, no innerHTML.
  */
 
 import { getCash, getSavings } from '../domain/ledger.js';
 import { subscribe, DOMAIN_EVENTS } from '../domain/events.js';
+import { createSvgIcon } from './icons.js';
 
 function makeIcon(src, alt = '') {
   const img = document.createElement('img');
@@ -20,15 +21,12 @@ function makeIcon(src, alt = '') {
   return img;
 }
 
-function makeBtnIcon(src) {
-  const img = document.createElement('img');
-  img.className = 'btn-icon-img';
-  img.src = src;
-  img.alt = '';
-  return img;
-}
-
-export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpenSettings, onToggleVehicle, onOpenProfile, onOpenRelations) {
+export function createHUD(
+  container,
+  store,
+  onOpenSmartphone,
+  onToggleVehicle
+) {
   const hudElement = document.createElement('header');
   hudElement.className = 'lj-hud';
   hudElement.setAttribute('role', 'region');
@@ -39,7 +37,6 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   statusWidget.className = 'hm-status-widget';
   statusWidget.setAttribute('role', 'status');
 
-  // Tab Hari di bagian atas (seperti tab 'Rabu' di referensi)
   const dayTab = document.createElement('div');
   dayTab.className = 'hm-day-tab';
   const dayPill = document.createElement('span');
@@ -48,16 +45,15 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   dayTab.appendChild(dayPill);
   statusWidget.appendChild(dayTab);
 
-  // Main Box (kotak oranye/kayu)
   const mainBox = document.createElement('div');
   mainBox.className = 'hm-main-box';
 
-  // Kolom Kiri: Dial Langit / Waktu (Sky Dial Box)
+  // Kolom Kiri: Dial Langit / Waktu (SVG vector icon — no pure emoji)
   const skyBox = document.createElement('div');
   skyBox.className = 'hm-sky-box sky-pagi';
   const skyMarker = document.createElement('span');
   skyMarker.className = 'hm-sky-marker';
-  skyMarker.textContent = '☀️';
+  skyMarker.appendChild(createSvgIcon('sunrise', 20));
   const skyArrow = document.createElement('div');
   skyArrow.className = 'hm-sky-arrow';
   skyArrow.textContent = '▲';
@@ -65,11 +61,17 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   skyBox.appendChild(skyArrow);
   mainBox.appendChild(skyBox);
 
+  let lastSkyIcon = 'sunrise';
+  function setSkyIcon(name) {
+    if (name === lastSkyIcon) return;
+    lastSkyIcon = name;
+    skyMarker.replaceChildren(createSvgIcon(name, 20));
+  }
+
   // Kolom Kanan: 4 Kotak Inset (Tanggal, Jam, Kas, Tabungan)
   const infoCol = document.createElement('div');
   infoCol.className = 'hm-info-column';
 
-  // Row 1: Tanggal (misal: "Hari 1 · Bln 1")
   const dateBox = document.createElement('div');
   dateBox.className = 'hm-inset-box hm-date-box';
   const dateText = document.createElement('span');
@@ -78,12 +80,11 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   dateBox.appendChild(dateText);
   infoCol.appendChild(dateBox);
 
-  // Row 2: Jam Digital (Icon Jam + HH:MM + Tag Periode)
   const timeBox = document.createElement('div');
   timeBox.className = 'hm-inset-box hm-time-box';
   const timeIcon = makeIcon('assets/icons/icon_jam.png', 'Jam');
   const digitalVal = document.createElement('span');
-  digitalVal.className = 'hm-time-text hud-val-clock'; // preserves selector for tests
+  digitalVal.className = 'hm-time-text hud-val-clock';
   digitalVal.textContent = '08:00';
   const periodBadge = document.createElement('span');
   periodBadge.className = 'hm-period-badge';
@@ -93,23 +94,21 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   timeBox.appendChild(periodBadge);
   infoCol.appendChild(timeBox);
 
-  // Row 3: Kas (Icon Koin + Jumlah Kas)
   const cashBox = document.createElement('div');
   cashBox.className = 'hm-inset-box hm-cash-box';
   const cashIcon = makeIcon('assets/icons/icon_coin.png', 'Kas');
   const cashVal = document.createElement('span');
-  cashVal.className = 'hm-cash-text hud-val-cash'; // preserves selector for tests
+  cashVal.className = 'hm-cash-text hud-val-cash';
   cashVal.textContent = 'Rp1.000.000';
   cashBox.appendChild(cashIcon);
   cashBox.appendChild(cashVal);
   infoCol.appendChild(cashBox);
 
-  // Row 4: Tabungan (Icon Celengan + Jumlah Tabungan)
   const savingsBox = document.createElement('div');
   savingsBox.className = 'hm-inset-box hm-savings-box';
   const savingsIcon = makeIcon('assets/icons/icon_celengan.png', 'Tabungan');
   const savingsVal = document.createElement('span');
-  savingsVal.className = 'hm-savings-text hud-val-savings'; // preserves selector for tests
+  savingsVal.className = 'hm-savings-text hud-val-savings';
   savingsVal.textContent = 'Rp0';
   savingsBox.appendChild(savingsIcon);
   savingsBox.appendChild(savingsVal);
@@ -118,7 +117,7 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   mainBox.appendChild(infoCol);
   statusWidget.appendChild(mainBox);
 
-  // Bagian Bawah: Bar Bensin / Energi (Visual Bar Hijau 100%)
+  // Bar Bensin
   const fuelContainer = document.createElement('div');
   fuelContainer.className = 'hm-fuel-bar-container';
   const fuelIcon = makeIcon('assets/icons/icon_bensin.png', 'Bensin');
@@ -129,7 +128,7 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   fuelFill.className = 'hm-fuel-fill';
   fuelFill.style.width = '100%';
   const fuelText = document.createElement('span');
-  fuelText.className = 'hm-fuel-text hud-val-gas'; // preserves selector for tests
+  fuelText.className = 'hm-fuel-text hud-val-gas';
   fuelText.textContent = '100%';
   fuelFill.appendChild(fuelText);
   fuelTrack.appendChild(fuelFill);
@@ -137,7 +136,7 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   fuelContainer.appendChild(fuelTrack);
   statusWidget.appendChild(fuelContainer);
 
-  // Bar Energi (Rule 74 §2: Visual Bar Hijau, <= 25% Terracotta)
+  // Bar Energi
   const energyContainer = document.createElement('div');
   energyContainer.className = 'hm-energy-bar-container';
   const energyIcon = makeIcon('assets/icons/icon_energi.png', 'Energi');
@@ -148,7 +147,7 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   energyFill.className = 'hm-energy-fill';
   energyFill.style.width = '100%';
   const energyText = document.createElement('span');
-  energyText.className = 'hm-energy-text hud-val-energy'; // selector for tests
+  energyText.className = 'hm-energy-text hud-val-energy';
   energyText.textContent = '100%';
   energyFill.appendChild(energyText);
   energyTrack.appendChild(energyFill);
@@ -156,7 +155,7 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   energyContainer.appendChild(energyTrack);
   statusWidget.appendChild(energyContainer);
 
-  // v7 Status Badges Row: Umur/Tahap + Active Masjid Buff
+  // Status Badges Row: Umur/Tahap + Active Masjid Buff (clean SVG — no emoji)
   const v7BadgesRow = document.createElement('div');
   v7BadgesRow.className = 'hm-v7-badges-row';
   const stageBadge = document.createElement('span');
@@ -164,7 +163,10 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   stageBadge.textContent = '17 Thn · SMA';
   const buffBadge = document.createElement('span');
   buffBadge.className = 'hm-v7-buff-badge hud-val-buff hidden';
-  buffBadge.textContent = '';
+  const buffIcon = createSvgIcon('sparkle', 11);
+  const buffText = document.createElement('span');
+  buffBadge.appendChild(buffIcon);
+  buffBadge.appendChild(buffText);
   v7BadgesRow.appendChild(stageBadge);
   v7BadgesRow.appendChild(buffBadge);
   statusWidget.appendChild(v7BadgesRow);
@@ -189,14 +191,15 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   missionBadge.appendChild(missionTitle);
   hudElement.appendChild(missionBadge);
 
-  // ================= 3. TOMBOL NAVIGASI & MENU (KANAN ATAS) =================
+  // ================= 3. TOMBOL KANAN ATAS RINGKAS (MOTOR + SMARTPHONE HUB) =================
   const navGroup = document.createElement('div');
-  navGroup.className = 'hud-group hud-nav';
+  navGroup.className = 'hud-group hud-nav hud-nav-compact';
 
   const vehicleBtn = document.createElement('button');
   vehicleBtn.type = 'button';
   vehicleBtn.className = 'lj-btn secondary btn-sm hud-btn hud-btn-vehicle';
-  vehicleBtn.appendChild(makeBtnIcon('assets/icons/icon_motor.png'));
+  vehicleBtn.title = 'Naik / Turun Motor [V]';
+  vehicleBtn.appendChild(createSvgIcon('scooter', 15));
   const vLabel = document.createElement('span');
   vLabel.textContent = 'Motor [V]';
   vehicleBtn.appendChild(vLabel);
@@ -204,61 +207,39 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
     vehicleBtn.addEventListener('click', onToggleVehicle);
   }
 
-  const cashbookBtn = document.createElement('button');
-  cashbookBtn.type = 'button';
-  cashbookBtn.className = 'lj-btn secondary btn-sm hud-btn';
-  cashbookBtn.appendChild(makeBtnIcon('assets/icons/icon_buku.png'));
-  const cbLabel = document.createElement('span');
-  cbLabel.textContent = 'Buku Kas';
-  cashbookBtn.appendChild(cbLabel);
-  cashbookBtn.addEventListener('click', onOpenCashbook);
+  // Sleek Smartphone Launcher Button (Uiverse cream-pink aesthetic pill)
+  const phoneBtn = document.createElement('button');
+  phoneBtn.type = 'button';
+  phoneBtn.className = 'hud-btn-phone';
+  phoneBtn.title = 'Buka Menu Smartphone HarmoniOS [M]';
+  phoneBtn.setAttribute('aria-label', 'Buka Menu Smartphone');
 
-  const budgetBtn = document.createElement('button');
-  budgetBtn.type = 'button';
-  budgetBtn.className = 'lj-btn secondary btn-sm hud-btn';
-  budgetBtn.appendChild(makeBtnIcon('assets/icons/icon_wallet.png'));
-  const bgLabel = document.createElement('span');
-  bgLabel.textContent = 'Anggaran';
-  budgetBtn.appendChild(bgLabel);
-  budgetBtn.addEventListener('click', onOpenBudget);
+  const miniPhoneIcon = document.createElement('span');
+  miniPhoneIcon.className = 'hud-mini-phone-shell';
+  const miniPhoneCam = document.createElement('span');
+  miniPhoneCam.className = 'hud-mini-phone-cam';
+  const miniPhoneScr = document.createElement('span');
+  miniPhoneScr.className = 'hud-mini-phone-scr';
+  miniPhoneIcon.appendChild(miniPhoneCam);
+  miniPhoneIcon.appendChild(miniPhoneScr);
 
-  const settingsBtn = document.createElement('button');
-  settingsBtn.type = 'button';
-  settingsBtn.className = 'lj-btn secondary btn-sm hud-btn';
-  settingsBtn.appendChild(makeBtnIcon('assets/icons/icon_gamepad.png'));
-  const stLabel = document.createElement('span');
-  stLabel.textContent = 'Pengaturan';
-  settingsBtn.appendChild(stLabel);
-  if (onOpenSettings) {
-    settingsBtn.addEventListener('click', onOpenSettings);
+  const phoneTextWrap = document.createElement('span');
+  phoneTextWrap.className = 'hud-phone-btn-text';
+  const phoneTitle = document.createElement('strong');
+  phoneTitle.textContent = 'Menu HP';
+  const phoneSub = document.createElement('small');
+  phoneSub.textContent = 'Tekan [M]';
+  phoneTextWrap.appendChild(phoneTitle);
+  phoneTextWrap.appendChild(phoneSub);
+
+  phoneBtn.appendChild(miniPhoneIcon);
+  phoneBtn.appendChild(phoneTextWrap);
+  if (onOpenSmartphone) {
+    phoneBtn.addEventListener('click', onOpenSmartphone);
   }
 
-  const profileBtn = document.createElement('button');
-  profileBtn.type = 'button';
-  profileBtn.className = 'lj-btn secondary btn-sm hud-btn hud-btn-profile';
-  const pfLabel = document.createElement('span');
-  pfLabel.textContent = '👤 Status [C]';
-  profileBtn.appendChild(pfLabel);
-  if (onOpenProfile) {
-    profileBtn.addEventListener('click', onOpenProfile);
-  }
-
-  const relBtn = document.createElement('button');
-  relBtn.type = 'button';
-  relBtn.className = 'lj-btn secondary btn-sm hud-btn hud-btn-rel';
-  const rlLabel = document.createElement('span');
-  rlLabel.textContent = '♥ Relasi [R]';
-  relBtn.appendChild(rlLabel);
-  if (onOpenRelations) {
-    relBtn.addEventListener('click', onOpenRelations);
-  }
-
-  navGroup.appendChild(profileBtn);
-  navGroup.appendChild(relBtn);
   navGroup.appendChild(vehicleBtn);
-  navGroup.appendChild(cashbookBtn);
-  navGroup.appendChild(budgetBtn);
-  navGroup.appendChild(settingsBtn);
+  navGroup.appendChild(phoneBtn);
   hudElement.appendChild(navGroup);
 
   container.appendChild(hudElement);
@@ -271,43 +252,7 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
 
   const DAY_NAMES = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
-  function updateUI(state) {
-    if (!state) return;
-
-    // Financial updates
-    const cash = getCash(state.ledger);
-    const savings = getSavings(state.ledger);
-    cashVal.textContent = rupiahFormatter.format(cash);
-    savingsVal.textContent = rupiahFormatter.format(savings);
-
-    // Fuel bar updates
-    const gasPercent = Math.max(0, Math.min(100, Math.round(state.gasoline ?? 100)));
-    fuelText.textContent = `${gasPercent}%`;
-    fuelFill.style.width = `${gasPercent}%`;
-    fuelFill.className = 'hm-fuel-fill';
-    if (gasPercent < 30) {
-      fuelFill.classList.add('danger');
-    } else if (gasPercent < 60) {
-      fuelFill.classList.add('warning');
-    }
-
-    // Energy bar updates (Rule 74 §2)
-    const energyState = state.energy || { current: 100, max: 100 };
-    const energyCur = energyState.current ?? 100;
-    const energyMax = energyState.max ?? 100;
-    const energyPct = energyMax > 0 ? Math.max(0, Math.min(100, Math.round((energyCur / energyMax) * 100))) : 0;
-    energyText.textContent = `${energyPct}%`;
-    energyFill.style.width = `${energyPct}%`;
-    if (energyPct <= 25) {
-      energyFill.style.backgroundColor = '#C0654A';
-      energyFill.classList.add('danger');
-    } else {
-      energyFill.style.backgroundColor = '#6F9262';
-      energyFill.classList.remove('danger');
-    }
-
-    // Time & Calendar updates
-    const clock = state.clock || {};
+  function applyClockToHUD(clock) {
     const day = clock.day || 1;
     const month = clock.month || 1;
     const totalMin = (clock.gameMinutes !== undefined) ? (clock.gameMinutes % 1440) : (clock.timeOfDay ?? (6 * 60));
@@ -322,43 +267,63 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
     dateText.textContent = `Hari ${day} · Bln ${month}`;
     digitalVal.textContent = `${hh}:${mm}`;
 
-    // Period of day & sky theme (Rule 72 §2: Pagi 06-12, Siang 12-17, Sore 17-19, Malam 19-06)
     let period = 'PAGI';
     let skyClass = 'sky-pagi';
-    let markerEmoji = '🌅';
+    let iconName = 'sunrise';
 
     if (hours >= 6 && hours < 12) {
-      period = 'PAGI';
-      skyClass = 'sky-pagi';
-      markerEmoji = '🌅';
+      period = 'PAGI'; skyClass = 'sky-pagi'; iconName = 'sunrise';
     } else if (hours >= 12 && hours < 17) {
-      period = 'SIANG';
-      skyClass = 'sky-siang';
-      markerEmoji = '☀️';
+      period = 'SIANG'; skyClass = 'sky-siang'; iconName = 'sun';
     } else if (hours >= 17 && hours < 19) {
-      period = 'SORE';
-      skyClass = 'sky-sore';
-      markerEmoji = '🌇';
+      period = 'SORE'; skyClass = 'sky-sore'; iconName = 'sunset';
     } else {
-      period = 'MALAM';
-      skyClass = 'sky-malam';
-      markerEmoji = '🌙';
+      period = 'MALAM'; skyClass = 'sky-malam'; iconName = 'moon';
     }
 
     periodBadge.textContent = period;
     skyBox.className = `hm-sky-box ${skyClass}`;
-    skyMarker.textContent = markerEmoji;
+    setSkyIcon(iconName);
 
-    // Arrow positioning based on time of day (0 to 1440 minutes)
     const progressFraction = Math.max(0, Math.min(1, totalMin / 1440));
     const arrowOffsetPx = Math.round((progressFraction - 0.5) * 28);
     skyArrow.style.transform = `translateX(${arrowOffsetPx}px)`;
+  }
 
-    // Active mission title
+  function updateUI(state) {
+    if (!state) return;
+
+    const cash = getCash(state.ledger);
+    const savings = getSavings(state.ledger);
+    cashVal.textContent = rupiahFormatter.format(cash);
+    savingsVal.textContent = rupiahFormatter.format(savings);
+
+    const gasPercent = Math.max(0, Math.min(100, Math.round(state.gasoline ?? 100)));
+    fuelText.textContent = `${gasPercent}%`;
+    fuelFill.style.width = `${gasPercent}%`;
+    fuelFill.className = 'hm-fuel-fill';
+    if (gasPercent < 30) fuelFill.classList.add('danger');
+    else if (gasPercent < 60) fuelFill.classList.add('warning');
+
+    const energyState = state.energy || { current: 100, max: 100 };
+    const energyCur = energyState.current ?? 100;
+    const energyMax = energyState.max ?? 100;
+    const energyPct = energyMax > 0 ? Math.max(0, Math.min(100, Math.round((energyCur / energyMax) * 100))) : 0;
+    energyText.textContent = `${energyPct}%`;
+    energyFill.style.width = `${energyPct}%`;
+    if (energyPct <= 25) {
+      energyFill.style.backgroundColor = '#C0654A';
+      energyFill.classList.add('danger');
+    } else {
+      energyFill.style.backgroundColor = '#6F9262';
+      energyFill.classList.remove('danger');
+    }
+
+    applyClockToHUD(state.clock || {});
+
     const activeM = state.missions?.find(m => !m.completed);
     missionTitle.textContent = activeM ? activeM.title : 'Semua Selesai';
 
-    // v7 Age / Life Stage badge & Active Masjid Buff indicator
     const ls = state.lifeStage || { stage: 'sma', age: 17 };
     const stageShort = ls.stage === 'post_sma'
       ? (ls.pathway === 'kuliah' ? 'Kuliah' : (ls.pathway === 'kerja' ? 'Kerja' : 'Pasca-SMA'))
@@ -368,16 +333,15 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
 
     const bless = state.blessing || {};
     if (bless.statBoostCharges > 0) {
-      buffBadge.textContent = `✨ 2× Stat (${bless.statBoostCharges}/3)`;
+      buffText.textContent = `2x Stat (${bless.statBoostCharges}/3)`;
       buffBadge.classList.remove('hidden');
     } else if (bless.pendingRezeki) {
-      buffBadge.textContent = '🤲 Rezeki di Rumah';
+      buffText.textContent = 'Rezeki di Rumah';
       buffBadge.classList.remove('hidden');
     } else {
       buffBadge.classList.add('hidden');
     }
 
-    // Vehicle active button styling (Rule 75 §1)
     if (state.vehicle?.mounted) {
       vehicleBtn.classList.add('active');
       vehicleBtn.style.borderColor = '#D9A441';
@@ -389,23 +353,18 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
     }
   }
 
-  // Initial render
   if (store) {
     updateUI(store.getState());
     store.subscribe(updateUI);
   }
 
-  // Typed Domain Event Subscriptions (Rule 78 §4)
   subscribe(DOMAIN_EVENTS.FUEL_CHANGED, (payload) => {
     const gasPercent = Math.max(0, Math.min(100, Math.round(payload.gasoline ?? 100)));
     fuelText.textContent = `${gasPercent}%`;
     fuelFill.style.width = `${gasPercent}%`;
     fuelFill.className = 'hm-fuel-fill';
-    if (gasPercent < 30) {
-      fuelFill.classList.add('danger');
-    } else if (gasPercent < 60) {
-      fuelFill.classList.add('warning');
-    }
+    if (gasPercent < 30) fuelFill.classList.add('danger');
+    else if (gasPercent < 60) fuelFill.classList.add('warning');
   });
 
   subscribe(DOMAIN_EVENTS.ENERGY_CHANGED, (payload) => {
@@ -424,15 +383,11 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   });
 
   subscribe(DOMAIN_EVENTS.CASH_CHANGED, (payload) => {
-    if (payload.cash !== undefined) {
-      cashVal.textContent = rupiahFormatter.format(payload.cash);
-    }
+    if (payload.cash !== undefined) cashVal.textContent = rupiahFormatter.format(payload.cash);
   });
 
   subscribe(DOMAIN_EVENTS.SAVINGS_CHANGED, (payload) => {
-    if (payload.savings !== undefined) {
-      savingsVal.textContent = rupiahFormatter.format(payload.savings);
-    }
+    if (payload.savings !== undefined) savingsVal.textContent = rupiahFormatter.format(payload.savings);
   });
 
   subscribe(DOMAIN_EVENTS.MISSION_CHANGED, (payload) => {
@@ -442,37 +397,7 @@ export function createHUD(container, store, onOpenCashbook, onOpenBudget, onOpen
   });
 
   subscribe(DOMAIN_EVENTS.TIME_CHANGED, (payload) => {
-    const clock = payload.clock || payload;
-    const day = clock.day || 1;
-    const month = clock.month || 1;
-    const totalMin = (clock.gameMinutes !== undefined) ? (clock.gameMinutes % 1440) : (clock.timeOfDay ?? (6 * 60));
-    const hours = Math.floor(totalMin / 60) % 24;
-    const mins = Math.floor(totalMin % 60);
-    const hh = String(hours).padStart(2, '0');
-    const mm = String(mins).padStart(2, '0');
-    const dayName = DAY_NAMES[(day - 1) % 7] || 'Senin';
-    dayPill.textContent = dayName.toUpperCase();
-    dateText.textContent = `Hari ${day} · Bln ${month}`;
-    digitalVal.textContent = `${hh}:${mm}`;
-
-    let period = 'PAGI';
-    let skyClass = 'sky-pagi';
-    let markerEmoji = '🌅';
-    if (hours >= 6 && hours < 12) {
-      period = 'PAGI'; skyClass = 'sky-pagi'; markerEmoji = '🌅';
-    } else if (hours >= 12 && hours < 17) {
-      period = 'SIANG'; skyClass = 'sky-siang'; markerEmoji = '☀️';
-    } else if (hours >= 17 && hours < 19) {
-      period = 'SORE'; skyClass = 'sky-sore'; markerEmoji = '🌇';
-    } else {
-      period = 'MALAM'; skyClass = 'sky-malam'; markerEmoji = '🌙';
-    }
-    periodBadge.textContent = period;
-    skyBox.className = `hm-sky-box ${skyClass}`;
-    skyMarker.textContent = markerEmoji;
-    const progressFraction = Math.max(0, Math.min(1, totalMin / 1440));
-    const arrowOffsetPx = Math.round((progressFraction - 0.5) * 28);
-    skyArrow.style.transform = `translateX(${arrowOffsetPx}px)`;
+    applyClockToHUD(payload.clock || payload || {});
   });
 
   return hudElement;

@@ -10,28 +10,28 @@
       "camera": "zoom_in_slow",
       "speaker": "Narator",
       "speakerType": "narrator",
-      "text": "Hari yang dinantikan akhirnya tiba. Pengumuman kelulusan SMA Negeri 1 berkumandang di bawah langit cerah Kota Harmoni — kamu resmi LULUS dan kini berusia 18 tahun!"
+      "text": "Hari yang ditunggu akhirnya datang juga! Pengumuman kelulusan SMA Negeri 1 berkumandang di bawah langit cerah Kota Harmoni — kamu resmi LULUS dan kini berusia 18 tahun!"
     },
     {
       "id": "b2",
       "image": "assets/stories/ch3_scene1_graduation_{gender}.png",
       "speaker": "Ibu",
       "speakerType": "npc",
-      "text": "Selamat lulus, nak {player}! Ibu bangga sekali melihat kamu tumbuh makin dewasa, makin terampil, dan bijak mengelola keuanganmu sendiri."
+      "text": "Selamat lulus, Nak {player}! Ibu terharu banget lihat kamu tumbuh makin dewasa, makin jago banyak hal, dan udah pintar ngatur keuangan sendiri."
     },
     {
       "id": "b3",
       "image": "assets/stories/ch3_scene1_graduation_{gender}.png",
       "speaker": "Ayah",
       "speakerType": "npc",
-      "text": "Mulai hari ini, gerbang Distrik Timur Kota Harmoni terbuka untukmu! Semua kemampuan yang kamu bangun selama SMA akan menentukan beasiswa kuliah maupun peluang kariermu."
+      "text": "Mulai hari ini, Distrik Timur Kota Harmoni terbuka lebar buatmu! Semua kemampuan yang kamu bangun selama SMA sekarang siap jadi tiket buat beasiswa kuliah atau karier impianmu."
     },
     {
       "id": "b4",
       "image": "assets/stories/ch3_scene1_graduation_{gender}.png",
       "speaker": "Budi",
       "speakerType": "npc",
-      "text": "Selamat bro {player}! Kita berhasil melewati masa SMA! Sekarang saatnya memilih mau Kuliah sambil kerja sambilan atau langsung Bekerja penuh waktu — dan jangan lupa pilih tempat tinggal baru!"
+      "text": "Woy selamat lulus {player}!! Kita berhasil menaklukkan SMA! Sekarang waktunya pilih jalur: mau Kuliah sambil kerja part-time atau langsung Kerja full-time — plus pilih Kos atau Apartemen sendiri!"
     },
     {
       "id": "b5",
@@ -39,14 +39,14 @@
       "camera": "zoom_out_slow",
       "speaker": "{player}",
       "speakerType": "player",
-      "text": "Akhirnya babak baru kehidupanku dimulai. Universitas Harmoni, Gedung Perkantoran, Rumah Kos, hingga Apartemen Studio — semuanya kini bisa kuakses!"
+      "text": "Akhirnya babak baru hidupku beneran dimulai. Universitas Harmoni, Gedung Perkantoran, Rumah Kos, sampai Apartemen Studio — semuanya sekarang ada di depan mata!"
     },
     {
       "id": "b6",
       "image": "assets/stories/ch3_scene2_newchapter_{gender}.png",
       "speaker": "Narator",
       "speakerType": "narrator",
-      "text": "Pilih jalur Pasca-SMA dan hunian sewamu dengan cermat sesuai tabungan dan kemampuanmu. Perjalanan hidup sesungguhnya baru saja dimulai!"
+      "text": "Buka aplikasi Karier & Hunian di HP-mu kapan saja untuk menentukan jalur Pasca-SMA dan tempat tinggalmu. Petualangan hidup sesungguhnya baru saja dimulai!"
     }
   ]
 }

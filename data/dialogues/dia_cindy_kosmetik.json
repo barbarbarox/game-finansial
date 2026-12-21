@@ -3,14 +3,39 @@
   "npcId": "npc_mbak_maya",
   "npcName": "Mbak Maya",
   "portrait": "assets/portraits/portrait_penjaga_kosmetik.png",
+  "timeGreetings": {
+    "pagi": "Halooo bestie! Pagi-pagi udah glowing aja nih!",
+    "siang": "Siang {player}! Habis panas-panasan ya? Sini adem dulu!",
+    "sore": "Sore {player}! Mau self-care tipis-tipis habis sekolah?",
+    "malam": "Malam {player}! Jangan skip skincare malam ya bestie!"
+  },
+  "variedChats": [
+    {
+      "text": "Rawat diri itu nggak harus bikin dompet nangis kok! Coba deh perawatan di meja cermin sebelah, Penampilanmu langsung naik +5!",
+      "expression": "happy",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Percaya deh sama Mbak: pas udah masuk dunia kuliah atau interview kerja nanti, penampilan rapi & percaya diri itu nilai plus gede banget!",
+      "expression": "proud",
+      "playerExpression": "thinking"
+    },
+    {
+      "text": "Tips paling murah tapi ampuh buat kulit sehat: pakai sunscreen tiap pagi sama banyakin minum air putih ya, {player}!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    }
+  ],
   "nodes": {
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Hai! Selamat datang di Toko Kosmetik Cantik. Ada perawatan kulit dan pelembab harian ramah kantong siswa lho.",
+      "text": "Halooo {player}! Welcome to Toko Cantik! Mau cari skincare ramah kantong pelajar atau pengen konsultasi glow-up tipis-tipis nih?",
+      "expression": "happy",
+      "playerExpression": "happy",
       "choices": [
         {
-          "text": "Beli sesuatu (Buka Katalog Kosmetik)",
+          "text": "Buka katalog produk Toko Cantik dong, Mbak Maya!",
           "next": null,
           "effects": [
             {
@@ -20,11 +45,11 @@
           ]
         },
         {
-          "text": "Beli Lip Balm & Sunscreen Remaja (Rp25.000)",
+          "text": "Beli paket Lip Balm & Sunscreen Remaja (Rp25.000)",
           "requires": {
             "minCash": 25000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp25.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp25.000)",
           "next": "buy_skincare",
           "effects": [
             {
@@ -40,7 +65,7 @@
           ]
         },
         {
-          "text": "Coba Tester Pelembab Kulit (Gratis)",
+          "text": "Coba tester pelembab kulit dulu dong Mbak (Gratis)",
           "next": "test_product",
           "effects": [
             {
@@ -50,59 +75,34 @@
           ]
         },
         {
-          "text": "Cuma lihat-lihat etalase dulu Kak Cindy.",
+          "text": "Cuma cuci mata lihat etalase dulu ya, Mbak Maya!",
           "next": "just_browsing"
         }
-      ],
-      "expression": "happy",
-      "playerExpression": "neutral"
+      ]
     },
     "buy_skincare": {
       "id": "buy_skincare",
       "speaker": "npc",
-      "text": "Pilihan tepat! Melindungi kulit dari matahari sejak muda itu investasi kesehatan jangka panjang.",
+      "text": "Best choice banget! Lindungi kulit dari matahari sejak SMA itu investasi jangka panjang. Dijamin makin pede deh!",
       "next": null,
-      "expression": "happy",
-      "playerExpression": "neutral"
+      "expression": "proud",
+      "playerExpression": "happy"
     },
     "test_product": {
       "id": "test_product",
       "speaker": "npc",
-      "text": "Silakan dicoba di punggung tangan! Kulit tetap lembab tanpa harus beli mahal.",
+      "text": "Silakan oles di punggung tangan ya! Ringan banget kan? Merawat diri nggak harus langsung beli mahal kok!",
       "next": null,
       "expression": "happy",
-      "playerExpression": "neutral"
+      "playerExpression": "happy"
     },
     "just_browsing": {
       "id": "just_browsing",
       "speaker": "npc",
-      "text": "Santai saja, boleh keliling lihat-lihat varian aroma dan produk lainnya ya!",
+      "text": "Bebas bestie, santai aja keliling lihat-lihat! Kalau bingung pilih shade atau produk, langsung colek Mbak Maya ya!",
       "next": null,
-      "expression": "surprised",
-      "playerExpression": "surprised"
-    }
-  },
-  "timeGreetings": {
-    "pagi": "Halo cantik/ganteng, selamat pagi!",
-    "siang": "Siang {player}, mau perawatan?",
-    "sore": "Sore {player}, wajah tetap segar ya!",
-    "malam": "Malam {player}, jaga perawatan kulitmu ya!"
-  },
-  "variedChats": [
-    {
-      "text": "Merawat diri itu tidak harus boros! Pilih perawatan di meja cermin kami untuk menaikkan Penampilan +5 secara instan.",
       "expression": "happy",
       "playerExpression": "happy"
-    },
-    {
-      "text": "Penampilan yang rapi dan percaya diri sangat berpengaruh di tahap Pasca-SMA, terutama untuk bidang Marketing & PR!",
-      "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Jangan lupa pakai sunscreen dan minum cukup air putih setiap hari ya, {player}.",
-      "expression": "thinking",
-      "playerExpression": "thinking"
     }
-  ]
+  }
 }

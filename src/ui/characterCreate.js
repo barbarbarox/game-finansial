@@ -8,6 +8,7 @@
  */
 
 import { HOBBY_PRESETS } from '../domain/characterStats.js';
+import { createSvgIcon } from './icons.js';
 
 export function createCharacterModal(container, onComplete) {
   const backdrop = document.createElement('div');
@@ -69,12 +70,18 @@ export function createCharacterModal(container, onComplete) {
   const btnM = document.createElement('button');
   btnM.type = 'button';
   btnM.className = 'cc-gender-btn active';
-  btnM.textContent = '👦 Laki-laki (Siswa)';
+  btnM.appendChild(createSvgIcon('profile', 15));
+  const btnMLbl = document.createElement('span');
+  btnMLbl.textContent = 'Laki-laki (Siswa)';
+  btnM.appendChild(btnMLbl);
 
   const btnF = document.createElement('button');
   btnF.type = 'button';
   btnF.className = 'cc-gender-btn';
-  btnF.textContent = '👧 Perempuan (Siswi)';
+  btnF.appendChild(createSvgIcon('profile', 15));
+  const btnFLbl = document.createElement('span');
+  btnFLbl.textContent = 'Perempuan (Siswi)';
+  btnF.appendChild(btnFLbl);
 
   function setGender(g) {
     selectedGender = g;
@@ -123,17 +130,32 @@ export function createCharacterModal(container, onComplete) {
   hobbyGroup.appendChild(hobbyLabel);
   hobbyGroup.appendChild(hobbySelect);
 
+  // Optional Skip Tutorial toggle (instant ready-to-play mode!)
+  const skipWrap = document.createElement('label');
+  skipWrap.className = 'cc-skip-tut-toggle';
+  const skipCheck = document.createElement('input');
+  skipCheck.type = 'checkbox';
+  skipCheck.id = 'cc-skip-tutorial';
+  const skipTxt = document.createElement('span');
+  skipTxt.textContent = 'Lewati Tutorial & Langsung Siap Main (Kas Rp850rb, Tabungan Rp150rb, Anggaran & Stat Siap)';
+  skipWrap.appendChild(skipCheck);
+  skipWrap.appendChild(skipTxt);
+
   const errorMsg = document.createElement('div');
   errorMsg.className = 'cc-v7-error hidden';
 
   const submitBtn = document.createElement('button');
   submitBtn.type = 'submit';
   submitBtn.className = 'btn btn-primary cc-v7-submit';
-  submitBtn.textContent = '▶ Mulai Kisah & Petualangan';
+  submitBtn.appendChild(createSvgIcon('play', 14));
+  const subLbl = document.createElement('span');
+  subLbl.textContent = 'Mulai Kisah & Petualangan';
+  submitBtn.appendChild(subLbl);
 
   form.appendChild(genderGroup);
   form.appendChild(nameGroup);
   form.appendChild(hobbyGroup);
+  form.appendChild(skipWrap);
   form.appendChild(errorMsg);
   form.appendChild(submitBtn);
 
@@ -153,6 +175,7 @@ export function createCharacterModal(container, onComplete) {
       gender: selectedGender,
       name,
       hobbyId: hobbySelect.value,
+      skipTutorial: Boolean(skipCheck.checked),
       fatherName: 'Ayah',
       motherName: 'Ibu'
     });

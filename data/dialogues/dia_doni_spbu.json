@@ -3,11 +3,36 @@
   "npcId": "npc_bang_dodi",
   "npcName": "Bang Dodi",
   "portrait": "assets/portraits/portrait_petugas_spbu.png",
+  "timeGreetings": {
+    "pagi": "Pagi bosku! Gaspol tapi tetep santai ya!",
+    "siang": "Siang panas-panas gini tetep semangat bos {player}!",
+    "sore": "Sore bos muda! Tangki bensin masih aman?",
+    "malam": "Malam bos! Hati-hati di jalan, lampu motor nyalain ya!"
+  },
+  "variedChats": [
+    {
+      "text": "Saran dari Abang nih: jangan tunggu indikator bensin kedip merah baru mampir. Dorong motor tuh bikin betis keras tapi malu dilihat gebetan, wkwk!",
+      "expression": "happy",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Kota Harmoni makin gede aja nih sampai ke Distrik Timur! Naik motor [V] bikin mobilitasmu jauh lebih sat-set.",
+      "expression": "proud",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Abang suka lihat anak-anak habis nge-gym di sebelah langsung nenggak minuman isotonik dingin. Seger bener kayaknya!",
+      "expression": "happy",
+      "playerExpression": "thinking"
+    }
+  ],
   "nodes": {
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Selamat datang di SPBU Harmoni! Mulai dari nol ya dek. Mau isi bensin atau cek ban motor?",
+      "text": "Siap bosku {player}! Mulai dari nol ya~ Mau isi bensin full tank atau sekalian cek angin ban motor?",
+      "expression": "happy",
+      "playerExpression": "neutral",
       "choices": [
         {
           "text": "Isi Bensin (Pilih Nominal / Full Tank)",
@@ -20,11 +45,11 @@
           ]
         },
         {
-          "text": "Isi Bensin Pertalite 2 Liter (Rp20.000)",
+          "text": "Isi Pertalite 2 Liter aja Bang (Rp20.000)",
           "requires": {
             "minCash": 20000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp20.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp20.000)",
           "next": "fill_gas",
           "effects": [
             {
@@ -45,7 +70,7 @@
           ]
         },
         {
-          "text": "Cek Tekanan & Pompa Angin Ban (Gratis)",
+          "text": "Cek tekanan & tambah angin ban dong Bang (Gratis)",
           "next": "pump_air",
           "effects": [
             {
@@ -55,59 +80,34 @@
           ]
         },
         {
-          "text": "Bensin masih cukup Mas Doni, terima kasih.",
+          "text": "Bensin masih aman Bang Dodi, numpang lewat doang!",
           "next": "just_passing"
         }
-      ],
-      "expression": "happy",
-      "playerExpression": "neutral"
+      ]
     },
     "fill_gas": {
       "id": "fill_gas",
       "speaker": "npc",
-      "text": "Tangki bensin sudah penuh 100%! Selalu patuhi rambu lalu lintas dan helm standar ya dek.",
+      "text": "Sip, beres bosku! Bensin udah ngisi mantap. Jangan lupa klik helm, jangan ngebut kayak mau balapan MotoGP ya!",
       "next": null,
       "expression": "happy",
-      "playerExpression": "neutral"
+      "playerExpression": "happy"
     },
     "pump_air": {
       "id": "pump_air",
       "speaker": "npc",
-      "text": "Tekanan ban depan dan belakang sudah pas 30 psi. Ban yang terawat bikin bensin makin hemat!",
+      "text": "Udah pas 30 psi depan-belakang! Ban yang anginnya pas bikin tarikan enteng dan bensin makin irit lho.",
       "next": null,
-      "expression": "thinking",
-      "playerExpression": "thinking"
+      "expression": "proud",
+      "playerExpression": "happy"
     },
     "just_passing": {
       "id": "just_passing",
       "speaker": "npc",
-      "text": "Hati-hati di jalan ya dek, berkendara aman dan utamakan keselamatan!",
+      "text": "Siap bosku! Hati-hati di jalan, kalau bensin udah tipis langsung belok ke sini ya!",
       "next": null,
-      "expression": "proud",
-      "playerExpression": "happy"
-    }
-  },
-  "timeGreetings": {
-    "pagi": "Pagi bos muda!",
-    "siang": "Siang panas-panas tetap semangat!",
-    "sore": "Sore bos, bensin aman?",
-    "malam": "Malam bos, hati-hati berkendara ya!"
-  },
-  "variedChats": [
-    {
-      "text": "Jangan tunggu bensin merah baru isi ya {player}, biar motormu nggak mogok di tengah jalan!",
-      "expression": "thinking",
-      "playerExpression": "thinking"
-    },
-    {
-      "text": "Kota Harmoni sekarang makin luas sampai ke Distrik Timur! Naik motor [V] bikin keliling kota jauh lebih cepat.",
       "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Kalau habis nge-gym di sebelah, biasanya minum isotonik dingin tuh paling seger!",
-      "expression": "happy",
-      "playerExpression": "happy"
+      "playerExpression": "neutral"
     }
-  ]
+  }
 }

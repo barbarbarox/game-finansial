@@ -45,6 +45,7 @@ export class Preload extends Phaser.Scene {
     this.load.json('mapsIndex', 'data/maps/index.json');
     this.load.json('townLayout', 'data/maps/town_hub.layout.json');
     this.load.json('layout_town_hub', 'data/maps/town_hub.layout.json');
+    this.load.json('layout_kota_pusat', 'data/maps/kota_pusat.layout.json');
     this.load.json('layout_home', 'data/maps/home.layout.json');
     this.load.json('layout_school', 'data/maps/school.layout.json');
     this.load.json('layout_minimarket', 'data/maps/minimarket.layout.json');
@@ -68,6 +69,37 @@ export class Preload extends Phaser.Scene {
     this.load.image('bld_kantor', 'assets/buildings/bld_kantor.png');
     this.load.image('bld_hunian_kos', 'assets/buildings/bld_hunian_kos.png');
     this.load.image('bld_apartemen', 'assets/buildings/bld_apartemen.png');
+    // v8 Decorative Metropolitan Downtown Landmarks
+    this.load.image('bld_dekor_kafe', 'assets/buildings/bld_dekor_kafe.png');
+    this.load.image('bld_dekor_bank', 'assets/buildings/bld_dekor_bank.png');
+    this.load.image('bld_dekor_mall', 'assets/buildings/bld_dekor_mall.png');
+    this.load.image('bld_dekor_menara', 'assets/buildings/bld_dekor_menara.png');
+    this.load.image('bld_dekor_taman_air', 'assets/buildings/bld_dekor_taman_air.png');
+    // v8 Vehicles, Bus Stop & Urban Street Props
+    this.load.image('prop_mobil_sedan_merah', 'assets/props/prop_mobil_sedan_merah.png');
+    this.load.image('prop_mobil_suv_biru', 'assets/props/prop_mobil_suv_biru.png');
+    this.load.image('prop_mobil_putih', 'assets/props/prop_mobil_putih.png');
+    this.load.image('prop_motor_merah', 'assets/props/prop_motor_merah.png');
+    this.load.image('prop_motor_biru', 'assets/props/prop_motor_biru.png');
+    this.load.image('prop_motor_hitam', 'assets/props/prop_motor_hitam.png');
+    this.load.image('prop_bus_kota', 'assets/props/prop_bus_kota.png');
+    this.load.image('prop_halte_bus', 'assets/props/prop_halte_bus.png');
+    this.load.image('prop_papan_parkir', 'assets/props/prop_papan_parkir.png');
+    this.load.image('prop_pot_bunga', 'assets/props/prop_pot_bunga.png');
+    this.load.image('prop_lampu_jalan_kota', 'assets/props/prop_lampu_jalan_kota.png');
+    this.load.image('prop_lampu_taman_hias', 'assets/props/prop_lampu_taman_hias.png');
+    this.load.image('prop_lampu_pilar_masjid', 'assets/props/prop_lampu_pilar_masjid.png');
+    this.load.image('prop_lampu_hias_gantung', 'assets/props/prop_lampu_hias_gantung.png');
+    this.load.image('prop_pagar_kayu_h', 'assets/props/prop_pagar_kayu_h.png');
+    this.load.image('prop_kotak_surat', 'assets/props/prop_kotak_surat.png');
+    this.load.image('prop_bunga_taman', 'assets/props/prop_bunga_taman.png');
+    this.load.image('prop_semak_lampu', 'assets/props/prop_semak_lampu.png');
+    this.load.image('prop_gazebo_taman', 'assets/props/prop_gazebo_taman.png');
+    this.load.image('prop_bangku_taman_hias', 'assets/props/prop_bangku_taman_hias.png');
+    this.load.image('prop_tree_bunga', 'assets/props/prop_tree_bunga.png');
+    this.load.image('prop_tiang_bendera', 'assets/props/prop_tiang_bendera.png');
+    this.load.image('prop_papan_sekolah', 'assets/props/prop_papan_sekolah.png');
+    this.load.image('prop_pagar_sekolah', 'assets/props/prop_pagar_sekolah.png');
 
     // Load E4 furniture and portraits
     this.load.image('furn_kasur_single', 'assets/furniture/kamar_pemain/furn_kasur_single.png');
@@ -107,8 +139,20 @@ export class Preload extends Phaser.Scene {
       ['furn_pintu_kamar', 'assets/furniture/home/furn_pintu_kamar.png'],
       ['furn_pintu_depan', 'assets/furniture/home/furn_pintu_depan.png'],
       ['furn_jendela', 'assets/furniture/home/furn_jendela.png'],
-      ['furn_jendela_dapur_v6', 'assets/furniture/home/furn_jendela.png'],
-      ['furn_rak_piring_dinding_v6', 'assets/furniture/home/furn_rak_piring.png'],
+      ['furn_jendela_dapur_v6', 'assets/furniture/home/furn_rak_piring.png'],
+      ['furn_rak_piring_dinding_v6', 'assets/furniture/home/furn_rak_piring_dinding_v6.png'],
+      ['furn_rak_bumbu_dapur', 'assets/furniture/home/furn_rak_bumbu_dapur.png'],
+      ['furn_meja_makan_panjang', 'assets/furniture/home/furn_meja_makan_panjang.png'],
+      ['furn_kursi_makan_atas', 'assets/furniture/home/furn_kursi_makan_atas.png'],
+      ['furn_kursi_makan_bawah', 'assets/furniture/home/furn_kursi_makan_bawah.png'],
+      ['furn_kursi_makan_kiri_ortho', 'assets/furniture/home/furn_kursi_makan_kiri_ortho.png'],
+      ['furn_kursi_makan_kanan_ortho', 'assets/furniture/home/furn_kursi_makan_kanan_ortho.png'],
+      ['furn_karpet_makan', 'assets/furniture/home/furn_karpet_makan.png'],
+      ['furn_dispenser_galon', 'assets/furniture/home/furn_dispenser_galon.png'],
+      ['furn_kabinet_ricecooker', 'assets/furniture/home/furn_kabinet_ricecooker.png'],
+      ['furn_tempat_sampah', 'assets/furniture/home/furn_tempat_sampah.png'],
+      ['furn_keset_dapur', 'assets/furniture/home/furn_keset_dapur.png'],
+      ['furn_tanaman_dapur', 'assets/furniture/home/furn_tanaman_dapur.png'],
       ['furn_bak_mandi_v6', 'assets/furniture/home/furn_bak_mandi.png'],
       ['furn_ember_v6', 'assets/furniture/home/furn_ember.png'],
       ['furn_toilet_v6', 'assets/furniture/home/furn_toilet.png'],
@@ -248,6 +292,9 @@ export class Preload extends Phaser.Scene {
 
     this.load.image('portrait_player_m', 'assets/portraits/portrait_player_m.png');
     this.load.image('portrait_player_f', 'assets/portraits/portrait_player_f.png');
+    // Explicitly preload 3x3 player walk-cycle spritesheets (48x64) so both Male & Female always render
+    this.load.spritesheet('char_player_m_casual', 'assets/characters/char_player_m_casual.png', { frameWidth: 48, frameHeight: 64 });
+    this.load.spritesheet('char_player_f_casual', 'assets/characters/char_player_f_casual.png', { frameWidth: 48, frameHeight: 64 });
     this.load.spritesheet('char_rider_m', 'assets/characters/char_rider_m.png', { frameWidth: 48, frameHeight: 64 });
     this.load.spritesheet('char_rider_f', 'assets/characters/char_rider_f.png', { frameWidth: 48, frameHeight: 64 });
     this.load.image('icon_motor', 'assets/icons/icon_motor.png');
@@ -267,6 +314,25 @@ export class Preload extends Phaser.Scene {
     this.load.image('npc_coach_tegar', 'assets/npcs/npc_coach_tegar.png');
     this.load.image('npc_ustadz_farhan', 'assets/npcs/npc_ustadz_farhan.png');
     this.load.image('npc_pak_anto', 'assets/npcs/npc_pak_anto.png');
+    // Ambient decorative school student pixel sprites (v7.7)
+    this.load.image('npc_siswa_1', 'assets/npcs/npc_siswa_1.png');
+    this.load.image('npc_siswa_2', 'assets/npcs/npc_siswa_2.png');
+    this.load.image('npc_siswa_3', 'assets/npcs/npc_siswa_3.png');
+    this.load.image('npc_siswa_4', 'assets/npcs/npc_siswa_4.png');
+    this.load.image('npc_siswa_5', 'assets/npcs/npc_siswa_5.png');
+    this.load.image('npc_siswa_6', 'assets/npcs/npc_siswa_6.png');
+
+    // v8.4 Time-Scheduled Ambient Citizen NPCs (Stardew/Citampi pixel art, non-interactive)
+    this.load.image('npc_warga_bapak_peci', 'assets/npcs/npc_warga_bapak_peci.png');
+    this.load.image('npc_warga_ibu_mukena', 'assets/npcs/npc_warga_ibu_mukena.png');
+    this.load.image('npc_warga_pemuda_koko', 'assets/npcs/npc_warga_pemuda_koko.png');
+    this.load.image('npc_warga_ibu_belanja', 'assets/npcs/npc_warga_ibu_belanja.png');
+    this.load.image('npc_warga_bapak_belanja', 'assets/npcs/npc_warga_bapak_belanja.png');
+    this.load.image('npc_warga_gym_pria', 'assets/npcs/npc_warga_gym_pria.png');
+    this.load.image('npc_warga_gym_wanita', 'assets/npcs/npc_warga_gym_wanita.png');
+    this.load.image('npc_warga_remaja_gamer', 'assets/npcs/npc_warga_remaja_gamer.png');
+    this.load.image('npc_warga_mahasiswi', 'assets/npcs/npc_warga_mahasiswi.png');
+    this.load.image('npc_warga_pekerja', 'assets/npcs/npc_warga_pekerja.png');
 
     // Dialogue Portraits (v7 Anime Style)
     this.load.image('portrait_ibu', 'assets/portraits/portrait_ibu.png');
@@ -282,13 +348,15 @@ export class Preload extends Phaser.Scene {
     this.load.image('portrait_coach_tegar', 'assets/portraits/portrait_coach_tegar.png');
     this.load.image('portrait_ustadz_farhan', 'assets/portraits/portrait_ustadz_farhan.png');
 
-    // Expanded Town Terrain Plate v7 (60x32)
-    this.load.image('terrain_plate_hub', 'assets/terrain/terrain_plate_hub_v7.png');
-    this.load.image('terrain_plate_hub_v7', 'assets/terrain/terrain_plate_hub_v7.png');
+    // v8 Dual-District Exterior Terrain Plates
+    this.load.image('terrain_plate_hub', 'assets/terrain/terrain_plate_hub_v8.png');
+    this.load.image('terrain_plate_hub_v7', 'assets/terrain/terrain_plate_hub_v8.png');
+    this.load.image('terrain_plate_hub_v8', 'assets/terrain/terrain_plate_hub_v8.png');
+    this.load.image('terrain_plate_kota_v8', 'assets/terrain/terrain_plate_kota_v8.png');
 
     // Retrieve asset manifest loaded in Boot scene
     const manifest = this.cache.json.get('assetManifest');
-    const assets = manifest?.assets || [];
+    const assets = (manifest?.assets || []).filter((a) => a.type !== 'audio');
 
     // Queue ready assets for loading
     loadAssets(this, assets);
@@ -297,7 +365,7 @@ export class Preload extends Phaser.Scene {
   create() {
     audioManager.init();
     const manifest = this.cache.json.get('assetManifest');
-    const assets = manifest?.assets || [];
+    const assets = (manifest?.assets || []).filter((a) => a.type !== 'audio');
 
     // Create canvas textures for any placeholder assets
     createPlaceholders(this, assets);

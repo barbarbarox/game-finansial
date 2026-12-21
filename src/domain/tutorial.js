@@ -4,6 +4,11 @@
  */
 
 import { DOMAIN_EVENTS, subscribe, emit } from './events.js';
+import {
+  addEntry, createAllowanceEntry, createSavingsDepositEntry, getCash, getSavings
+} from './ledger.js';
+import { applyStatGain, getEffectiveMaxEnergy } from './characterStats.js';
+import { markChapterSeen } from './story.js';
 
 export const TUTORIAL_MAP_GRAPH = {
   home: { town_hub: { x: 5, y: 18 } },
@@ -16,10 +21,14 @@ export const TUTORIAL_MAP_GRAPH = {
     spbu: { x: 28, y: 22 },
     gym: { x: 26.5, y: 29 },
     game_center: { x: 35, y: 29 },
-    kampus: { x: 47.5, y: 11 },
-    kantor: { x: 56, y: 11 },
-    hunian_kos: { x: 46.5, y: 26 },
-    apartemen: { x: 55, y: 26 }
+    kota_pusat: { x: 41.8, y: 13.8 }
+  },
+  kota_pusat: {
+    town_hub: { x: 4.2, y: 12.8 },
+    kampus: { x: 8, y: 9.4 },
+    kantor: { x: 40, y: 9.4 },
+    hunian_kos: { x: 8, y: 26.2 },
+    apartemen: { x: 40, y: 26.2 }
   },
   school: { town_hub: { x: 16, y: 19 } },
   minimarket: { town_hub: { x: 12, y: 16 } },
@@ -28,10 +37,10 @@ export const TUTORIAL_MAP_GRAPH = {
   game_center: { town_hub: { x: 13, y: 16 } },
   masjid: { town_hub: { x: 11, y: 15 } },
   gym: { town_hub: { x: 11, y: 15 } },
-  kampus: { town_hub: { x: 11, y: 15 } },
-  kantor: { town_hub: { x: 11, y: 15 } },
-  hunian_kos: { town_hub: { x: 9, y: 14 } },
-  apartemen: { town_hub: { x: 10, y: 15 } }
+  kampus: { kota_pusat: { x: 10, y: 14 } },
+  kantor: { kota_pusat: { x: 10, y: 14 } },
+  hunian_kos: { kota_pusat: { x: 8, y: 12 } },
+  apartemen: { kota_pusat: { x: 10, y: 14 } }
 };
 
 export const TARGET_COORDINATES = {
@@ -89,6 +98,106 @@ export function createTutorialState(saved = null, isNewGame = false) {
     pausedClock: isNewGame,
     stepStartTime: Date.now(),
     stepProgress: {}
+  };
+}
+
+/**
+ * Build a complete ready-to-play state patch when the user skips the entire tutorial.
+ * Automatically grants starter monthly allowance (if not yet taken), sets up a balanced
+ * starter budget, deposits Rp150.000 to Celengan Ayam savings, adds first-class & saving
+ * stat gains, marks onboarding missions complete, tops up fuel/energy, and unlocks free-play clock.
+ * Pure domain function (no DOM/Phaser).
+ * @param {object} state
+ * @returns {object} partial state patch ready for store.setState()
+ */
+export function buildSkipTutorialPatch(state) {
+  const clk = state?.clock || { day: 1, month: 1, timeOfDay: 480, gameMinutes: 480 };
+  const flags = { ...(state?.flags || {}) };
+  let ledger = state?.ledger;
+
+  // 1. Grant monthly allowance Rp1.000.000 if not yet received
+  if (!flags.received_allowance_month1 && ledger) {
+    const alw = createAllowanceEntry(clk.day || 1, clk.month || 1, clk.timeOfDay ?? 480);
+    const r = addEntry(ledger, alw);
+    if (!r.error) {
+      ledger = r.ledger;
+      flags.received_allowance_month1 = true;
+    }
+  }
+
+  // 2. Deposit Rp150.000 starter savings into Celengan Ayam if savings still Rp0
+  if (ledger && getSavings(ledger) === 0 && getCash(ledger) >= 150000) {
+    const dep = createSavingsDepositEntry(clk.day || 1, clk.month || 1, 150000, 'Tabungan awal (Siap Main)', clk.timeOfDay ?? 480);
+    const r2 = addEntry(ledger, dep);
+    if (!r2.error) ledger = r2.ledger;
+  }
+
+  // 3. Ensure balanced starter monthly budget exists
+  const existingBudget = state?.budget || {};
+  const hasBudget = Object.values(existingBudget).some(v => Number(v) > 0);
+  const budget = hasBudget ? existingBudget : {
+    makan: 300000,
+    transport: 150000,
+    pendidikan: 150000,
+    hiburan: 100000,
+    tabungan: 300000
+  };
+
+  // 4. Grant onboarding SMA class + saving stats once
+  let stats = state?.stats;
+  if (!flags.tutorial_skip_bonus_applied && stats) {
+    const sRes = applyStatGain(stats, { kecerdasan: 6, komunikasi: 3, kerjaTim: 3, finansial: 3 }, null, 0);
+    stats = sRes.stats;
+    flags.tutorial_skip_bonus_applied = true;
+  }
+
+  // 5. Mark onboarding missions M1, M2, M4 complete
+  const doneIds = new Set(['M1', 'M2', 'M4']);
+  const missions = (state?.missions || []).map(m =>
+    doneIds.has(m.id) ? { ...m, completed: true } : m
+  );
+
+  // 6. Top up energy & gasoline cleanly
+  const maxE = getEffectiveMaxEnergy(stats, state?.housing?.currentId || 'rumah_ortu');
+  const energy = {
+    ...(state?.energy || {}),
+    current: maxE,
+    max: maxE,
+    warn50Triggered: false,
+    warn25Triggered: false
+  };
+  const gasoline = Math.max(85, Number(state?.gasoline ?? 60));
+
+  // 7. Complete tutorial state & unpause clock
+  const tutorial = {
+    active: false,
+    stepIndex: 20,
+    completedSteps: Array.from({ length: 20 }, (_, i) => `T${String(i + 1).padStart(2, '0')}`),
+    completed: true,
+    pausedClock: false,
+    stepStartTime: Date.now(),
+    stepProgress: {}
+  };
+
+  // 8. Unlock prolog gallery cleanly & record first school attendance
+  const story = markChapterSeen(state?.story, 'ch0_prolog');
+  const school = {
+    ...(state?.school || {}),
+    attendanceCount: Math.max(1, state?.school?.attendanceCount || 0)
+  };
+
+  return {
+    ledger,
+    flags,
+    budget,
+    stats,
+    missions,
+    energy,
+    gasoline,
+    tutorial,
+    story,
+    school,
+    clock: { ...clk, paused: false }
   };
 }
 
@@ -473,20 +582,47 @@ export class TutorialManager {
     this.advanceStep();
   }
 
-  _showTutorialFinishedModal() {
+  /**
+   * Skip the ENTIRE tutorial immediately and transition player into a clean,
+   * ready-to-play state (allowance received, budget set, Rp150k saved, starter stats).
+   */
+  skipAll(silent = false) {
+    const cur = this.store.getState();
+    const patch = buildSkipTutorialPatch(cur);
+    this.store.setState(patch);
+    this.destroy();
+
+    if (patch.ledger) {
+      emit(DOMAIN_EVENTS.CASH_CHANGED, { cash: getCash(patch.ledger) });
+      emit(DOMAIN_EVENTS.SAVINGS_CHANGED, { savings: getSavings(patch.ledger) });
+    }
+    if (patch.stats) emit(DOMAIN_EVENTS.STATS_CHANGED, patch.stats);
+    if (patch.missions) emit(DOMAIN_EVENTS.MISSION_CHANGED, { missions: patch.missions });
+    if (patch.energy) emit(DOMAIN_EVENTS.ENERGY_CHANGED, patch.energy);
+    emit(DOMAIN_EVENTS.FUEL_CHANGED, { gasoline: patch.gasoline });
+    emit(DOMAIN_EVENTS.TUTORIAL_COMPLETED, { skipped: true });
+
+    if (!silent) {
+      this._showTutorialFinishedModal(true);
+    }
+  }
+
+  _showTutorialFinishedModal(wasSkipped = false) {
     const uiContainer = document.getElementById('ui-container') || document.body;
     const modal = document.createElement('div');
     modal.className = 'lj-modal-backdrop tutorial-finish-modal';
     modal.innerHTML = `
-      <div class="lj-modal-dialog" style="max-width: 480px; text-align: center; background: #1F2A44; border: 2px solid #D9A441; border-radius: 8px; padding: 24px; color: #F7EEDA; box-shadow: 0 12px 36px rgba(0,0,0,0.8);">
-        <h2 style="color: #D9A441; font-size: 20px; margin-bottom: 12px;">🎉 Tutorial Hari Pertama Selesai!</h2>
-        <p style="font-size: 14px; line-height: 1.5; margin-bottom: 16px;">
-          Hebat! Kamu telah mempelajari semua dasar kehidupan finansial: menerima uang saku, menyusun anggaran, menabung, mengelola energi, belanja bijak, dan bermotor.
+      <div class="lj-modal-dialog" style="max-width: 440px; text-align: center; background: #1F2A44; border: 2px solid #D9A441; border-radius: 14px; padding: 22px; color: #F7EEDA; box-shadow: 0 14px 40px rgba(0,0,0,0.8);">
+        <h2 style="color: #D9A441; font-size: 18px; margin-bottom: 10px;">${wasSkipped ? 'Mode Bermain Bebas Siap!' : 'Tutorial Hari Pertama Selesai!'}</h2>
+        <p style="font-size: 13px; line-height: 1.5; margin-bottom: 12px;">
+          ${wasSkipped
+            ? 'Tutorial dilewati sepenuhnya! Karaktermu sudah disiapkan: Uang Saku Rp1.000.000 diterima, Tabungan Celengan Rp150.000 terisi, Anggaran bulan ini aktif, Bensin 85%, Energi 100%, dan Stat awal sudah bertambah.'
+            : 'Hebat! Kamu telah mempelajari semua dasar kehidupan finansial: menerima uang saku, menyusun anggaran, menabung, mengelola energi, belanja bijak, dan bermotor.'}
         </p>
-        <p style="font-size: 13px; color: #9FB3C8; margin-bottom: 20px;">
-          Mulai sekarang, jam permainan berjalan penuh secara real-time. Nikmati petualanganmu di Life Journey!
+        <p style="font-size: 12px; color: #9FB3C8; margin-bottom: 18px;">
+          Semua lokasi di Kawasan Awal maupun Bus Trans-Harmoni ke Pusat Kota kini bebas kamu jelajahi!
         </p>
-        <button type="button" class="lj-btn primary" id="btn-finish-tutorial" style="padding: 10px 24px; font-weight: bold;">Mulai Permainan Bebas</button>
+        <button type="button" class="lj-btn primary" id="btn-finish-tutorial" style="padding: 9px 22px; font-weight: bold;">Mulai Bermain Bebas</button>
       </div>
     `;
     uiContainer.appendChild(modal);

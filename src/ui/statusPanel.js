@@ -16,6 +16,7 @@ import { COLLEGE_TIERS, FULL_TIME_JOBS, PART_TIME_JOBS, normalizeCareer, meetsRe
 import { getCash, getSavings, addEntry, createRentEntry } from '../domain/ledger.js';
 import { ITEMS_MAP } from '../domain/itemsCatalog.js';
 import { emit, DOMAIN_EVENTS } from '../domain/events.js';
+import { createSvgIcon } from './icons.js';
 
 let activeStatusBackdrop = null;
 
@@ -67,13 +68,13 @@ export function createStatusModal(container, store, initialTab = 'profil', onFee
   header.appendChild(closeBtn);
   modal.appendChild(header);
 
-  // Tabs Bar
+  // Tabs Bar (clean SVG icons, zero pure emojis)
   const tabsBar = document.createElement('div');
   tabsBar.className = 'lj-status-tabs';
   const tabDefs = [
-    { id: 'profil', label: '👤 Profil & Kemampuan' },
-    { id: 'relasi', label: '♥ Keakraban NPC' },
-    { id: 'karier', label: '🎓 Karier & Hunian' }
+    { id: 'profil', icon: 'profile', label: 'Profil & Kemampuan' },
+    { id: 'relasi', icon: 'contacts', label: 'Keakraban NPC' },
+    { id: 'karier', icon: 'career', label: 'Karier & Hunian' }
   ];
 
   let activeTab = initialTab;
@@ -85,7 +86,10 @@ export function createStatusModal(container, store, initialTab = 'profil', onFee
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `lj-status-tab-btn ${t.id === activeTab ? 'active' : ''}`;
-    btn.textContent = t.label;
+    btn.appendChild(createSvgIcon(t.icon, 14));
+    const lbl = document.createElement('span');
+    lbl.textContent = t.label;
+    btn.appendChild(lbl);
     btn.addEventListener('click', () => {
       activeTab = t.id;
       tabButtons.forEach((b, id) => b.classList.toggle('active', id === activeTab));

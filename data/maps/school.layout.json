@@ -533,10 +533,10 @@
       "type": "activity",
       "activityId": "pelajaran_sekolah",
       "x": 6.5,
-      "y": 3.5,
-      "w": 3,
-      "h": 2.5,
-      "prompt": "Tekan [E] Ikut Pelajaran (+6 🧠, +3 🗣️, +3 🤝)",
+      "y": 4.2,
+      "w": 2.8,
+      "h": 1.5,
+      "prompt": "Tekan [E] Ikut Pelajaran (+6 Kecerdasan, +3 Komunikasi, +3 Kerja Tim)",
       "action": "school_lesson"
     },
     {
@@ -558,7 +558,7 @@
       "y": 17,
       "w": 3,
       "h": 1,
-      "prompt": "Tekan [E] Baca Buku di Perpustakaan (+5 🧠 Kecerdasan)",
+      "prompt": "Tekan [E] Baca Buku di Perpustakaan (+5 Kecerdasan)",
       "action": "read_book"
     },
     {
@@ -578,11 +578,73 @@
       "id": "int_ujian_kelulusan",
       "type": "graduation_exam",
       "action": "open_graduation",
-      "x": 5,
-      "y": 3,
-      "w": 3,
-      "h": 2,
-      "prompt": "Tekan [E] Papan Ujian Kelulusan SMA (Menuju Tahap Pasca-SMA)"
+      "x": 2.3,
+      "y": 4.6,
+      "w": 1.5,
+      "h": 1.2,
+      "prompt": "Tekan [E] Papan Ujian Kelulusan SMA (Menuju Pasca-SMA)"
+    }
+  ],
+  "ambientNpcs": [
+    {
+      "id": "amb_siswa_kelas_1",
+      "assetId": "npc_siswa_3",
+      "x": 3.2,
+      "y": 6.4,
+      "decorative": true
+    },
+    {
+      "id": "amb_siswa_kelas_2",
+      "assetId": "npc_siswa_4",
+      "x": 11.4,
+      "y": 6.4,
+      "decorative": true,
+      "flipX": true
+    },
+    {
+      "id": "amb_siswa_kelas_3",
+      "assetId": "npc_siswa_2",
+      "x": 3.2,
+      "y": 8.9,
+      "decorative": true
+    },
+    {
+      "id": "amb_siswa_kelas_4",
+      "assetId": "npc_siswa_1",
+      "x": 11.4,
+      "y": 8.9,
+      "decorative": true,
+      "flipX": true
+    },
+    {
+      "id": "amb_siswa_kantin_1",
+      "assetId": "npc_siswa_5",
+      "x": 18.8,
+      "y": 8.9,
+      "decorative": true
+    },
+    {
+      "id": "amb_siswa_kantin_2",
+      "assetId": "npc_siswa_6",
+      "x": 24.4,
+      "y": 8.9,
+      "decorative": true,
+      "flipX": true
+    },
+    {
+      "id": "amb_siswa_perpus_1",
+      "assetId": "npc_siswa_4",
+      "x": 8.7,
+      "y": 17.8,
+      "decorative": true
+    },
+    {
+      "id": "amb_siswa_perpus_2",
+      "assetId": "npc_siswa_3",
+      "x": 13.3,
+      "y": 17.8,
+      "decorative": true,
+      "flipX": true
     }
   ],
   "npcs": [
@@ -592,24 +654,24 @@
       "role": "Ketua Kelas",
       "assetId": "npc_budi",
       "color": 7288674,
-      "x": 7.5,
-      "y": 6,
-      "dialog": "Halo! Pelajaran hari ini tentang pengelolaan uang saku dan investasi sederhana. Duduk yuk!",
+      "x": 13.0,
+      "y": 5.5,
+      "dialog": "Woy! Pelajaran hari ini seru nih soal atur uang saku. Sini ngobrol dulu atau langsung duduk belajar di depan!",
       "choices": [
         {
           "id": "belajar",
-          "label": "📚 Diskusi Soal Finansial",
-          "reply": "Keren! Pak Guru tadi bilang kalau kita menabung rutin Rp5.000 sehari, setahun bisa dapat hampir dua juta rupiah!"
+          "label": "Diskusi Soal Finansial",
+          "reply": "Gokil! Tadi Pak Guru bilang nabung rutin Rp5.000 sehari setahun udah hampir dua juta!"
         },
         {
           "id": "kantin",
-          "label": "🍛 Ajak ke Kantin",
-          "reply": "Ayo ke kantin saat jam istirahat! Nasi uduk Bu Sri selalu laris manis."
+          "label": "Ajak ke Kantin",
+          "reply": "Gaskeun ke kantin pas istirahat! Nasi kuning Bu Sri selalu jadi rebutan."
         },
         {
           "id": "bye",
-          "label": "👋 Siap Budi!",
-          "reply": "Sampai ketemu lagi!"
+          "label": "Siap Bud!",
+          "reply": "Sip, ketemu lagi ya!"
         }
       ],
       "dialogId": "dia_budi_school"
@@ -622,22 +684,22 @@
       "color": 14450338,
       "x": 22,
       "y": 4,
-      "dialog": "Selamat datang di kantin sekolah! Mau makan siang apa hari ini nak?",
+      "dialog": "Eh jagoan! Mau jajan apa nih di kantin Bu Sri?",
       "choices": [
         {
           "id": "menu",
-          "label": "🍱 Buka Menu Kantin",
-          "reply": "Silakan pilih makanan sehat berenergi di menu kantin!"
+          "label": "Buka Menu Kantin",
+          "reply": "Silakan pilih makanan hangat berenergi di menu kantin!"
         },
         {
           "id": "hemat",
-          "label": "💡 Tips Jajan Sehat & Hemat",
-          "reply": "Pilihlah makanan bernutrisi seperti nasi dan telur, hindari jajan manis berlebihan ya!"
+          "label": "Tips Jajan Sehat & Hemat",
+          "reply": "Pilih makanan yang bikin kenyang beneran kayak nasi sama telur, jangan kalap jajan manis terus ya!"
         },
         {
           "id": "bye",
-          "label": "👋 Terima kasih Bu Sri!",
-          "reply": "Sama-sama nak, selamat belajar!"
+          "label": "Makasih Bu Sri!",
+          "reply": "Sama-sama sayang, semangat belajarnya!"
         }
       ],
       "dialogId": "dia_sri_kantin"

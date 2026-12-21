@@ -3,14 +3,39 @@
   "npcId": "npc_kasir_mini",
   "npcName": "Rian",
   "portrait": "assets/portraits/portrait_kasir_minimarket.png",
+  "timeGreetings": {
+    "pagi": "Selamat datang di Mini Mart~ eh elu lagi {player}, pagi amat!",
+    "siang": "Yoo {player}! Panas ya di luar? Ngadem dulu di sini gratis kok!",
+    "sore": "Sore {player}! Cari cemilan atau mau fotokopi tugas nih?",
+    "malam": "Malam {player}! Shift malem nih, untung ada yang mampir!"
+  },
+  "variedChats": [
+    {
+      "text": "Jujur ya sebagai anak kasir, aku sering lihat orang masuk cuma mau beli air mineral, keluarnya bawa 5 snack. Bedain butuh sama pengen ya, {player}!",
+      "expression": "thinking",
+      "playerExpression": "happy"
+    },
+    {
+      "text": "Eh snack sama minuman di sini bisa kamu kasih jadi hadiah ke teman atau orang tua lho. Lumayan banget buat naikin keakraban!",
+      "expression": "happy",
+      "playerExpression": "surprised"
+    },
+    {
+      "text": "Kerja jaga kasir gini lumayan banget buat ngelatih Komunikasi sama sabar hadapin pelanggan. Cocok buat latihan kerja sambilan pas kuliah nanti!",
+      "expression": "proud",
+      "playerExpression": "thinking"
+    }
+  ],
   "nodes": {
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Selamat datang di Minimarket Harmoni! Mau belanja cemilan, alat tulis, atau fotokopi tugas sekolah dek?",
+      "text": "Selamat datang di Mini Mart Harmoni~ Eh {player}! Mau cari cemilan, beli alat tulis, atau fotokopi catatan yang mepet deadline nih?",
+      "expression": "happy",
+      "playerExpression": "neutral",
       "choices": [
         {
-          "text": "Beli sesuatu (Buka Katalog Belanja Minimarket)",
+          "text": "Buka katalog belanja Mini Mart dong, Rian!",
           "next": null,
           "effects": [
             {
@@ -20,11 +45,11 @@
           ]
         },
         {
-          "text": "Beli Roti & Air Mineral (Rp8.000)",
+          "text": "Ambil Roti & Air Mineral paket hemat (Rp8.000)",
           "requires": {
             "minCash": 8000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp8.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp8.000)",
           "next": "buy_snack",
           "effects": [
             {
@@ -49,7 +74,7 @@
           "requires": {
             "minCash": 7500
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp7.500)",
+          "disabledReason": "Kas belum cukup (butuh Rp7.500)",
           "next": "buy_stationery",
           "effects": [
             {
@@ -61,11 +86,11 @@
           ]
         },
         {
-          "text": "Fotokopi Catatan Pelajaran (Rp2.000)",
+          "text": "Fotokopi catatan pelajaran (Rp2.000)",
           "requires": {
             "minCash": 2000
           },
-          "disabledReason": "Uang kas tidak cukup (butuh Rp2.000)",
+          "disabledReason": "Kas belum cukup (butuh Rp2.000)",
           "next": "photocopy",
           "effects": [
             {
@@ -77,67 +102,42 @@
           ]
         },
         {
-          "text": "Hanya melihat-lihat dulu Mbak, terima kasih.",
+          "text": "Cuma numpang ngadem sambil lihat-lihat dulu, Rian.",
           "next": "just_browsing"
         }
-      ],
-      "expression": "happy",
-      "playerExpression": "neutral"
+      ]
     },
     "buy_snack": {
       "id": "buy_snack",
       "speaker": "npc",
-      "text": "Ini roti dan air mineralnya ya. Terima kasih sudah belanja bijak di Minimarket Harmoni!",
+      "text": "Sip, roti sama air mineralnya udah masuk tas! Pilihan hemat nan bergizi nih, mantap!",
       "next": null,
       "expression": "happy",
-      "playerExpression": "neutral"
+      "playerExpression": "happy"
     },
     "buy_stationery": {
       "id": "buy_stationery",
       "speaker": "npc",
-      "text": "Ini buku dan pulpennya. Semangat terus belajarnya ya dek!",
+      "text": "Ini buku sama pulpennya. Gas terus belajarnya, awas pulpennya jangan sampai ilang dipinjem temen!",
       "next": null,
       "expression": "happy",
-      "playerExpression": "neutral"
+      "playerExpression": "happy"
     },
     "photocopy": {
       "id": "photocopy",
       "speaker": "npc",
-      "text": "Fotokopinya sudah selesai dan rapi. Semoga nilai ujiannya bagus ya!",
+      "text": "Beres! Hasil fotokopinya jernih nggak burik. Semoga ulangannya dapet 100 ya!",
       "next": null,
-      "expression": "happy",
-      "playerExpression": "neutral"
+      "expression": "proud",
+      "playerExpression": "happy"
     },
     "just_browsing": {
       "id": "just_browsing",
       "speaker": "npc",
-      "text": "Silakan dek, kasir selalu siap melayani kalau sudah selesai memilih.",
+      "text": "Santai aja bro/sis, AC-nya dingin kok. Kalau udah nemu yang dicari tinggal panggil aku di kasir!",
       "next": null,
       "expression": "neutral",
-      "playerExpression": "neutral"
-    }
-  },
-  "timeGreetings": {
-    "pagi": "Selamat datang di Mini Mart, pagi!",
-    "siang": "Halo, selamat siang di Mini Mart!",
-    "sore": "Selamat sore, ada yang dicari?",
-    "malam": "Selamat malam, belanja hemat ya!"
-  },
-  "variedChats": [
-    {
-      "text": "Tips belanja dari aku: bedakan barang Kebutuhan dan Keinginan sebelum masuk keranjang ya, {player}!",
-      "expression": "happy",
-      "playerExpression": "happy"
-    },
-    {
-      "text": "Kamu juga bisa beli camilan atau minuman di sini untuk diberikan sebagai hadiah ke teman atau orang tuamu lho!",
-      "expression": "surprised",
-      "playerExpression": "surprised"
-    },
-    {
-      "text": "Kerja di minimarket bikin Komunikasi dan ketelitianku terlatih banget. Cocok buat latihan kerja sambilan!",
-      "expression": "happy",
       "playerExpression": "happy"
     }
-  ]
+  }
 }

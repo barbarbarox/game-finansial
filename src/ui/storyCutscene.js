@@ -17,6 +17,7 @@ import { markChapterSeen } from '../domain/story.js';
 import { getHousingInfo } from '../domain/housing.js';
 import { emit, DOMAIN_EVENTS } from '../domain/events.js';
 import { audioManager } from '../game/audioManager.js';
+import { createSvgIcon } from './icons.js';
 
 let activeOverlay = null;
 let keyHandler = null;
@@ -49,6 +50,16 @@ function subTokens(text, state) {
 function resolveGenderImage(template, state) {
   const g = (state?.character?.gender === 'f' || state?.gender === 'f') ? 'f' : 'm';
   return String(template || '').replace(/{gender}/g, g);
+}
+
+function attachStoryFallback(imgEl, resolvedSrc) {
+  imgEl.onerror = () => {
+    imgEl.onerror = null;
+    // Graceful fallback to _m.png if a gender variant ever fails to load
+    if (resolvedSrc.includes('_f.png')) {
+      imgEl.src = resolvedSrc.replace('_f.png', '_m.png');
+    }
+  };
 }
 
 /**
@@ -141,7 +152,8 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
   const skipBtn = document.createElement('button');
   skipBtn.type = 'button';
   skipBtn.className = 'lj-story-ctrl-btn skip';
-  skipBtn.textContent = 'Lewati ⏭';
+  skipBtn.appendChild(Object.assign(document.createElement('span'), { textContent: 'Lewati' }));
+  skipBtn.appendChild(createSvgIcon('skip', 12));
 
   controls.appendChild(progressPill);
   controls.appendChild(logBtn);
@@ -218,14 +230,45 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
 
   function finishChapter() {
     clearInterval(typeTimer);
+    let completionSummary = [];
     if (store && !opts.replayMode) {
       const cur = store.getState();
       const nextStory = markChapterSeen(cur.story, chapter.id);
-      store.setState({ story: nextStory });
+      let nextStats = cur.stats;
+      let nextBlessing = cur.blessing;
+      let nextAffinity = cur.affinity;
+
+      if (chapter.completionRewards) {
+        if (chapter.completionRewards.stats) {
+          const housing = getHousingInfo(cur.housing);
+          const res = applyStatGain(cur.stats, chapter.completionRewards.stats, cur.blessing, housing.statBonusRate || 0);
+          nextStats = res.stats;
+          nextBlessing = res.blessingState;
+          completionSummary.push(...formatStatGainTokens(res.appliedGains));
+        }
+        if (chapter.completionRewards.affinity) {
+          const day = cur.clock?.day || 1;
+          for (const [npcId, pts] of Object.entries(chapter.completionRewards.affinity)) {
+            const aRes = addAffinityPoints(nextAffinity, npcId, pts, day, 'story_intro');
+            nextAffinity = aRes.affinity;
+          }
+          completionSummary.push('Keakraban Naik!');
+        }
+      }
+
+      store.setState({
+        story: nextStory,
+        stats: nextStats,
+        blessing: nextBlessing,
+        affinity: nextAffinity
+      });
+      if (chapter.completionRewards?.stats) {
+        emit(DOMAIN_EVENTS.STATS_CHANGED, nextStats);
+      }
     }
-    emit(DOMAIN_EVENTS.STORY_COMPLETED, { chapterId: chapter.id });
+    emit(DOMAIN_EVENTS.STORY_COMPLETED, { chapterId: chapter.id, rewards: completionSummary });
     closeStoryCutscene();
-    if (onComplete) onComplete();
+    if (onComplete) onComplete(completionSummary);
   }
 
   function showRewardToast(msg) {
@@ -244,7 +287,8 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
     const incoming = activeImgLayer === 'A' ? imgB : imgA;
     const outgoing = activeImgLayer === 'A' ? imgA : imgB;
 
-    incoming.src = newSrc;
+    attachStoryFallback(incoming, newSrc);
+    incoming.src = `${newSrc}?v=85`;
     incoming.className = `lj-story-cg ${cameraAnim || 'zoom_in_slow'}`;
     // Trigger CSS crossfade cleanly
     requestAnimationFrame(() => {
@@ -304,6 +348,7 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
         btn.textContent = `${idx + 1}. ${subTokens(ch.text, store?.getState?.() || state)}`;
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
+          audioManager.playSfx('ui_click');
           selectChoice(ch);
         });
         choicesWrap.appendChild(btn);
@@ -341,6 +386,7 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
           const aRes = addAffinityPoints(nextAffinity, npcId, pts, day, 'choice');
           nextAffinity = aRes.affinity;
         }
+        audioManager.playSfx('affinity_up');
         toastParts.push('♥ Keakraban Naik!');
       }
 
@@ -377,7 +423,8 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
       const imgPath = resolveGenderImage(beat.image, st);
       if (!currentSrc) {
         currentSrc = imgPath;
-        imgA.src = imgPath;
+        attachStoryFallback(imgA, imgPath);
+        imgA.src = `${imgPath}?v=85`;
         imgA.className = `lj-story-cg active ${beat.camera || 'zoom_in_slow'}`;
       } else {
         swapImage(imgPath, beat.camera);

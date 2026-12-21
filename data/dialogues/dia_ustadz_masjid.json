@@ -4,30 +4,30 @@
   "npcName": "Ustadz Farhan",
   "portrait": "assets/portraits/portrait_ustadz_farhan.png",
   "timeGreetings": {
-    "pagi": "Assalamu'alaikum, selamat pagi nak.",
-    "siang": "Assalamu'alaikum, teduh sekali siang ini ya nak.",
-    "sore": "Assalamu'alaikum, selamat sore di waktu yang indah ini.",
-    "malam": "Assalamu'alaikum, selamat malam nak."
+    "pagi": "Assalamu'alaikum, {player}. Sejuk sekali pagi ini, alhamdulillah.",
+    "siang": "Assalamu'alaikum, Nak. Yuk teduh dulu di serambi masjid.",
+    "sore": "Assalamu'alaikum, {player}. Indah sekali langit senja hari ini ya.",
+    "malam": "Assalamu'alaikum, Nak. Tenang sekali suasana malam di masjid."
   },
   "variedChats": [
     {
-      "text": "Harta yang paling berkah bukanlah yang paling banyak angkanya, melainkan yang cukup, halal, dan membuat hati tenang.",
+      "text": "Rezeki yang paling nikmat bukan selalu yang angkanya paling besar, Nak, tapi yang cukup, berkah, dan bikin hati kita tenang.",
       "expression": "happy",
       "playerExpression": "happy"
     },
     {
-      "text": "Menuntut ilmu di sekolah maupun bekerja keras di gym dan kantor adalah bagian dari ikhtiar. Jangan lupa sertai dengan doa.",
+      "text": "Belajar tekun di sekolah, jaga badan di gym, sampai disiplin menabung itu semua bentuk ikhtiar. Lengkapi dengan doa, insyaAllah jalannya lapang.",
       "expression": "thinking",
       "playerExpression": "thinking"
     },
     {
-      "text": "Jika kamu memilih Doa Kelancaran Ilmu di sini, insyaAllah semangatmu bertambah sehingga 3 latihan berikutnya memberi hasil 2× lipat.",
-      "expression": "surprised",
+      "text": "Kalau kamu berdoa memohon Kelancaran Ilmu di sini, insyaAllah fokusmu jadi tajam sehingga 3 aktivitas latihan berikutnya hasilnya 2x lipat!",
+      "expression": "proud",
       "playerExpression": "surprised"
     },
     {
-      "text": "Bakti kepada Ayah dan Ibu adalah salah satu pintu pembuka rezeki yang paling luas. Sering-seringlah menyapa mereka di rumah ya, {player}.",
-      "expression": "proud",
+      "text": "Jangan pernah remehkan senyum dan doa orang tua, {player}. Sering-sering mengobrol dengan Ayah dan Ibu di rumah — itu pembuka pintu rezeki paling besar.",
+      "expression": "happy",
       "playerExpression": "happy"
     }
   ],
@@ -35,10 +35,12 @@
     "start": {
       "id": "start",
       "speaker": "npc",
-      "text": "Alhamdulillah melihatmu berkunjung ke Masjid Al-Harmoni, {player}. Ada yang bisa Ustadz bantu hari ini?",
+      "text": "Assalamu'alaikum, {player}. Alhamdulillah senang lihat anak muda rajin mampir ke Masjid Al-Harmoni. Lagi ingin berdoa, menenangkan pikiran, atau ngobrol santai bareng Ustadz?",
+      "expression": "happy",
+      "playerExpression": "neutral",
       "choices": [
         {
-          "text": "🤲 Saya ingin berdoa & memohon berkah hari ini.",
+          "text": "Saya mau berdoa & memohon berkah hari ini, Ustadz.",
           "next": null,
           "effects": [
             {
@@ -47,7 +49,7 @@
           ]
         },
         {
-          "text": "💡 Minta nasihat tentang masa depan setelah SMA.",
+          "text": "Boleh minta wejangan buat persiapan lulus SMA, Ustadz?",
           "next": "advice",
           "effects": [
             {
@@ -58,28 +60,26 @@
           ]
         },
         {
-          "text": "Terima kasih Ustadz, saya pamit dulu.",
+          "text": "Terima kasih Ustadz, saya pamit lanjut dulu ya.",
           "next": "bye"
         }
-      ],
-      "expression": "happy",
-      "playerExpression": "neutral"
+      ]
     },
     "advice": {
       "id": "advice",
       "speaker": "npc",
-      "text": "Persiapkan dirimu sejak sekarang, {player}. Ilmu yang bermanfaat, akhlak yang baik, dan kebiasaan hidup hemat akan membawamu ke tempat terbaik — baik saat kuliah maupun bekerja nanti.",
+      "text": "Nggak usah terlalu cemas sama masa depan, {player}. Fokus aja perbaiki kebiasaan kecil hari ini: ilmu yang manfaat, akhlak yang hangat, sama hidup nggak boros. InsyaAllah kuliah maupun kerjamu nanti dimudahkan.",
       "next": null,
-      "expression": "thinking",
-      "playerExpression": "thinking"
+      "expression": "proud",
+      "playerExpression": "happy"
     },
     "bye": {
       "id": "bye",
       "speaker": "npc",
-      "text": "Wa'alaikumussalam, hati-hati di jalan ya nak. Semoga Allah selalu melapangkan langkahmu.",
+      "text": "Wa'alaikumussalam, hati-hati di jalan ya Nak. Semoga setiap langkahmu hari ini selalu dalam lindungan dan berkah-Nya.",
       "next": null,
-      "expression": "thinking",
-      "playerExpression": "thinking"
+      "expression": "happy",
+      "playerExpression": "happy"
     }
   }
 }

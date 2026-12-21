@@ -23,6 +23,8 @@ import { applyStatGain, ACTIVITY_STAT_GAINS } from '../domain/characterStats.js'
 import { getTimeOfDay } from '../domain/clock.js';
 import { showTimeSkip } from './timeSkip.js';
 import { emit, DOMAIN_EVENTS } from '../domain/events.js';
+import { audioManager } from '../game/audioManager.js';
+import { createSvgIcon } from './icons.js';
 
 let dialogueContainer = null;
 let currentDialogue = null;
@@ -110,10 +112,10 @@ function ensureDialogueDOM() {
       <div class="dialogue-box" id="dlg-box">
         <div class="dialogue-top-strip">
           <div class="dialogue-nameplate" id="dlg-nameplate">NPC</div>
-          <div class="dialogue-affinity-pill hidden" id="dlg-affinity-pill">♥ Tahap 3 · Kenalan</div>
+          <div class="dialogue-affinity-pill hidden" id="dlg-affinity-pill">Tahap 3 · Kenalan</div>
           <div class="dialogue-quick-actions" id="dlg-quick-actions">
-            <button type="button" class="dlg-quick-btn" id="dlg-btn-chat" title="Ngobrol variasi topik">💬 Ngobrol</button>
-            <button type="button" class="dlg-quick-btn gift" id="dlg-btn-gift" title="Beri item dari tas untuk tingkatkan keakraban">🎁 Beri Item</button>
+            <button type="button" class="dlg-quick-btn" id="dlg-btn-chat" title="Ngobrol variasi topik">Ngobrol</button>
+            <button type="button" class="dlg-quick-btn gift" id="dlg-btn-gift" title="Beri item dari tas untuk tingkatkan keakraban">Beri Item</button>
             <button type="button" class="dlg-quick-btn close" id="dlg-btn-close" title="Tutup dialog">✕</button>
           </div>
         </div>
@@ -126,6 +128,16 @@ function ensureDialogueDOM() {
   `;
 
   document.body.appendChild(dialogueContainer);
+
+  // Enhance quick action buttons with crisp vector SVG icons (zero pure emojis)
+  const chatBtnEl = document.getElementById('dlg-btn-chat');
+  const giftBtnEl = document.getElementById('dlg-btn-gift');
+  if (chatBtnEl) {
+    chatBtnEl.replaceChildren(createSvgIcon('chat', 13), Object.assign(document.createElement('span'), { textContent: 'Ngobrol' }));
+  }
+  if (giftBtnEl) {
+    giftBtnEl.replaceChildren(createSvgIcon('gift', 13), Object.assign(document.createElement('span'), { textContent: 'Beri Item' }));
+  }
 
   window.addEventListener('keydown', handleDialogueKeydown);
   const dlgBox = document.getElementById('dlg-box');
@@ -168,7 +180,10 @@ function updateAffinityBadge() {
   const st = getStore()?.getState?.() || {};
   const aff = getNpcAffinity(st.affinity, cid);
   const stageInfo = getAffinityStageInfo(aff.stage);
-  pill.textContent = `♥ Tahap ${aff.stage} · ${stageInfo.label} (${aff.xp}/${XP_PER_STAGE})`;
+  pill.replaceChildren(
+    createSvgIcon('contacts', 12),
+    Object.assign(document.createElement('span'), { textContent: `Tahap ${aff.stage} · ${stageInfo.label} (${aff.xp}/${XP_PER_STAGE})` })
+  );
   pill.style.borderColor = stageInfo.color;
   pill.classList.remove('hidden');
 }
@@ -303,6 +318,7 @@ function toggleGiftDrawer() {
           return;
         }
         store.setState({ affinity: res.affinity, inventory: res.inventory });
+        audioManager.playSfx('affinity_up');
         updateAffinityBadge();
         // v7.5 Live emotional reaction! Favorite gift -> proud (^ ^ blushing!), normal -> happy!
         setPortraitExpression('npc', res.isFavorite || res.stageUp ? 'proud' : 'happy');

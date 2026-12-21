@@ -32,6 +32,51 @@ export const STORY_CHAPTERS = [
     thumbnail: 'assets/stories/ch2_scene1_mosque_dusk.png'
   },
   {
+    id: 'ch_intro_minimarket',
+    number: 'Perkenalan · Mini Mart',
+    title: 'Sapaan Hangat di Mini Mart Harmoni',
+    subtitle: 'Berkenalan dengan Rian dan belajar tips belanja cerdas sesuai anggaran.',
+    file: 'data/stories/ch_intro_minimarket.json',
+    trigger: 'first_enter_minimarket',
+    thumbnail: 'assets/stories/intro_minimarket_m.png'
+  },
+  {
+    id: 'ch_intro_kosmetik',
+    number: 'Perkenalan · Toko Cantik',
+    title: 'Tips Merawat Diri Bareng Mbak Maya',
+    subtitle: 'Mengenal Mbak Maya dan belajar perawatan harian ramah kantong pelajar.',
+    file: 'data/stories/ch_intro_kosmetik.json',
+    trigger: 'first_enter_toko_kosmetik',
+    thumbnail: 'assets/stories/intro_kosmetik_m.png'
+  },
+  {
+    id: 'ch_intro_spbu',
+    number: 'Perkenalan · SPBU Harmoni',
+    title: 'Obrolan Santai di SPBU Bareng Bang Dodi',
+    subtitle: 'Berkenalan dengan Bang Dodi dan belajar trik hemat bensin & cek ban.',
+    file: 'data/stories/ch_intro_spbu.json',
+    trigger: 'first_enter_spbu',
+    thumbnail: 'assets/stories/intro_spbu_m.png'
+  },
+  {
+    id: 'ch_intro_gym',
+    number: 'Perkenalan · Gym Harmoni',
+    title: 'Pemanasan Perdana Bareng Coach Tegar',
+    subtitle: 'Mengenal Coach Tegar dan memulai langkah menjaga kebugaran tubuh.',
+    file: 'data/stories/ch_intro_gym.json',
+    trigger: 'first_enter_gym',
+    thumbnail: 'assets/stories/intro_gym_m.png'
+  },
+  {
+    id: 'ch_intro_arcade',
+    number: 'Perkenalan · Pixel Arena',
+    title: 'Mabar Seru Bareng Kak Riko di Pixel Arena',
+    subtitle: 'Berkenalan dengan Kak Riko dan mengasah strategi serta kerja tim.',
+    file: 'data/stories/ch_intro_arcade.json',
+    trigger: 'first_enter_game_center',
+    thumbnail: 'assets/stories/intro_arcade_m.png'
+  },
+  {
     id: 'ch3_kelulusan',
     number: 'Bab 3',
     title: 'Gerbang Masa Depan',
