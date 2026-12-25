@@ -339,7 +339,13 @@ test('11. First-encounter NPC visibility gates & all 5 building intro story JSON
     const data = JSON.parse(fs.readFileSync(jPath, 'utf8'));
     assert.ok(data.completionRewards?.stats && Object.keys(data.completionRewards.stats).length >= 2, `Missing stat rewards in ${cid}`);
   }
-  for (const cg of ['intro_minimarket_m.png', 'intro_minimarket_f.png', 'intro_spbu_m.png']) {
+  for (const cg of [
+    'intro_minimarket_m.png', 'intro_minimarket_f.png',
+    'intro_spbu_m.png', 'intro_spbu_f.png',
+    'intro_kosmetik_m.png', 'intro_kosmetik_f.png',
+    'intro_gym_m.png', 'intro_gym_f.png',
+    'intro_arcade_m.png', 'intro_arcade_f.png'
+  ]) {
     assert.ok(fs.existsSync(path.resolve('game/assets/stories', cg)), `Missing genuine AI CG: ${cg}`);
   }
 });
@@ -380,6 +386,36 @@ test('13. Audio soundtrack config is active and all 19 BGM + 10 SFX MP3 files ex
     const fp = path.resolve('game', def.file);
     assert.ok(fs.existsSync(fp), `Missing audio file for ${id}: ${fp}`);
     assert.ok(fs.statSync(fp).size > 1000, `Audio file too small for ${id}`);
+  }
+});
+
+test('14. v8.6 Stardew x Citampi animated spritesheets (Player 5x3, Rider 3x2, 28 NPCs 4-frame)', () => {
+  const readPngSize = (rel) => {
+    const buf = fs.readFileSync(path.resolve('game', rel));
+    assert.equal(buf.toString('ascii', 1, 4), 'PNG', `Not a valid PNG: ${rel}`);
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  };
+  for (const rel of ['assets/characters/char_player_m_casual.png', 'assets/characters/char_player_f_casual.png']) {
+    const s = readPngSize(rel);
+    assert.deepEqual(s, { w: 240, h: 192 }, `Expected 240x192 (5x3 48x64) for ${rel}, got ${s.w}x${s.h}`);
+  }
+  for (const rel of ['assets/characters/char_rider_m.png', 'assets/characters/char_rider_f.png']) {
+    const s = readPngSize(rel);
+    assert.deepEqual(s, { w: 144, h: 128 }, `Expected 144x128 (3x2 48x64) for ${rel}, got ${s.w}x${s.h}`);
+  }
+  const npcIds = [
+    'npc_ibu', 'npc_ayah', 'npc_budi', 'npc_budi_v6', 'npc_siti',
+    'npc_penjual_kantin', 'npc_kasir_minimarket', 'npc_penjaga_kosmetik',
+    'npc_petugas_spbu', 'npc_penjaga_game', 'npc_pak_anto', 'npc_coach_tegar', 'npc_ustadz_farhan',
+    'npc_siswa_1', 'npc_siswa_2', 'npc_siswa_3', 'npc_siswa_4', 'npc_siswa_5', 'npc_siswa_6',
+    'npc_warga_bapak_peci', 'npc_warga_ibu_mukena', 'npc_warga_pemuda_koko',
+    'npc_warga_ibu_belanja', 'npc_warga_bapak_belanja', 'npc_warga_gym_pria',
+    'npc_warga_gym_wanita', 'npc_warga_remaja_gamer', 'npc_warga_mahasiswi', 'npc_warga_pekerja',
+  ];
+  for (const nid of npcIds) {
+    const rel = `assets/npcs/${nid}.png`;
+    const s = readPngSize(rel);
+    assert.deepEqual(s, { w: 128, h: 64 }, `Expected 128x64 (4-frame idle/breathe/blink) for ${rel}, got ${s.w}x${s.h}`);
   }
 });
 

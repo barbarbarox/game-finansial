@@ -44,7 +44,9 @@
       "generatedAt": "2026-12-17",
       "qa": {
         "pass": true
-      }
+      },
+      "width": 240,
+      "height": 192
     },
     {
       "id": "char_player_f_casual",
@@ -76,7 +78,9 @@
       "generatedAt": "2026-12-17",
       "qa": {
         "pass": true
-      }
+      },
+      "width": 240,
+      "height": 192
     },
     {
       "id": "char_rider_m",
@@ -102,7 +106,9 @@
       "generatedAt": "2026-11-08",
       "qa": {
         "pass": true
-      }
+      },
+      "width": 144,
+      "height": 128
     },
     {
       "id": "char_rider_f",
@@ -128,7 +134,9 @@
       "generatedAt": "2026-11-08",
       "qa": {
         "pass": true
-      }
+      },
+      "width": 144,
+      "height": 128
     },
     {
       "id": "bld_sekolah",
@@ -3006,8 +3014,8 @@
     {
       "id": "npc_budi_v6",
       "file": "assets/npcs/npc_budi_v6.png",
-      "type": "image",
-      "width": 32,
+      "type": "spritesheet",
+      "width": 128,
       "height": 64,
       "facing": "front",
       "status": "ready",
@@ -3050,10 +3058,10 @@
     {
       "id": "npc_budi",
       "file": "assets/npcs/npc_budi.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3070,10 +3078,10 @@
     {
       "id": "npc_siti",
       "file": "assets/npcs/npc_siti.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3090,10 +3098,10 @@
     {
       "id": "npc_coach_tegar",
       "file": "assets/npcs/npc_coach_tegar.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3110,10 +3118,10 @@
     {
       "id": "npc_ustadz_farhan",
       "file": "assets/npcs/npc_ustadz_farhan.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3130,10 +3138,10 @@
     {
       "id": "npc_pak_anto",
       "file": "assets/npcs/npc_pak_anto.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3150,10 +3158,10 @@
     {
       "id": "npc_siswa_1",
       "file": "assets/npcs/npc_siswa_1.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3170,10 +3178,10 @@
     {
       "id": "npc_siswa_2",
       "file": "assets/npcs/npc_siswa_2.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3190,10 +3198,10 @@
     {
       "id": "npc_siswa_3",
       "file": "assets/npcs/npc_siswa_3.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3210,10 +3218,10 @@
     {
       "id": "npc_siswa_4",
       "file": "assets/npcs/npc_siswa_4.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3230,10 +3238,10 @@
     {
       "id": "npc_siswa_5",
       "file": "assets/npcs/npc_siswa_5.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3250,10 +3258,10 @@
     {
       "id": "npc_siswa_6",
       "file": "assets/npcs/npc_siswa_6.png",
-      "type": "image",
+      "type": "spritesheet",
       "frameWidth": 32,
       "frameHeight": 64,
-      "width": 32,
+      "width": 128,
       "height": 64,
       "anchor": [
         0.5,
@@ -3750,122 +3758,162 @@
     {
       "id": "npc_warga_bapak_peci",
       "file": "assets/npcs/npc_warga_bapak_peci.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_ibu_mukena",
       "file": "assets/npcs/npc_warga_ibu_mukena.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_pemuda_koko",
       "file": "assets/npcs/npc_warga_pemuda_koko.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_ibu_belanja",
       "file": "assets/npcs/npc_warga_ibu_belanja.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_bapak_belanja",
       "file": "assets/npcs/npc_warga_bapak_belanja.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_gym_pria",
       "file": "assets/npcs/npc_warga_gym_pria.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_gym_wanita",
       "file": "assets/npcs/npc_warga_gym_wanita.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_remaja_gamer",
       "file": "assets/npcs/npc_warga_remaja_gamer.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_mahasiswi",
       "file": "assets/npcs/npc_warga_mahasiswi.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "npc_warga_pekerja",
       "file": "assets/npcs/npc_warga_pekerja.png",
-      "type": "image",
+      "type": "spritesheet",
       "status": "ready",
       "source": "v84-stardew-ambient-citizens",
       "tool": "build_v84_ambient_citizens.py",
       "generatedAt": "2026-12-21",
       "qa": {
         "pass": true
-      }
+      },
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64
     },
     {
       "id": "bgm_main_menu",
@@ -4214,6 +4262,76 @@
       "qa": {
         "pass": true
       }
+    },
+    {
+      "id": "npc_ayah",
+      "file": "assets/npcs/npc_ayah.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64,
+      "status": "ready"
+    },
+    {
+      "id": "npc_ibu",
+      "file": "assets/npcs/npc_ibu.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64,
+      "status": "ready"
+    },
+    {
+      "id": "npc_kasir_minimarket",
+      "file": "assets/npcs/npc_kasir_minimarket.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64,
+      "status": "ready"
+    },
+    {
+      "id": "npc_penjaga_game",
+      "file": "assets/npcs/npc_penjaga_game.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64,
+      "status": "ready"
+    },
+    {
+      "id": "npc_penjaga_kosmetik",
+      "file": "assets/npcs/npc_penjaga_kosmetik.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64,
+      "status": "ready"
+    },
+    {
+      "id": "npc_penjual_kantin",
+      "file": "assets/npcs/npc_penjual_kantin.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64,
+      "status": "ready"
+    },
+    {
+      "id": "npc_petugas_spbu",
+      "file": "assets/npcs/npc_petugas_spbu.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "width": 128,
+      "height": 64,
+      "status": "ready"
     }
   ]
 }

@@ -92,6 +92,7 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
 
   const state = store?.getState?.() || {};
   emit(DOMAIN_EVENTS.STORY_STARTED, { chapterId: chapter.id });
+  const prevTrackId = audioManager._currentTrackId || audioManager._pendingTrackId;
   if (chapter.bgm) {
     audioManager.playTrack(chapter.bgm);
   }
@@ -268,6 +269,9 @@ export async function playStoryChapter(chapterOrFile, store, onComplete = null, 
     }
     emit(DOMAIN_EVENTS.STORY_COMPLETED, { chapterId: chapter.id, rewards: completionSummary });
     closeStoryCutscene();
+    if (chapter.bgm && prevTrackId && prevTrackId !== chapter.bgm) {
+      audioManager.playTrack(prevTrackId);
+    }
     if (onComplete) onComplete(completionSummary);
   }
 

@@ -88,6 +88,10 @@ export class PlayerController {
     this.facing = 'down';
     this.moving = false;
     this.walkTimer = 0;
+    this.idleTimer = 0;
+    this._nextBlinkAt = 2600 + Math.random() * 2400;
+    this._blinkUntil = 0;
+    this._riderBounceTimer = 0;
     this.isMounted = false;
     this.isMounting = false;
     this._motorFuelAccumulatorMs = 0;
@@ -522,43 +526,109 @@ export class PlayerController {
 
   _animate(delta) {
     if (!this.hasTexture) return;
+    const safeDelta = Math.min(Math.max(delta || 0, 0), 100);
 
     if (this.isMounted) {
-      // Mounted motorcycle spritesheet (3 frames: 0=down, 1=up, 2=left, flipX for right)
-      if (this.facing === 'down') {
-        this.sprite.setFrame(0);
-        this.sprite.setFlipX(false);
-      } else if (this.facing === 'up') {
-        this.sprite.setFrame(1);
-        this.sprite.setFlipX(false);
-      } else if (this.facing === 'left') {
-        this.sprite.setFrame(2);
-        this.sprite.setFlipX(false);
-      } else if (this.facing === 'right') {
-        this.sprite.setFrame(2);
-        this.sprite.setFlipX(true);
-      }
+      // v8.6 Crisp 2x Pixel Scooter Sheet (3 cols x 2 rows = 6 frames: row 0 normal, row 1 engine bounce)
+      const tex = this.scene.textures.get(this.sprite.texture.key);
+      const riderFrames = tex ? Math.max(1, tex.frameTotal - 1) : 3;
+      let dirCol = 0;
+      let flipX = false;
+      if (this.facing === 'down') { dirCol = 0; flipX = false; }
+      else if (this.facing === 'up') { dirCol = 1; flipX = false; }
+      else if (this.facing === 'left') { dirCol = 2; flipX = false; }
+      else if (this.facing === 'right') { dirCol = 2; flipX = true; }
+
+      this._riderBounceTimer += safeDelta;
+      const pulseMs = this.moving ? 110 : 280;
+      const bounceRow = (riderFrames >= 6 && (Math.floor(this._riderBounceTimer / pulseMs) % 2 === 1)) ? 3 : 0;
+
+      this.sprite.setFrame(dirCol + bounceRow);
+      this.sprite.setFlipX(flipX);
       this.walkTimer = 0;
+      this.idleTimer = 0;
+      this._blinkUntil = 0;
+      this._nextBlinkAt = 2400 + Math.random() * 2400;
       this.sprite.setDisplayOrigin(24, 64);
+      if (this.shadow) this.shadow.setScale(1.15, 1.0);
       if (this._bikeUnderlay) {
         this._bikeUnderlay.setPosition(this.sprite.x, this.sprite.y + 2);
         this._bikeUnderlay.setDepth(this.sprite.depth - 1);
-        this._bikeUnderlay.setFlipX(this.facing === 'right');
-      }
-      if (this.moving) {
-        this.sprite.y += (Math.random() > 0.5 ? 0.5 : -0.5);
+        this._bikeUnderlay.setFlipX(flipX);
       }
       return;
     }
 
-    // v7 True 3x3 Pixel-Art Walk Cycle (48x64 frames):
-    // Row 0 (Down):  0=Idle, 1=Left Step, 2=Right Step
-    // Row 1 (Up):    3=Idle, 4=Left Step, 5=Right Step
-    // Row 2 (Left):  6=Idle, 7=Left Stride, 8=Right Stride (flipX for Right)
     const tex = this.scene.textures.get(this.textureKey);
     const totalFrames = tex ? Math.max(1, tex.frameTotal - 1) : 3;
-    const hasWalkCycle = totalFrames >= 9;
 
+    // v8.6 Stardew x Citampi 5x3 Animated Sheet (15 frames, 48x64 each):
+    //   Row 0 (Down):  0=Idle, 1=Inhale, 2=Blink,    3=WalkLeft, 4=WalkRight
+    //   Row 1 (Up):    5=Idle, 6=Inhale, 7=HairSway, 8=WalkLeft, 9=WalkRight
+    //   Row 2 (Left): 10=Idle,11=Inhale,12=Blink,   13=StrideA, 14=StrideB (flipX for Right)
+    if (totalFrames >= 15) {
+      let rowBase = 0;
+      let flipX = false;
+      if (this.facing === 'down') { rowBase = 0; flipX = false; }
+      else if (this.facing === 'up') { rowBase = 5; flipX = false; }
+      else if (this.facing === 'left') { rowBase = 10; flipX = false; }
+      else if (this.facing === 'right') { rowBase = 10; flipX = true; }
+
+      this.sprite.setFlipX(flipX);
+      this.sprite.setDisplayOrigin(24, 64);
+
+      if (this.moving) {
+        // Smooth 4-beat stride: WalkLeft -> Idle -> WalkRight -> Idle (~6.7 beats/sec)
+        this.walkTimer += safeDelta;
+        this.idleTimer = 0;
+        // CRITICAL: Reset blink window on move so stopping never gets stuck with eyes shut!
+        this._blinkUntil = 0;
+        this._nextBlinkAt = 2600 + Math.random() * 2400;
+        const cycleIdx = Math.floor(this.walkTimer / 150) % 4;
+        const walkOffsets = [3, 0, 4, 0];
+        this.sprite.setFrame(rowBase + walkOffsets[cycleIdx]);
+        if (this.shadow) {
+          const isStride = cycleIdx === 0 || cycleIdx === 2;
+          this.shadow.setScale(isStride ? 1.05 : 0.96, 1.0);
+        }
+      } else {
+        // Organic Idle Breathing + Natural Eye Blink (feet stay firmly planted!)
+        this.walkTimer = 0;
+        this.idleTimer += safeDelta;
+
+        const maxBlinkMs = this.facing === 'up' ? 320 : 145;
+        // Safety invariant: blink window can NEVER exceed maxBlinkMs ahead of idleTimer
+        if (this._blinkUntil > this.idleTimer + maxBlinkMs) {
+          this._blinkUntil = 0;
+        }
+        if (this._nextBlinkAt < this.idleTimer - 500 || this._nextBlinkAt > this.idleTimer + 7000) {
+          this._nextBlinkAt = this.idleTimer + 2600 + Math.random() * 2400;
+        }
+
+        if (this.idleTimer >= this._nextBlinkAt) {
+          this._blinkUntil = this.idleTimer + maxBlinkMs;
+          this._nextBlinkAt = this.idleTimer + 3200 + Math.random() * 2600;
+        }
+
+        let idleOffset = 0;
+        if (this.idleTimer < this._blinkUntil) {
+          idleOffset = 2; // Brief Blink (145ms) or subtle hair sway (Up)
+        } else {
+          // Gentle ~1.9s breathing rhythm (0=Neutral, 1=Inhale chest/head rise)
+          const breathPhase = (this.idleTimer % 1900) / 1900;
+          idleOffset = (breathPhase >= 0.48 && breathPhase < 0.92) ? 1 : 0;
+        }
+
+        this.sprite.setFrame(rowBase + idleOffset);
+        if (this.shadow) {
+          this.shadow.setScale(idleOffset === 1 ? 0.94 : 1.0, 1.0);
+        }
+      }
+      return;
+    }
+
+    // Legacy 3x3 (9-frame) fallback
+    const hasWalkCycle = totalFrames >= 9;
     let baseIdle = 0;
     let flipX = false;
 
@@ -571,23 +641,18 @@ export class PlayerController {
       this.sprite.setFlipX(flipX);
 
       if (this.moving) {
-        // Smooth 4-beat step cycle: Left Step -> Idle -> Right Step -> Idle (~7.5 steps/sec)
         this.walkTimer += delta;
-        const stepDurationMs = 155;
-        const cycleIdx = Math.floor(this.walkTimer / stepDurationMs) % 4;
-        const stepOffsets = [1, 0, 2, 0]; // Left, Idle, Right, Idle
+        const cycleIdx = Math.floor(this.walkTimer / 155) % 4;
+        const stepOffsets = [1, 0, 2, 0];
         this.sprite.setFrame(baseIdle + stepOffsets[cycleIdx]);
-        // Very subtle 1px natural stride lift on step frames
         const lift = (cycleIdx === 0 || cycleIdx === 2) ? 1 : 0;
         this.sprite.setDisplayOrigin(24, 64 + lift);
       } else {
-        // Immediately snap to crisp Idle standing frame when stopped
         this.walkTimer = 0;
         this.sprite.setFrame(baseIdle);
         this.sprite.setDisplayOrigin(24, 64);
       }
     } else {
-      // Legacy 3-frame fallback
       if (this.facing === 'down') { this.sprite.setFrame(0); this.sprite.setFlipX(false); }
       else if (this.facing === 'up') { this.sprite.setFrame(1); this.sprite.setFlipX(false); }
       else if (this.facing === 'left') { this.sprite.setFrame(2); this.sprite.setFlipX(false); }

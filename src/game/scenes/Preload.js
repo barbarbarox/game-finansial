@@ -12,29 +12,25 @@ export class Preload extends Phaser.Scene {
   }
 
   preload() {
-    const { width, height } = this.scale;
-
-    // Loading UI
-    const barBg = this.add.rectangle(width / 2, height / 2, 400, 24, 0x1F2A44);
-    barBg.setOrigin(0.5);
-
-    const bar = this.add.rectangle(width / 2 - 200, height / 2, 0, 20, 0xD9A441);
-    bar.setOrigin(0, 0.5);
-
-    const loadText = this.add.text(width / 2, height / 2 - 28, 'Memuat aset Life Journey...', {
-      font: '16px sans-serif',
-      fill: '#F7EEDA',
-    });
-    loadText.setOrigin(0.5);
+    // Drive the animated Kota Harmoni pixel-skyline boot loader directly!
+    if (typeof window.__LJ_SET_LOAD_PROGRESS__ === 'function') {
+      window.__LJ_SET_LOAD_PROGRESS__(0.08, 'Menyiapkan Kota Harmoni...');
+    }
 
     this.load.on('progress', (value) => {
-      bar.width = 400 * value;
+      if (typeof window.__LJ_SET_LOAD_PROGRESS__ === 'function') {
+        window.__LJ_SET_LOAD_PROGRESS__(value, 'Memuat peta & karakter...');
+      }
     });
 
     this.load.on('complete', () => {
-      loadText.setText('Selesai!');
-      bar.width = 400;
+      if (typeof window.__LJ_SET_LOAD_PROGRESS__ === 'function') {
+        window.__LJ_SET_LOAD_PROGRESS__(1, 'Siap berpetualang!');
+      }
     });
+
+    // Bright Sunlit Pixel-Art Main Menu Background (Stardew x Citampi)
+    this.load.image('bg_main_menu', 'assets/backgrounds/bg_main_menu.png');
 
     // Load JSON data
     this.load.json('phase1config', 'data/phase1.config.json');
@@ -216,7 +212,7 @@ export class Preload extends Phaser.Scene {
       ['furn_etalase_makanan_siap_saji', 'assets/furniture/minimarket/furn_etalase_makanan_siap_saji.png'],
       ['furn_galon_tumpuk', 'assets/furniture/minimarket/furn_galon_tumpuk.png'],
 
-      // Cosmetics
+      // Cosmetics (v9.2 Bright Pastel Boutique)
       ['furn_etalase_kaca', 'assets/furniture/kosmetik/furn_etalase_kaca.png'],
       ['furn_kasir_kecil', 'assets/furniture/kosmetik/furn_kasir_kecil.png'],
       ['furn_meja_cermin', 'assets/furniture/kosmetik/furn_meja_cermin.png'],
@@ -225,8 +221,10 @@ export class Preload extends Phaser.Scene {
       ['furn_kursi_tunggu', 'assets/furniture/kosmetik/furn_kursi_tunggu.png'],
       ['furn_sofa_tunggu', 'assets/furniture/kosmetik/furn_sofa_tunggu.png'],
       ['furn_tanaman_pot', 'assets/furniture/kosmetik/furn_tanaman_pot.png'],
+      ['furn_poster_kosmetik', 'assets/furniture/kosmetik/furn_poster_kosmetik.png'],
+      ['furn_jendela_kosmetik', 'assets/furniture/kosmetik/furn_jendela_kosmetik.png'],
 
-      // SPBU
+      // SPBU (v9.1 Bright Modern Indonesian Station — 21 Assets!)
       ['furn_dispenser_bbm', 'assets/furniture/spbu/furn_dispenser_bbm.png'],
       ['furn_kiosk_spbu', 'assets/furniture/spbu/furn_kiosk_spbu.png'],
       ['furn_rak_oli', 'assets/furniture/spbu/furn_rak_oli.png'],
@@ -234,23 +232,64 @@ export class Preload extends Phaser.Scene {
       ['furn_kompresor_angin', 'assets/furniture/spbu/furn_kompresor_angin.png'],
       ['furn_tong_pemadam', 'assets/furniture/spbu/furn_tong_pemadam.png'],
       ['furn_tiang_kanopi', 'assets/furniture/spbu/furn_tiang_kanopi.png'],
+      ['furn_tempat_sampah_spbu', 'assets/furniture/spbu/furn_tempat_sampah.png'],
+      ['furn_papan_harga_bbm', 'assets/furniture/spbu/furn_papan_harga_bbm.png'],
+      ['furn_kulkas_spbu', 'assets/furniture/spbu/furn_kulkas_spbu.png'],
+      ['furn_rak_snack_spbu', 'assets/furniture/spbu/furn_rak_snack_spbu.png'],
+      ['furn_rambu_keselamatan', 'assets/furniture/spbu/furn_rambu_keselamatan.png'],
+      ['furn_papan_spbu_header', 'assets/furniture/spbu/furn_papan_spbu_header.png'],
+      ['furn_cone_spbu', 'assets/furniture/spbu/furn_cone_spbu.png'],
+      ['furn_bak_pasir_spbu', 'assets/furniture/spbu/furn_bak_pasir_spbu.png'],
+      ['furn_meja_kopi_spbu', 'assets/furniture/spbu/furn_meja_kopi_spbu.png'],
+      ['furn_tanaman_spbu', 'assets/furniture/spbu/furn_tanaman_spbu.png'],
+      ['furn_wastafel_spbu', 'assets/furniture/spbu/furn_wastafel_spbu.png'],
+      ['furn_jendela_spbu', 'assets/furniture/spbu/furn_jendela_spbu.png'],
+      ['furn_motor_antre_spbu', 'assets/furniture/spbu/furn_motor_antre_spbu.png'],
+      ['furn_papan_nitrogen', 'assets/furniture/spbu/furn_papan_nitrogen.png'],
 
-      // Game Center
+      // Game Center (v9.2 Bright Retro-Pop Arcade & Gaming Cafe — 20 Assets!)
       ['furn_arcade_a', 'assets/furniture/game_center/furn_arcade_a.png'],
       ['furn_arcade_b', 'assets/furniture/game_center/furn_arcade_b.png'],
+      ['furn_arcade_racing', 'assets/furniture/game_center/furn_arcade_racing.png'],
+      ['furn_dance_pad', 'assets/furniture/game_center/furn_dance_pad.png'],
       ['furn_mesin_capit', 'assets/furniture/game_center/furn_mesin_capit.png'],
       ['furn_counter_kafe', 'assets/furniture/game_center/furn_counter_kafe.png'],
       ['furn_meja_kafe', 'assets/furniture/game_center/furn_meja_kafe.png'],
       ['furn_kursi_kafe', 'assets/furniture/game_center/furn_kursi_kafe.png'],
       ['furn_tv_besar', 'assets/furniture/game_center/furn_tv_besar.png'],
       ['furn_sofa_nonton', 'assets/furniture/game_center/furn_sofa_nonton.png'],
+      ['furn_pc_gaming', 'assets/furniture/game_center/furn_pc_gaming.png'],
+      ['furn_etalase_hadiah', 'assets/furniture/game_center/furn_etalase_hadiah.png'],
+      ['furn_mesin_tukar_koin', 'assets/furniture/game_center/furn_mesin_tukar_koin.png'],
+      ['furn_banner_arcade', 'assets/furniture/game_center/furn_banner_arcade.png'],
+      ['furn_jendela_arcade', 'assets/furniture/game_center/furn_jendela_arcade.png'],
+      ['furn_poster_arcade', 'assets/furniture/game_center/furn_poster_arcade.png'],
+      ['furn_rak_piala_arcade', 'assets/furniture/game_center/furn_rak_piala_arcade.png'],
+      ['furn_kulkas_boba', 'assets/furniture/game_center/furn_kulkas_boba.png'],
+      ['furn_karpet_masuk_arcade', 'assets/furniture/game_center/furn_karpet_masuk_arcade.png'],
+      ['furn_tanaman_arcade', 'assets/furniture/game_center/furn_tanaman_arcade.png'],
 
-      // v7 Gym Harmoni
+      // v9.1 Gym Harmoni (Sunlit Modern Citampi x Stardew Studio — 20 Assets!)
       ['furn_treadmill', 'assets/furniture/gym/furn_treadmill.png'],
       ['furn_bench_press', 'assets/furniture/gym/furn_bench_press.png'],
       ['furn_rak_dumbbell', 'assets/furniture/gym/furn_rak_dumbbell.png'],
       ['furn_matras_gym', 'assets/furniture/gym/furn_matras_gym.png'],
       ['furn_loker_gym', 'assets/furniture/gym/furn_loker_gym.png'],
+      ['furn_resepsionis_gym', 'assets/furniture/gym/furn_resepsionis_gym.png'],
+      ['furn_sepeda_statis', 'assets/furniture/gym/furn_sepeda_statis.png'],
+      ['furn_samsak_tinju', 'assets/furniture/gym/furn_samsak_tinju.png'],
+      ['furn_pullup_rack', 'assets/furniture/gym/furn_pullup_rack.png'],
+      ['furn_bola_yoga', 'assets/furniture/gym/furn_bola_yoga.png'],
+      ['furn_cermin_gym', 'assets/furniture/gym/furn_cermin_gym.png'],
+      ['furn_jendela_gym', 'assets/furniture/gym/furn_jendela_gym.png'],
+      ['furn_poster_gym', 'assets/furniture/gym/furn_poster_gym.png'],
+      ['furn_jam_gym', 'assets/furniture/gym/furn_jam_gym.png'],
+      ['furn_kulkas_protein', 'assets/furniture/gym/furn_kulkas_protein.png'],
+      ['furn_bangku_loker', 'assets/furniture/gym/furn_bangku_loker.png'],
+      ['furn_speaker_gym', 'assets/furniture/gym/furn_speaker_gym.png'],
+      ['furn_tanaman_gym', 'assets/furniture/gym/furn_tanaman_gym.png'],
+      ['furn_timbangan_gym', 'assets/furniture/gym/furn_timbangan_gym.png'],
+      ['furn_karpet_masuk_gym', 'assets/furniture/gym/furn_karpet_masuk_gym.png'],
 
       // v7 Masjid Al-Harmoni
       ['furn_karpet_sajadah', 'assets/furniture/masjid/furn_karpet_sajadah.png'],
@@ -290,9 +329,7 @@ export class Preload extends Phaser.Scene {
     this.load.image('item_mie_goreng', 'assets/items/item_mie_goreng.png');
     this.load.image('item_bakso', 'assets/items/item_bakso.png');
 
-    this.load.image('portrait_player_m', 'assets/portraits/portrait_player_m.png');
-    this.load.image('portrait_player_f', 'assets/portraits/portrait_player_f.png');
-    // Explicitly preload 3x3 player walk-cycle spritesheets (48x64) so both Male & Female always render
+    // Explicitly preload 5x3 player walk/idle spritesheets (48x64) & 3x2 rider sheets
     this.load.spritesheet('char_player_m_casual', 'assets/characters/char_player_m_casual.png', { frameWidth: 48, frameHeight: 64 });
     this.load.spritesheet('char_player_f_casual', 'assets/characters/char_player_f_casual.png', { frameWidth: 48, frameHeight: 64 });
     this.load.spritesheet('char_rider_m', 'assets/characters/char_rider_m.png', { frameWidth: 48, frameHeight: 64 });
@@ -300,63 +337,53 @@ export class Preload extends Phaser.Scene {
     this.load.image('icon_motor', 'assets/icons/icon_motor.png');
     this.load.image('prop_motor_parkir', 'assets/furniture/props/prop_motor_parkir.png');
 
-    // Individual NPC Sprites
-    this.load.image('npc_ibu', 'assets/npcs/npc_ibu.png');
-    this.load.image('npc_ayah', 'assets/npcs/npc_ayah.png');
-    this.load.image('npc_budi', 'assets/npcs/npc_budi.png');
-    this.load.image('npc_budi_v6', 'assets/npcs/npc_budi_v6.png');
-    this.load.image('npc_siti', 'assets/npcs/npc_siti.png');
-    this.load.image('npc_penjual_kantin', 'assets/npcs/npc_penjual_kantin.png');
-    this.load.image('npc_kasir_minimarket', 'assets/npcs/npc_kasir_minimarket.png');
-    this.load.image('npc_penjaga_kosmetik', 'assets/npcs/npc_penjaga_kosmetik.png');
-    this.load.image('npc_petugas_spbu', 'assets/npcs/npc_petugas_spbu.png');
-    this.load.image('npc_penjaga_game', 'assets/npcs/npc_penjaga_game.png');
-    this.load.image('npc_coach_tegar', 'assets/npcs/npc_coach_tegar.png');
-    this.load.image('npc_ustadz_farhan', 'assets/npcs/npc_ustadz_farhan.png');
-    this.load.image('npc_pak_anto', 'assets/npcs/npc_pak_anto.png');
-    // Ambient decorative school student pixel sprites (v7.7)
-    this.load.image('npc_siswa_1', 'assets/npcs/npc_siswa_1.png');
-    this.load.image('npc_siswa_2', 'assets/npcs/npc_siswa_2.png');
-    this.load.image('npc_siswa_3', 'assets/npcs/npc_siswa_3.png');
-    this.load.image('npc_siswa_4', 'assets/npcs/npc_siswa_4.png');
-    this.load.image('npc_siswa_5', 'assets/npcs/npc_siswa_5.png');
-    this.load.image('npc_siswa_6', 'assets/npcs/npc_siswa_6.png');
+    // v8.6 Individual Animated 4-Frame Stardew x Citampi NPC Spritesheets (128x64 -> 4 x 32x64)
+    // Frames: 0=Idle, 1=Inhale/Breathe, 2=Blink, 3=Micro-Gesture
+    const npcSheetCfg = { frameWidth: 32, frameHeight: 64 };
+    this.load.spritesheet('npc_ibu', 'assets/npcs/npc_ibu.png', npcSheetCfg);
+    this.load.spritesheet('npc_ayah', 'assets/npcs/npc_ayah.png', npcSheetCfg);
+    this.load.spritesheet('npc_budi', 'assets/npcs/npc_budi.png', npcSheetCfg);
+    this.load.spritesheet('npc_budi_v6', 'assets/npcs/npc_budi_v6.png', npcSheetCfg);
+    this.load.spritesheet('npc_siti', 'assets/npcs/npc_siti.png', npcSheetCfg);
+    this.load.spritesheet('npc_penjual_kantin', 'assets/npcs/npc_penjual_kantin.png', npcSheetCfg);
+    this.load.spritesheet('npc_kasir_minimarket', 'assets/npcs/npc_kasir_minimarket.png', npcSheetCfg);
+    this.load.spritesheet('npc_penjaga_kosmetik', 'assets/npcs/npc_penjaga_kosmetik.png', npcSheetCfg);
+    this.load.spritesheet('npc_petugas_spbu', 'assets/npcs/npc_petugas_spbu.png', npcSheetCfg);
+    this.load.spritesheet('npc_penjaga_game', 'assets/npcs/npc_penjaga_game.png', npcSheetCfg);
+    this.load.spritesheet('npc_coach_tegar', 'assets/npcs/npc_coach_tegar.png', npcSheetCfg);
+    this.load.spritesheet('npc_ustadz_farhan', 'assets/npcs/npc_ustadz_farhan.png', npcSheetCfg);
+    this.load.spritesheet('npc_pak_anto', 'assets/npcs/npc_pak_anto.png', npcSheetCfg);
+    // Ambient decorative school student animated pixel sprites (4-frame idle/breathe/blink)
+    this.load.spritesheet('npc_siswa_1', 'assets/npcs/npc_siswa_1.png', npcSheetCfg);
+    this.load.spritesheet('npc_siswa_2', 'assets/npcs/npc_siswa_2.png', npcSheetCfg);
+    this.load.spritesheet('npc_siswa_3', 'assets/npcs/npc_siswa_3.png', npcSheetCfg);
+    this.load.spritesheet('npc_siswa_4', 'assets/npcs/npc_siswa_4.png', npcSheetCfg);
+    this.load.spritesheet('npc_siswa_5', 'assets/npcs/npc_siswa_5.png', npcSheetCfg);
+    this.load.spritesheet('npc_siswa_6', 'assets/npcs/npc_siswa_6.png', npcSheetCfg);
 
-    // v8.4 Time-Scheduled Ambient Citizen NPCs (Stardew/Citampi pixel art, non-interactive)
-    this.load.image('npc_warga_bapak_peci', 'assets/npcs/npc_warga_bapak_peci.png');
-    this.load.image('npc_warga_ibu_mukena', 'assets/npcs/npc_warga_ibu_mukena.png');
-    this.load.image('npc_warga_pemuda_koko', 'assets/npcs/npc_warga_pemuda_koko.png');
-    this.load.image('npc_warga_ibu_belanja', 'assets/npcs/npc_warga_ibu_belanja.png');
-    this.load.image('npc_warga_bapak_belanja', 'assets/npcs/npc_warga_bapak_belanja.png');
-    this.load.image('npc_warga_gym_pria', 'assets/npcs/npc_warga_gym_pria.png');
-    this.load.image('npc_warga_gym_wanita', 'assets/npcs/npc_warga_gym_wanita.png');
-    this.load.image('npc_warga_remaja_gamer', 'assets/npcs/npc_warga_remaja_gamer.png');
-    this.load.image('npc_warga_mahasiswi', 'assets/npcs/npc_warga_mahasiswi.png');
-    this.load.image('npc_warga_pekerja', 'assets/npcs/npc_warga_pekerja.png');
+    // Time-Scheduled Ambient Citizen NPCs (Stardew x Citampi 4-frame animated, non-interactive)
+    this.load.spritesheet('npc_warga_bapak_peci', 'assets/npcs/npc_warga_bapak_peci.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_ibu_mukena', 'assets/npcs/npc_warga_ibu_mukena.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_pemuda_koko', 'assets/npcs/npc_warga_pemuda_koko.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_ibu_belanja', 'assets/npcs/npc_warga_ibu_belanja.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_bapak_belanja', 'assets/npcs/npc_warga_bapak_belanja.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_gym_pria', 'assets/npcs/npc_warga_gym_pria.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_gym_wanita', 'assets/npcs/npc_warga_gym_wanita.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_remaja_gamer', 'assets/npcs/npc_warga_remaja_gamer.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_mahasiswi', 'assets/npcs/npc_warga_mahasiswi.png', npcSheetCfg);
+    this.load.spritesheet('npc_warga_pekerja', 'assets/npcs/npc_warga_pekerja.png', npcSheetCfg);
 
-    // Dialogue Portraits (v7 Anime Style)
-    this.load.image('portrait_ibu', 'assets/portraits/portrait_ibu.png');
-    this.load.image('portrait_ayah', 'assets/portraits/portrait_ayah.png');
-    this.load.image('portrait_teman_l', 'assets/portraits/portrait_teman_l.png');
-    this.load.image('portrait_teman_p', 'assets/portraits/portrait_teman_p.png');
-    this.load.image('portrait_penjual_kantin', 'assets/portraits/portrait_penjual_kantin.png');
-    this.load.image('portrait_kasir_minimarket', 'assets/portraits/portrait_kasir_minimarket.png');
-    this.load.image('portrait_penjaga_kosmetik', 'assets/portraits/portrait_penjaga_kosmetik.png');
-    this.load.image('portrait_petugas_spbu', 'assets/portraits/portrait_petugas_spbu.png');
-    this.load.image('portrait_penjaga_game', 'assets/portraits/portrait_penjaga_game.png');
-    this.load.image('portrait_pak_anto', 'assets/portraits/portrait_pak_anto.png');
-    this.load.image('portrait_coach_tegar', 'assets/portraits/portrait_coach_tegar.png');
-    this.load.image('portrait_ustadz_farhan', 'assets/portraits/portrait_ustadz_farhan.png');
-
-    // v8 Dual-District Exterior Terrain Plates
-    this.load.image('terrain_plate_hub', 'assets/terrain/terrain_plate_hub_v8.png');
-    this.load.image('terrain_plate_hub_v7', 'assets/terrain/terrain_plate_hub_v8.png');
+    // v8 Dual-District Exterior Terrain Plates (loaded ONCE each -> saves ~12 MB VRAM!)
     this.load.image('terrain_plate_hub_v8', 'assets/terrain/terrain_plate_hub_v8.png');
     this.load.image('terrain_plate_kota_v8', 'assets/terrain/terrain_plate_kota_v8.png');
 
-    // Retrieve asset manifest loaded in Boot scene
+    // Retrieve asset manifest loaded in Boot scene (skip audio & DOM-only portraits/legacy terrains from WebGL VRAM!)
     const manifest = this.cache.json.get('assetManifest');
-    const assets = (manifest?.assets || []).filter((a) => a.type !== 'audio');
+    const assets = (manifest?.assets || []).filter((a) =>
+      a.type !== 'audio' &&
+      !String(a.id || '').startsWith('portrait_') &&
+      !['terrain_plate_hub', 'terrain_plate_hub_v7', 'terrain_plate_v1'].includes(a.id)
+    );
 
     // Queue ready assets for loading
     loadAssets(this, assets);
@@ -365,7 +392,11 @@ export class Preload extends Phaser.Scene {
   create() {
     audioManager.init();
     const manifest = this.cache.json.get('assetManifest');
-    const assets = (manifest?.assets || []).filter((a) => a.type !== 'audio');
+    const assets = (manifest?.assets || []).filter((a) =>
+      a.type !== 'audio' &&
+      !String(a.id || '').startsWith('portrait_') &&
+      !['terrain_plate_hub', 'terrain_plate_hub_v7', 'terrain_plate_v1'].includes(a.id)
+    );
 
     // Create canvas textures for any placeholder assets
     createPlaceholders(this, assets);

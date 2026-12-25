@@ -85,6 +85,9 @@ export class World extends Phaser.Scene {
   }
 
   create() {
+    if (typeof window.__LJ_HIDE_LOADER__ === 'function') {
+      window.__LJ_HIDE_LOADER__();
+    }
     const config = this.cache.json.get('phase1config') || {};
     const store = this.game.registry.get('store');
 
@@ -241,22 +244,66 @@ export class World extends Phaser.Scene {
         }
       }
 
-      // 8. Mount DOM Hotbar (Rule 74 §3)
+      // 8. Mount DOM Hotbar (Rule 74 §3 — dirty-checked so 1s clock ticks NEVER rebuild Hotbar DOM!)
       this._hotbar = createHotbar(uiContainer, store, (slotIndex) => this._useHotbarItem(slotIndex));
       if (this._hotbar) {
-        this._hotbar.update(store.getState(), ITEMS_MAP);
+        const initSt = store.getState();
+        let prevInvRef = initSt?.inventory;
+        let prevEnergyVal = initSt?.energy?.current;
+        this._hotbar.update(initSt, ITEMS_MAP);
         this._unsubscribers.push(store.subscribe((st) => {
           if (this._hotbar && st) {
-            this._hotbar.update(st, ITEMS_MAP);
+            const invChanged = st.inventory !== prevInvRef;
+            const enChanged = st.energy?.current !== prevEnergyVal;
+            if (invChanged || enChanged) {
+              prevInvRef = st.inventory;
+              prevEnergyVal = st.energy?.current;
+              this._hotbar.update(st, ITEMS_MAP);
+            }
           }
         }));
       }
 
-      // Auto-save on state change & check mission completion (Rule 77)
+      // Debounced auto-save (prevents 1-second localStorage flash-I/O stalls on Android!)
+      // Saves immediately when map/ledger/story/inventory changes, debounces clock-only ticks to 4.5s.
       let prevMissions = store.getState()?.missions || [];
+      let prevSaveMap = store.getState()?.currentMap;
+      let prevSaveLedger = store.getState()?.ledger;
+      let prevSaveStory = store.getState()?.story;
+      let saveDebounceTimer = null;
+      this._flushPendingSave = () => {
+        if (saveDebounceTimer) {
+          clearTimeout(saveDebounceTimer);
+          saveDebounceTimer = null;
+        }
+        const latest = store.getState();
+        if (latest) saveGame(latest);
+      };
+      this._onVisibilitySave = () => {
+        if (document.visibilityState === 'hidden') this._flushPendingSave();
+      };
+      document.addEventListener('visibilitychange', this._onVisibilitySave);
+      window.addEventListener('pagehide', this._flushPendingSave);
+
       this._unsubscribers.push(store.subscribe((st) => {
         if (st) {
-          saveGame(st);
+          const majorChange = (st.currentMap !== prevSaveMap) ||
+            (st.ledger !== prevSaveLedger) ||
+            (st.story !== prevSaveStory);
+          if (majorChange) {
+            prevSaveMap = st.currentMap;
+            prevSaveLedger = st.ledger;
+            prevSaveStory = st.story;
+            if (saveDebounceTimer) { clearTimeout(saveDebounceTimer); saveDebounceTimer = null; }
+            saveGame(st);
+          } else if (!saveDebounceTimer) {
+            saveDebounceTimer = setTimeout(() => {
+              saveDebounceTimer = null;
+              const cur = store.getState();
+              if (cur) saveGame(cur);
+            }, 4500);
+          }
+
           if (st.missions && this._missionFx) {
             for (const m of st.missions) {
               if (m.completed) {
@@ -300,32 +347,42 @@ export class World extends Phaser.Scene {
   update(time, delta) {
     if (this._isExhaustionSequenceRunning) return;
 
-    // Update dynamic night lighting, streetlamps & fireflies every frame!
+    // Clamp huge delta spikes after tab/app resume so movement/clock never jumps wildly
+    const safeDelta = Math.min(Math.max(delta || 0, 0), 100);
+
+    // Update dynamic night lighting, streetlamps & fireflies (daytime fast-path = 0 GPU cost!)
     const store = this.game.registry.get('store');
     const timeOfDay = store?.getState()?.clock?.timeOfDay ?? 480;
     if (this._lightingSystem) {
-      this._lightingSystem.update(timeOfDay, delta, time);
+      this._lightingSystem.update(timeOfDay, safeDelta, time);
     }
 
-    // Freeze player movement & game shortcuts while Story Cutscene, Smartphone, or Dialogue is active
-    const uiBlocking = isStoryCutsceneOpen() ||
-      isSmartphoneOpen() ||
-      Boolean(document.querySelector('.dialogue-overlay.visible')) ||
-      Boolean(document.querySelector('.lj-modal-backdrop'));
+    // Cached/lightweight overlay check (avoids 240 DOM tree querySelector scans per second!)
+    const storyOpen = isStoryCutsceneOpen();
+    const phoneOpen = isSmartphoneOpen();
+    if (!this._dialogueEl || !this._dialogueEl.isConnected) {
+      this._dialogueEl = document.getElementById('dialogue-overlay');
+    }
+    const dialogueOpen = Boolean(this._dialogueEl && this._dialogueEl.classList.contains('visible'));
+    if (time - (this._lastModalCheckMs || 0) >= 80) {
+      this._lastModalCheckMs = time;
+      this._modalOpenCached = Boolean(document.querySelector('.lj-modal-backdrop'));
+    }
+    const modalOpen = Boolean(this._modalOpenCached);
+    const uiBlocking = storyOpen || phoneOpen || dialogueOpen || modalOpen;
 
     if (this._player) {
-      const uiContainer = document.getElementById('ui-container') || document.body;
-      if (!isStoryCutsceneOpen() && !document.querySelector('.dialogue-overlay.visible')) {
+      if (!storyOpen && !dialogueOpen) {
         if (this.keyM && Phaser.Input.Keyboard.JustDown(this.keyM)) {
-          if (isSmartphoneOpen()) closeSmartphoneMenu();
-          else if (!document.querySelector('.lj-modal-backdrop') && this._openSmartphone) this._openSmartphone('home');
+          if (phoneOpen) closeSmartphoneMenu();
+          else if (!modalOpen && this._openSmartphone) this._openSmartphone('home');
         }
         if (this.keyC && Phaser.Input.Keyboard.JustDown(this.keyC)) {
-          if (isSmartphoneOpen()) closeSmartphoneMenu();
+          if (phoneOpen) closeSmartphoneMenu();
           else if (this._openSmartphone) this._openSmartphone('profil');
         }
         if (this.keyR && Phaser.Input.Keyboard.JustDown(this.keyR)) {
-          if (isSmartphoneOpen()) closeSmartphoneMenu();
+          if (phoneOpen) closeSmartphoneMenu();
           else if (this._openSmartphone) this._openSmartphone('kontak');
         }
       }
@@ -334,7 +391,7 @@ export class World extends Phaser.Scene {
         this._player.vx = 0;
         this._player.vy = 0;
         this._player.moving = false;
-        this._player._animate(delta);
+        this._player._animate(safeDelta);
         return;
       }
 
@@ -345,18 +402,28 @@ export class World extends Phaser.Scene {
         this._player.clearPath();
       }
       const colliders = this._mapManager ? this._mapManager.getColliderRects() : [];
-      this._player.update(delta, colliders);
-      if (this._player.moving && this._player.sprite) {
+      this._player.update(safeDelta, colliders);
+      if (this._player.moving && this._player.sprite && (time - (this._lastMoveEmitMs || 0) >= 100)) {
+        this._lastMoveEmitMs = time;
         emit(DOMAIN_EVENTS.PLAYER_MOVED, { x: this._player.sprite.x, y: this._player.sprite.y });
       }
-      this._checkInteractables();
+      // Check interactables every frame if pressing E/Space, otherwise throttle proximity scan to ~12 Hz!
+      const interactKeyPressed = (this.keyE && Phaser.Input.Keyboard.JustDown(this.keyE)) ||
+        (this.keySpace && Phaser.Input.Keyboard.JustDown(this.keySpace));
+      if (interactKeyPressed) {
+        this._triggerCurrentInteraction();
+      } else if (time - (this._lastInteractScanMs || 0) >= 85) {
+        this._lastInteractScanMs = time;
+        this._checkInteractables();
+      }
       if (this._npcManager) {
         this._npcManager.update(time, this._player);
       }
-      if (this._guidanceArrow) {
+      if (this._guidanceArrow && (time - (this._lastGuidanceMs || 0) >= 120)) {
+        this._lastGuidanceMs = time;
         this._guidanceArrow.update(this._mapManager?.currentMapId || 'home');
       }
-      this._updateGameClock(delta);
+      this._updateGameClock(safeDelta);
     }
   }
 
@@ -383,23 +450,11 @@ export class World extends Phaser.Scene {
       const state = store.getState();
       if (!state || !state.clock) return;
 
-      const { clock: newClock, events } = advanceTime(state.clock, minutesToAdvance, 'tick');
+      const { clock: newClock } = advanceTime(state.clock, minutesToAdvance, 'tick');
       this._updateEnergyDrain(minutesToAdvance, 'tick');
-      let ledger = state.ledger;
-
-      for (const ev of events) {
-        if (ev.type === 'allowance_due') {
-          if (ledger) {
-            const allowanceEntry = createAllowanceEntry(newClock.day, newClock.month, newClock.timeOfDay);
-            const res = addEntry(ledger, allowanceEntry);
-            if (res.ok) ledger = res.ledger;
-          }
-        }
-      }
 
       store.setState({
-        clock: newClock,
-        ledger
+        clock: newClock
       });
 
       this._updateAmbientLight(newClock.timeOfDay);
@@ -408,13 +463,16 @@ export class World extends Phaser.Scene {
   }
 
   _updateAmbientLight(timeOfDay) {
+    const resolvedTime = typeof timeOfDay === 'number'
+      ? timeOfDay
+      : (this.game.registry.get('store')?.getState()?.clock?.timeOfDay ?? 480);
     if (this._lightingSystem) {
-      this._lightingSystem.update(timeOfDay, 16);
+      this._lightingSystem.update(resolvedTime, 16);
     }
     // Dynamic Day <-> Night BGM crossfade while walking outdoors (town_hub & kota_pusat)
     const mapId = this._mapManager?.currentMapId;
     if ((mapId === 'town_hub' || mapId === 'kota_pusat') && !isStoryCutsceneOpen()) {
-      const phase = getTimeOfDay({ timeOfDay });
+      const phase = getTimeOfDay({ timeOfDay: resolvedTime });
       const nightKey = phase === 'malam' ? 'malam' : 'siang';
       if (this._lastBgmPhase !== `${mapId}:${nightKey}`) {
         this._lastBgmPhase = `${mapId}:${nightKey}`;
@@ -450,15 +508,16 @@ export class World extends Phaser.Scene {
       }
     }
 
-    // 2. Story Cutscene Auto-Triggers (only trigger chapters whose genuine AI 16:9 CG is installed!)
+    // 2. Story Cutscene Auto-Triggers (ALL 6 buildings enabled for BOTH Male & Female!)
     const gender = (st.character?.gender === 'f' || st.gender === 'f') ? 'f' : 'm';
     const BUILDING_INTRO_STORY = {
-      school:        { id: 'ch1_sekolah',         genders: ['m', 'f'] },
-      masjid:        { id: 'ch2_masjid',          genders: ['m', 'f'] },
-      minimarket:    { id: 'ch_intro_minimarket', genders: ['m', 'f'] },
-      spbu:          { id: 'ch_intro_spbu',       genders: ['m'] }
-      // toko_kosmetik, gym, game_center & spbu(f) scripts are ready in data/stories/
-      // and will be enabled here as soon as their genuine AI CGs finish generating after quota reset.
+      school: { id: 'ch1_sekolah', genders: ['m', 'f'] },
+      masjid: { id: 'ch2_masjid', genders: ['m', 'f'] },
+      minimarket: { id: 'ch_intro_minimarket', genders: ['m', 'f'] },
+      spbu: { id: 'ch_intro_spbu', genders: ['m', 'f'] },
+      toko_kosmetik: { id: 'ch_intro_kosmetik', genders: ['m', 'f'] },
+      gym: { id: 'ch_intro_gym', genders: ['m', 'f'] },
+      game_center: { id: 'ch_intro_arcade', genders: ['m', 'f'] }
     };
     const introEntry = BUILDING_INTRO_STORY[mapId];
     const introChapterId = (introEntry && introEntry.genders.includes(gender)) ? introEntry.id : null;
@@ -466,8 +525,11 @@ export class World extends Phaser.Scene {
       const ch = getChapterMeta(introChapterId);
       if (ch) {
         setTimeout(() => {
+          // Guard against player leaving the map before the 350ms intro delay fires
+          if (this._mapManager?.currentMapId !== mapId) return;
           playStoryChapter(ch.file, store, (rewards) => {
-            audioManager.playForLocation(mapId, getTimeOfDay(store.getState()?.clock || {}));
+            const activeMapId = this._mapManager?.currentMapId || mapId;
+            audioManager.playForLocation(activeMapId, getTimeOfDay(store.getState()?.clock || {}));
             this._mapManager?.syncNPCsForTime?.();
             saveGame(store.getState());
             if (Array.isArray(rewards) && rewards.length > 0) {
@@ -731,13 +793,14 @@ export class World extends Phaser.Scene {
         this._player.facing = 'down';
       }
 
-      // 6. Fade out blackout overlay
+      // 6. Fade out blackout overlay & check Ibu monthly allowance reminder
       setTimeout(() => {
         overlay.style.opacity = '0';
         setTimeout(() => {
           overlay.remove();
           this._isExhaustionSequenceRunning = false;
           this.showPromptFeedback('Kamu bangun kesiangan karena kelelahan.', 3500);
+          setTimeout(() => this._maybeTriggerAllowanceWakeupReminder(), 900);
         }, 600);
       }, 800);
     }, 1200);
@@ -973,8 +1036,22 @@ export class World extends Phaser.Scene {
     }
   }
 
-  _checkInteractables() {
-    if (this._feedbackUntil && Date.now() < this._feedbackUntil) {
+  _triggerCurrentInteraction() {
+    this._checkInteractables(true);
+    const best = this._currentCandidateMeta;
+    if (!best) return;
+    if (best.entityType === 'npc') {
+      const npc = best.target;
+      if (npc?.dialogId) {
+        startDialogue(npc.dialogId, npc.id);
+      }
+    } else if (best.target) {
+      this._openInteraction(best.target);
+    }
+  }
+
+  _checkInteractables(force = false) {
+    if (!force && this._feedbackUntil && Date.now() < this._feedbackUntil) {
       return;
     }
 
@@ -1004,17 +1081,6 @@ export class World extends Phaser.Scene {
       this._promptText.setPosition(camW / 2, camH - 86);
       this._promptText.setText(best.prompt || 'Tekan [E]');
       this._promptText.setVisible(true);
-
-      if (Phaser.Input.Keyboard.JustDown(this.keyE) || Phaser.Input.Keyboard.JustDown(this.keySpace)) {
-        if (best.entityType === 'npc') {
-          const npc = best.target;
-          if (npc.dialogId) {
-            startDialogue(npc.dialogId, npc.id);
-          }
-        } else {
-          this._openInteraction(best.target);
-        }
-      }
     } else {
       this._currentInteractable = null;
       this._currentCandidateMeta = null;
@@ -1087,6 +1153,9 @@ export class World extends Phaser.Scene {
             store.setState(updates);
           }
           emit(DOMAIN_EVENTS.ACTIVITY_COMPLETED, { activityId: 'tidur', action: 'sleep' });
+          // If the player hasn't claimed this month's allowance yet (and is waking up at Home),
+          // Ibu gently reminds them right after waking up!
+          setTimeout(() => this._maybeTriggerAllowanceWakeupReminder(), 420);
         }
       });
       return;
@@ -1364,6 +1433,33 @@ export class World extends Phaser.Scene {
     }
   }
 
+  _maybeTriggerAllowanceWakeupReminder() {
+    const store = this.game.registry.get('store');
+    if (!store) return;
+    const st = store.getState();
+    if (!st || !st.ledger) return;
+    // Only remind at Home (where Ibu lives and monthly allowance can be claimed)
+    const activeMap = this._mapManager?.currentMapId || st.currentMap || 'home';
+    if (activeMap !== 'home') return;
+    if (isStoryCutsceneOpen() || document.querySelector('.dialogue-overlay.visible')) return;
+
+    const clock = st.clock || {};
+    const curMonth = clock.month || 1;
+    const curDay = clock.day || 1;
+    const alreadyClaimed = Boolean(
+      st.ledger.entries?.some(e => (e.kind === 'allowance' || e.type === 'allowance') && (e.month || 1) === curMonth)
+    );
+    if (alreadyClaimed) return;
+
+    const reminderKey = `${curMonth}-${curDay}`;
+    if (st.flags?.lastAllowanceReminderDay === reminderKey) return;
+
+    store.setState({
+      flags: { ...(st.flags || {}), lastAllowanceReminderDay: reminderKey }
+    });
+    startDialogue('dia_ibu_home', 'npc_ibu', null, { startNodeOverride: 'allowance_reminder_wakeup' });
+  }
+
   _exitToMainMenu() {
     const store = this.game.registry.get('store');
     if (store && this._player?.sprite) {
@@ -1467,17 +1563,7 @@ export class World extends Phaser.Scene {
         if (!state || !state.clock) return null;
 
         const { clock: newClock, events } = advanceTime(state.clock, minutes, reason);
-        let ledger = state.ledger;
-        for (const ev of events) {
-          if (ev.type === 'allowance_due') {
-            if (ledger) {
-              const allowanceEntry = createAllowanceEntry(newClock.day, newClock.month, newClock.timeOfDay);
-              const res = addEntry(ledger, allowanceEntry);
-              if (res.ok) ledger = res.ledger;
-            }
-          }
-        }
-        store.setState({ clock: newClock, ledger });
+        store.setState({ clock: newClock });
         this._updateEnergyDrain(minutes, reason);
         this._updateAmbientLight(newClock.timeOfDay);
         this._mapManager?.syncNPCsForTime?.();
