@@ -752,4 +752,56 @@ test('24. v10.5 Kampung Halaman (60x40 kabupaten map, river/bridges, PKL, Alun-A
   assert.ok(phoneSrc.includes('Resign'), 'Post-SMA must allow resigning/pausing a job');
 });
 
+test('25. v11.0 Citampi Stories Overhaul (4 new buildings, 12 street props, powerLines, IN markers & area banner)', () => {
+  const hub = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/town_hub.layout.json'), 'utf8'));
+  assert.ok(hub.objects.length >= 20, `Expected >= 20 dense Citampi buildings, got ${hub.objects.length}`);
+  assert.ok(hub.props.length >= 160, `Expected >= 160 street micro-details, got ${hub.props.length}`);
+  assert.ok(Array.isArray(hub.powerLines) && hub.powerLines.length >= 10, 'Expected >= 10 overhead powerLines');
+
+  const v11Assets = [
+    'assets/buildings/bld_ruko_laundry.png',
+    'assets/buildings/bld_bengkel_motor.png',
+    'assets/buildings/bld_klinik_kampung.png',
+    'assets/buildings/bld_rumah_pagar_toren.png',
+    'assets/props/prop_tiang_listrik.png',
+    'assets/props/prop_tong_sampah_kaleng.png',
+    'assets/props/prop_ban_bekas.png',
+    'assets/props/prop_pohon_kelapa.png',
+    'assets/props/prop_tenda_pkl_oranye.png',
+    'assets/props/prop_tenda_pkl_hijau.png',
+    'assets/props/prop_tenda_pkl_biru.png',
+    'assets/props/prop_gerobak_martabak.png',
+    'assets/props/prop_pagar_kayu_panjang.png',
+    'assets/props/prop_rumput_semak.png',
+    'assets/props/prop_jamur_merah.png',
+    'assets/props/prop_cone_jalan.png'
+  ];
+  for (const rel of v11Assets) {
+    assert.ok(fs.existsSync(path.resolve('game', rel)), `Missing v11.0 Citampi asset: ${rel}`);
+  }
+
+  // Zero building-to-building footprint overlap in dense Citampi layout
+  for (let i = 0; i < hub.objects.length; i++) {
+    const a = hub.objects[i];
+    const ax0 = a.x - (a.footprint?.w || 4) / 2, ax1 = a.x + (a.footprint?.w || 4) / 2;
+    const ay0 = a.y - (a.footprint?.h || 2), ay1 = a.y;
+    for (let j = i + 1; j < hub.objects.length; j++) {
+      const b = hub.objects[j];
+      const bx0 = b.x - (b.footprint?.w || 4) / 2, bx1 = b.x + (b.footprint?.w || 4) / 2;
+      const by0 = b.y - (b.footprint?.h || 2), by1 = b.y;
+      const overlap = ax0 < bx1 && ax1 > bx0 && ay0 < by1 && ay1 > by0;
+      assert.equal(overlap, false, `Building overlap detected: ${a.id} vs ${b.id}`);
+    }
+  }
+
+  // Verify engine & HUD upgrades exist
+  const mmSrc = fs.readFileSync(path.resolve('game/src/game/mapManager.js'), 'utf8');
+  assert.ok(mmSrc.includes('_renderPowerLines'), 'MapManager must render overhead Citampi powerLines');
+  assert.ok(mmSrc.includes('_renderDoorEntryMarkers'), 'MapManager must render floating IN door markers');
+  const hudSrc = fs.readFileSync(path.resolve('game/src/ui/hud.js'), 'utf8');
+  assert.ok(hudSrc.includes('hud-area-banner'), 'HUD must include Citampi wooden parchment area banner');
+  const cssSrc = fs.readFileSync(path.resolve('game/src/ui/tokens.css'), 'utf8');
+  assert.ok(cssSrc.includes('.hud-area-banner'), 'tokens.css must style .hud-area-banner');
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);
