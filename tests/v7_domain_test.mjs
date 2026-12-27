@@ -28,6 +28,7 @@ import { getNPCsAtMap, getNpcLocation, formatNpcWhereabouts, NPC_INTRO_GATES, MA
 import { STORY_CHAPTERS, HEART_EVENT_BY_NPC, getHeartEventChapterForNpc, markChapterSeen, createStoryState } from '../src/domain/story.js';
 import { LIFE_ENDINGS, checkEndingEligibility, evaluateLifeEnding } from '../src/domain/ending.js';
 import { getAmbientCitizensAtMap, AMBIENT_CITIZEN_SCHEDULES } from '../src/domain/ambientCitizens.js';
+import { NavigationGrid } from '../src/game/navigationGrid.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSkipTutorialPatch } from '../src/domain/tutorial.js';
@@ -802,6 +803,94 @@ test('25. v11.0 Citampi Stories Overhaul (4 new buildings, 12 street props, powe
   assert.ok(hudSrc.includes('hud-area-banner'), 'HUD must include Citampi wooden parchment area banner');
   const cssSrc = fs.readFileSync(path.resolve('game/src/ui/tokens.css'), 'utf8');
   assert.ok(cssSrc.includes('.hud-area-banner'), 'tokens.css must style .hud-area-banner');
+});
+
+test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Ojek Overlaps across ALL 14 Maps', () => {
+  const TS = 32;
+  const buildAllColliderRects = (layout) => {
+    const rects = [];
+    for (const c of layout.colliders || []) {
+      rects.push({ name: `col:${c.name || ''}`, x: c.x * TS, y: c.y * TS, w: c.w * TS, h: c.h * TS });
+    }
+    for (const o of layout.objects || []) {
+      const fw = (o.footprint?.w || 4) * TS;
+      const fh = (o.footprint?.h || 2) * TS;
+      rects.push({ name: `obj:${o.id || o.assetId}`, x: o.x * TS - fw / 2, y: o.y * TS - fh, w: fw, h: fh });
+    }
+    for (const p of layout.props || []) {
+      const aid = p.assetId || '';
+      const px = p.x * TS + TS / 2;
+      const py = p.y * TS + TS;
+      let w = 0, h = 0, oy = 0;
+      if (aid.includes('tree') || aid === 'prop_pohon_kelapa') { w = 24; h = 20; oy = 12; }
+      else if (aid.includes('mobil')) { w = 54; h = 20; oy = 12; }
+      else if (aid.includes('bus_kota')) { w = 102; h = 26; oy = 16; }
+      else if (aid.includes('motor_')) { w = 22; h = 14; oy = 8; }
+      else if (aid.includes('gerobak_') || aid.includes('pkl_') || aid.includes('tenda_pkl_')) { w = 68; h = 30; oy = 18; }
+      else if (aid.includes('perosotan_')) { w = 84; h = 34; oy = 20; }
+      else if (aid === 'prop_tiang_listrik') { w = 14; h = 12; oy = 8; }
+      else if (aid === 'prop_pagar_kayu_panjang') { w = 90; h = 14; oy = 9; }
+      else if (aid === 'prop_tong_sampah_kaleng' || aid === 'prop_ban_bekas' || aid === 'prop_cone_jalan') { w = 22; h = 14; oy = 8; }
+      if (w > 0) rects.push({ name: `prop:${aid}@(${p.x},${p.y})`, x: px - w / 2, y: py - oy - h / 2, w, h });
+    }
+    for (const f of layout.furniture || []) {
+      const t = f.type || '';
+      const isDec = f.class_ === 'floor_decal' || f.class_ === 'wall_decor' || f.collidable === false || t.includes('karpet') || t.includes('keset');
+      if (!isDec) {
+        const px = f.x * TS, py = f.y * TS, fw = f.w * TS, fh = f.h * TS;
+        const fpw = f.footprint?.w ? f.footprint.w * TS : (fw > 16 ? fw - 8 : fw);
+        const fph = f.footprint?.h ? f.footprint.h * TS : Math.max(16, Math.floor(fh * 0.4));
+        rects.push({ name: `furn:${f.id || t}`, x: px + (fw - fpw) / 2, y: py + fh - fph, w: fpw, h: fph });
+      }
+    }
+    return rects;
+  };
+
+  // 1. Verify EVERY spawn point on ALL 14 maps is 100% clear (exact +0.5 tile offset, mounted hitbox 14x8!)
+  const mapDir = path.resolve('game/data/maps');
+  const mapFiles = fs.readdirSync(mapDir).filter(f => f.endsWith('.layout.json'));
+  assert.equal(mapFiles.length, 14);
+  const rectsByMap = {};
+  for (const mf of mapFiles) {
+    const layout = JSON.parse(fs.readFileSync(path.join(mapDir, mf), 'utf8'));
+    const rects = buildAllColliderRects(layout);
+    rectsByMap[layout.id] = rects;
+    const spawns = { ...(layout.world?.spawns || {}) };
+    if (layout.world?.spawn) spawns._default = layout.world.spawn;
+    for (const [spName, sp] of Object.entries(spawns)) {
+      const sx = (sp.x + 0.5) * TS, sy = (sp.y + 0.5) * TS;
+      for (const r of rects) {
+        const hit = (sx + 14 > r.x && sx - 14 < r.x + r.w && sy + 8 > r.y && sy - 8 < r.y + r.h);
+        assert.equal(hit, false, `Map ${layout.id} spawn ${spName} (${sp.x},${sp.y}) collides with ${r.name}!`);
+      }
+    }
+  }
+
+  // 2. Verify EVERY Ojek Online drop-off across BOTH exterior districts is 100% clear!
+  const kotaIds = new Set(['halte_kota', 'kampus', 'kantor', 'hunian_kos', 'apartemen', 'obj_dekor_mall', 'obj_dekor_taman_air', 'obj_dekor_kafe', 'obj_dekor_bank', 'obj_dekor_menara']);
+  for (const [destId, [ox, oy]] of Object.entries(OJEK_DROPOFF_COORDS)) {
+    const rects = rectsByMap[kotaIds.has(destId) ? 'kota_pusat' : 'town_hub'];
+    const sx = (ox + 0.5) * TS, sy = (oy + 0.5) * TS;
+    for (const r of rects) {
+      const hit = (sx + 14 > r.x && sx - 14 < r.x + r.w && sy + 8 > r.y && sy - 8 < r.y + r.h);
+      assert.equal(hit, false, `Ojek drop-off ${destId} (${ox},${oy}) collides with ${r.name}!`);
+    }
+  }
+
+  // 3. Verify NavigationGrid NEVER routes final waypoint into a blocked car collider!
+  const carCollider = [{ x: 160, y: 160, w: 64, h: 32 }];
+  const nav = new NavigationGrid(400, 400, carCollider, 16);
+  const pathToCar = nav.findPath(80, 176, 192, 176); // clicking directly inside the car!
+  assert.ok(pathToCar.length >= 1, 'NavigationGrid should find a safe path beside the car');
+  const lastPt = pathToCar[pathToCar.length - 1];
+  const insideCar = (lastPt.x + 8 > 160 && lastPt.x - 8 < 224 && lastPt.y + 5 > 160 && lastPt.y - 5 < 192);
+  assert.equal(insideCar, false, `NavigationGrid final waypoint (${lastPt.x},${lastPt.y}) landed INSIDE car collider!`);
+
+  // 4. Verify PlayerController anti-stuck & sequential collision methods exist
+  const pSrc = fs.readFileSync(path.resolve('game/src/game/player.js'), 'utf8');
+  assert.ok(pSrc.includes('_moveWithCollision'), 'player.js must use sequential X-then-Y collision + corner slide');
+  assert.ok(pSrc.includes('resolveSafePosition'), 'player.js must include MTV + spiral anti-stuck resolver');
+  assert.ok(pSrc.includes('ensureSafePosition'), 'player.js must expose ensureSafePosition for MapManager & World');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
