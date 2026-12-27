@@ -36,6 +36,11 @@ import {
   OJEK_FLAT_FARE, OJEK_RIDE_MINUTES, OJEK_DROPOFF_COORDS,
   getOjekAreaContext, canOrderOjek, createOjekExpense, pickOjekDriver
 } from '../src/domain/ojekOnline.js';
+import {
+  createEventEngine, pickEvent, consumeEvent, serializeEngine, deserializeEngine
+} from '../src/domain/eventEngine.js';
+import { evaluateMonth } from '../src/domain/evaluation.js';
+import { exportSaveCode, importSaveCode } from '../src/state/persistence.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -219,7 +224,12 @@ test('8. NPC Schedule Engine guarantees ZERO duplicate NPCs across all 14 maps f
   // Ayah at work on Monday 10:00 -> kantor (not home!)
   assert.equal(getNpcLocation('npc_ayah', { day: 1, timeOfDay: 10 * 60 }).mapId, 'kantor');
   assert.equal(getNpcLocation('npc_ayah', { day: 1, timeOfDay: 19 * 60 }).mapId, 'home');
-  assert.equal(Object.keys(NPC_SCHEDULES).length, 12);
+  // v9.5 3 New Pusat Kota NPCs (Bu Ratna, Pak Hendra, Kak Nadia)
+  assert.equal(getNpcLocation('npc_bu_ratna', { day: 1, timeOfDay: 9 * 60 }).mapId, 'hunian_kos');
+  assert.equal(getNpcLocation('npc_bu_ratna', { day: 1, timeOfDay: 18 * 60 }).mapId, 'apartemen');
+  assert.equal(getNpcLocation('npc_pak_hendra', { day: 1, timeOfDay: 10 * 60 }).mapId, 'kantor');
+  assert.equal(getNpcLocation('npc_kak_nadia', { day: 1, timeOfDay: 10 * 60 }).mapId, 'kampus');
+  assert.equal(Object.keys(NPC_SCHEDULES).length, 15);
 });
 
 test('9. Skip All Tutorial produces clean ready-to-play state & WorldAtlas covers both districts', () => {
@@ -408,6 +418,7 @@ test('14. v8.6 Stardew x Citampi animated spritesheets (Player 5x3, Rider 3x2, 2
     'npc_ibu', 'npc_ayah', 'npc_budi', 'npc_budi_v6', 'npc_siti',
     'npc_penjual_kantin', 'npc_kasir_minimarket', 'npc_penjaga_kosmetik',
     'npc_petugas_spbu', 'npc_penjaga_game', 'npc_pak_anto', 'npc_coach_tegar', 'npc_ustadz_farhan',
+    'npc_bu_ratna', 'npc_pak_hendra', 'npc_kak_nadia',
     'npc_siswa_1', 'npc_siswa_2', 'npc_siswa_3', 'npc_siswa_4', 'npc_siswa_5', 'npc_siswa_6',
     'npc_warga_bapak_peci', 'npc_warga_ibu_mukena', 'npc_warga_pemuda_koko',
     'npc_warga_ibu_belanja', 'npc_warga_bapak_belanja', 'npc_warga_gym_pria',
@@ -466,6 +477,105 @@ test('17. v9.3 Critical Web+Android regressions stay permanently fixed (expressi
   assert.equal(phoneSrc.includes('FULL_TIME_JOBS.slice(0, 3)'), false, 'Must NOT slice off Analis Keuangan Junior!');
   assert.ok(fs.existsSync(path.resolve('game/vercel.json')), 'vercel.json must exist for static Vercel deploy');
   assert.ok(!fs.existsSync(path.resolve('game/serve.py')), 'serve.py must not sit in game root');
+});
+
+test('18. v9.5 Financial Event Engine (E01-E11) & Monthly Evaluation Report Card', () => {
+  const eventsData = JSON.parse(fs.readFileSync(path.resolve('game/data/events.phase1.json'), 'utf8'));
+  assert.equal(eventsData.events.length, 11);
+
+  let engine = createEventEngine(eventsData, 12345);
+  const picked = pickEvent(engine, { cash: 500000, gasoline: 15 }, 10, 1);
+  assert.ok(picked && picked.id && Array.isArray(picked.choices), 'Should pick an eligible financial dilemma');
+  engine = consumeEvent(engine, 'E02');
+  const saved = serializeEngine(engine);
+  const restored = deserializeEngine(eventsData, saved);
+  assert.ok(restored.consumed.has('E02'), 'Consumed non-repeatable event must survive serialize/deserialize');
+
+  // Monthly evaluation report card accuracy
+  let l = createLedger();
+  l = addEntry(l, createAllowanceEntry(1, 1, 480)).ledger;
+  l = addEntry(l, createExpenseEntry(2, 1, 'jajan', 50000, 'Jajan', 600)).ledger;
+  l = addEntry(l, createExpenseEntry(3, 1, 'transportasi', 30000, 'Bensin', 700)).ledger;
+  l = addEntry(l, createSavingsDepositEntry(4, 1, 200000, 800)).ledger;
+  const rep = evaluateMonth(l, 1);
+  assert.equal(rep.income, 1000000);
+  assert.equal(rep.expense, 80000);
+  assert.equal(rep.netSaved, 920000);
+});
+
+test('19. v9.5 Offline Save Export/Import Code round-trip & tamper protection', () => {
+  const mem = new Map();
+  const prevLS = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+  try {
+    let l = createLedger();
+    l = addEntry(l, createAllowanceEntry(1, 1, 480)).ledger;
+    const sample = {
+      schemaVersion: SCHEMA_VERSION,
+      character: { name: 'Alya', gender: 'f', fatherName: 'Ayah', motherName: 'Ibu' },
+      playerName: 'Alya',
+      gender: 'f',
+      ledger: l,
+      clock: { day: 12, month: 2, year: 1, timeOfDay: 600 },
+      stats: createCharacterStats('membaca'),
+      eventsResolved: 4
+    };
+    const exp = exportSaveCode(sample);
+    assert.equal(exp.success, true);
+    assert.ok(exp.code.startsWith('LJ95:'));
+
+    const imp = importSaveCode(exp.code);
+    assert.equal(imp.success, true, imp.error || '');
+    assert.equal(imp.state.character.name, 'Alya');
+    assert.equal(imp.state.character.gender, 'f');
+    assert.equal(getCash(imp.state.ledger), 1000000);
+    assert.equal(imp.state.eventsResolved, 4);
+
+    // Reject corrupt / tampered codes cleanly
+    assert.equal(importSaveCode('').success, false);
+    assert.equal(importSaveCode('LJ95:!!!NOT_BASE64!!!').success, false);
+    assert.equal(importSaveCode('{"__proto__":{"polluted":true},"schemaVersion":4}').success, false);
+  } finally {
+    if (prevLS === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = prevLS;
+  }
+});
+
+test('20. v9.5 All 12 interiors upgraded with brightTheme/lights & all 15 NPCs have portraits + 5 expressions', () => {
+  const interiors = [
+    'home', 'school', 'minimarket', 'toko_kosmetik', 'spbu', 'game_center',
+    'gym', 'masjid', 'hunian_kos', 'apartemen', 'kampus', 'kantor'
+  ];
+  for (const id of interiors) {
+    const m = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${id}.layout.json`), 'utf8'));
+    assert.equal(m.interiorTheme?.brightInterior, true, `${id} missing brightInterior theme`);
+    assert.ok(Array.isArray(m.indoorLights) && m.indoorLights.length >= 3, `${id} needs >= 3 indoorLights`);
+  }
+  for (const postId of ['hunian_kos', 'apartemen', 'kampus', 'kantor']) {
+    const m = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${postId}.layout.json`), 'utf8'));
+    assert.ok(m.furniture.length >= 18, `${postId} should have >= 18 rich furniture props, got ${m.furniture.length}`);
+  }
+
+  // All 15 canonical NPCs have base portrait .webp + 5 expressions .webp = 75 expression files!
+  const npcs = Object.values(NPC_REGISTRY);
+  assert.equal(npcs.length, 15);
+  const exprs = ['neutral', 'happy', 'proud', 'surprised', 'thinking'];
+  for (const npc of npcs) {
+    assert.ok(fs.existsSync(path.resolve('game', npc.portrait)), `Missing portrait: ${npc.portrait}`);
+    const base = path.basename(npc.portrait, '.webp').replace(/^portrait_/, '');
+    for (const ex of exprs) {
+      const exPath = path.resolve('game/assets/portraits/expressions', `${base}_${ex}.webp`);
+      assert.ok(fs.existsSync(exPath), `Missing expression: ${base}_${ex}.webp`);
+    }
+  }
+  // Confirm legacy dead files removed
+  for (const dead of ['game/src/ui/statusPanel.js', 'game/src/ui/cashbook.js', 'game/src/ui/budgetPanel.js', 'game/data/dialogues/ayah.json']) {
+    assert.ok(!fs.existsSync(path.resolve(dead)), `Dead legacy file should be deleted: ${dead}`);
+  }
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
