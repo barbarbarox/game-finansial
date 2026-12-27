@@ -676,4 +676,80 @@ test('23. v10.0 Heart Events Stage 5 registry, Graduation pacing & Ending persis
   assert.ok(st.unlockedGallery.includes('ending_sarjana'));
 });
 
+test('24. v10.5 Kampung Halaman (60x40 kabupaten map, river/bridges, PKL, Alun-Alun) & Endless Post-SMA switching', () => {
+  assert.equal(WORLD_AREAS.town_hub.name, 'Kampung Halaman');
+  assert.equal(MAP_LABELS.town_hub, 'Kampung Halaman');
+
+  const hub = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/town_hub.layout.json'), 'utf8'));
+  assert.equal(hub.displayName, 'Kampung Halaman');
+  assert.equal(hub.world.widthTiles, 60);
+  assert.equal(hub.world.heightTiles, 40);
+  assert.equal(hub.terrain.assetId, 'terrain_plate_kampung_v10');
+  assert.ok(fs.existsSync(path.resolve('game/assets/terrain/terrain_plate_kampung_v10.png')));
+  assert.ok(hub.objects.length >= 17, `Expected >= 17 kabupaten buildings, got ${hub.objects.length}`);
+  assert.equal(hub.colliders.length, 6, 'Should have 6 river colliders leaving 4 walkable bridges');
+
+  // Verify every new building & PKL prop file exists on disk
+  for (const rel of [
+    'assets/buildings/bld_rumah_tetangga_1.png',
+    'assets/buildings/bld_rumah_tetangga_2.png',
+    'assets/buildings/bld_rumah_tetangga_3.png',
+    'assets/buildings/bld_kos_kampung.png',
+    'assets/buildings/bld_warung_kelontong.png',
+    'assets/buildings/bld_pos_kamling.png',
+    'assets/props/prop_gerobak_eskrim.png',
+    'assets/props/prop_pkl_bakso.png',
+    'assets/props/prop_pkl_angkringan.png',
+    'assets/props/prop_perosotan_ayunan.png',
+    'assets/props/prop_gawang_kiri.png',
+    'assets/props/prop_gawang_kanan.png'
+  ]) {
+    assert.ok(fs.existsSync(path.resolve('game', rel)), `Missing v10.5 asset: ${rel}`);
+  }
+
+  // Verify ZERO spawns, Ojek drop-offs, or NPC town_hub spots fall inside any river collider or building footprint!
+  const isBlocked = (px, py) => {
+    for (const c of hub.colliders) {
+      if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) return `river:${c.name}`;
+    }
+    for (const o of hub.objects) {
+      const fw = o.footprint?.w || 4;
+      const fh = o.footprint?.h || 2;
+      if (px >= o.x - fw / 2 && px <= o.x + fw / 2 && py >= o.y - fh && py <= o.y) return `bld:${o.id}`;
+    }
+    return null;
+  };
+  for (const [spName, sp] of Object.entries(hub.world.spawns)) {
+    const hit = isBlocked(sp.x, sp.y);
+    assert.equal(hit, null, `Spawn ${spName} (${sp.x},${sp.y}) collides with ${hit}!`);
+  }
+  for (const key of ['home', 'school', 'masjid', 'alun_alun', 'minimarket', 'toko_kosmetik', 'spbu', 'gym', 'game_center', 'kos_kampung', 'halte_awal']) {
+    const [ox, oy] = OJEK_DROPOFF_COORDS[key];
+    const hit = isBlocked(ox, oy);
+    assert.equal(hit, null, `Ojek drop-off ${key} (${ox},${oy}) collides with ${hit}!`);
+  }
+  for (const [npcId, slots] of Object.entries(NPC_SCHEDULES)) {
+    for (const s of slots) {
+      if (s.mapId === 'town_hub') {
+        const hit = isBlocked(s.x, s.y);
+        assert.equal(hit, null, `NPC ${npcId} (${s.x},${s.y}) collides with ${hit}!`);
+      }
+    }
+  }
+  for (const cit of AMBIENT_CITIZEN_SCHEDULES) {
+    for (const s of cit.slots) {
+      if (s.mapId === 'town_hub') {
+        const hit = isBlocked(s.x, s.y);
+        assert.equal(hit, null, `Ambient ${cit.id} (${s.x},${s.y}) collides with ${hit}!`);
+      }
+    }
+  }
+
+  // Verify continuous Post-SMA job switching & resign UI exists
+  const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  assert.ok(phoneSrc.includes('Pindah Kerja ke Sini'), 'Post-SMA must allow switching full-time jobs freely');
+  assert.ok(phoneSrc.includes('Ganti Sambilan ke Sini'), 'Post-SMA must allow switching part-time jobs freely');
+  assert.ok(phoneSrc.includes('Resign'), 'Post-SMA must allow resigning/pausing a job');
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);
