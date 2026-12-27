@@ -324,7 +324,7 @@
     },
     {
       "id": "bg_mainmenu_town",
-      "file": "assets/backgrounds/bg_mainmenu_town.png",
+      "file": "assets/backgrounds/bg_mainmenu_town.webp",
       "type": "image",
       "status": "placeholder",
       "source": "ai-generated",
@@ -1812,7 +1812,7 @@
     },
     {
       "id": "portrait_player_m",
-      "file": "assets/portraits/portrait_player_m.png",
+      "file": "assets/portraits/portrait_player_m.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1829,7 +1829,7 @@
     },
     {
       "id": "portrait_player_f",
-      "file": "assets/portraits/portrait_player_f.png",
+      "file": "assets/portraits/portrait_player_f.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1846,7 +1846,7 @@
     },
     {
       "id": "portrait_ibu",
-      "file": "assets/portraits/portrait_ibu.png",
+      "file": "assets/portraits/portrait_ibu.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1864,7 +1864,7 @@
     },
     {
       "id": "portrait_ayah",
-      "file": "assets/portraits/portrait_ayah.png",
+      "file": "assets/portraits/portrait_ayah.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1882,7 +1882,7 @@
     },
     {
       "id": "portrait_teman_l",
-      "file": "assets/portraits/portrait_teman_l.png",
+      "file": "assets/portraits/portrait_teman_l.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1900,7 +1900,7 @@
     },
     {
       "id": "portrait_teman_p",
-      "file": "assets/portraits/portrait_teman_p.png",
+      "file": "assets/portraits/portrait_teman_p.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1918,7 +1918,7 @@
     },
     {
       "id": "portrait_penjual_kantin",
-      "file": "assets/portraits/portrait_penjual_kantin.png",
+      "file": "assets/portraits/portrait_penjual_kantin.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1936,7 +1936,7 @@
     },
     {
       "id": "portrait_kasir_minimarket",
-      "file": "assets/portraits/portrait_kasir_minimarket.png",
+      "file": "assets/portraits/portrait_kasir_minimarket.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1954,7 +1954,7 @@
     },
     {
       "id": "portrait_penjaga_kosmetik",
-      "file": "assets/portraits/portrait_penjaga_kosmetik.png",
+      "file": "assets/portraits/portrait_penjaga_kosmetik.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1972,7 +1972,7 @@
     },
     {
       "id": "portrait_petugas_spbu",
-      "file": "assets/portraits/portrait_petugas_spbu.png",
+      "file": "assets/portraits/portrait_petugas_spbu.webp",
       "type": "image",
       "width": 192,
       "height": 256,
@@ -1990,7 +1990,7 @@
     },
     {
       "id": "portrait_penjaga_game",
-      "file": "assets/portraits/portrait_penjaga_game.png",
+      "file": "assets/portraits/portrait_penjaga_game.webp",
       "type": "image",
       "width": 192,
       "height": 256,

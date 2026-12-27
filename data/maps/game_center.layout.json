@@ -552,22 +552,26 @@
       "id": "int_main_arcade",
       "type": "activity",
       "activityId": "main_game",
+      "cost": 15000,
+      "categoryId": "hiburan",
       "x": 2.4,
       "y": 4.7,
       "w": 10.2,
       "h": 1.5,
-      "prompt": "Tekan [E] Main Game Co-op & Rhythm (Rp10.000 · +5 🤝, +4 🗣️, +2 🧠)",
+      "prompt": "Tekan [E] Main Game Co-op & Rhythm (Rp15.000 · +5 🤝, +4 🗣️, +2 🧠)",
       "action": "play_arcade"
     },
     {
       "id": "int_mesin_capit",
       "type": "activity",
       "activityId": "claw_machine",
+      "cost": 5000,
+      "categoryId": "hiburan",
       "x": 2.3,
       "y": 9.3,
       "w": 4.2,
       "h": 1.2,
-      "prompt": "Tekan [E] Main Mesin Capit Boneka (Rp5.000)",
+      "prompt": "Tekan [E] Main Mesin Capit Boneka (Rp5.000 · Peluang Hadiah)",
       "action": "claw_machine"
     },
     {

@@ -2,7 +2,7 @@
   "id": "dia_ustadz_masjid",
   "npcId": "npc_ustadz_farhan",
   "npcName": "Ustadz Farhan",
-  "portrait": "assets/portraits/portrait_ustadz_farhan.png",
+  "portrait": "assets/portraits/portrait_ustadz_farhan.webp",
   "timeGreetings": {
     "pagi": "Assalamu'alaikum, {player}. Sejuk sekali pagi ini, alhamdulillah.",
     "siang": "Assalamu'alaikum, Nak. Yuk teduh dulu di serambi masjid.",

@@ -2,7 +2,7 @@
   "id": "dia_coach_gym",
   "npcId": "npc_coach_tegar",
   "npcName": "Coach Tegar",
-  "portrait": "assets/portraits/portrait_coach_tegar.png",
+  "portrait": "assets/portraits/portrait_coach_tegar.webp",
   "contextNodes": [
     { "maps": ["town_hub"], "nodeId": "start_jogging" },
     { "maps": ["gym"], "nodeId": "start" }

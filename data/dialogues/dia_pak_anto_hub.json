@@ -2,7 +2,7 @@
   "id": "dia_pak_anto_hub",
   "npcId": "npc_pak_anto",
   "npcName": "Pak Anto",
-  "portrait": "assets/portraits/portrait_pak_anto.png",
+  "portrait": "assets/portraits/portrait_pak_anto.webp",
   "contextNodes": [
     { "maps": ["masjid"], "nodeId": "start_masjid" },
     { "maps": ["town_hub"], "times": ["malam"], "nodeId": "start_ronda_malam" },

@@ -2,7 +2,7 @@
   "id": "dia_rani_game",
   "npcId": "npc_rani",
   "npcName": "Rani",
-  "portrait": "assets/portraits/portrait_teman_p.png",
+  "portrait": "assets/portraits/portrait_teman_p.webp",
   "contextNodes": [
     { "maps": ["school"], "nodeId": "start_school" },
     { "maps": ["toko_kosmetik"], "nodeId": "start_kosmetik" },

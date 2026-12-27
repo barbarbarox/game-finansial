@@ -15,7 +15,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/intro_minimarket_{gender}.png",
+      "image": "assets/stories/intro_minimarket_{gender}.webp",
       "camera": "zoom_in_slow",
       "speaker": "Rian",
       "speakerType": "npc",
@@ -23,14 +23,14 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/intro_minimarket_{gender}.png",
+      "image": "assets/stories/intro_minimarket_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Eh iya kak, kok hafal banget sih? Aku baru pertama kali mampir belanja sendiri di sini nih."
     },
     {
       "id": "b3",
-      "image": "assets/stories/intro_minimarket_{gender}.png",
+      "image": "assets/stories/intro_minimarket_{gender}.webp",
       "camera": "pan_left",
       "speaker": "Rian",
       "speakerType": "npc",
@@ -38,7 +38,7 @@
     },
     {
       "id": "b4",
-      "image": "assets/stories/intro_minimarket_{gender}.png",
+      "image": "assets/stories/intro_minimarket_{gender}.webp",
       "speaker": "Rian",
       "speakerType": "npc",
       "text": "Nih tips rahasia dari anak kasir: sebelum masukin camilan ke keranjang, bedain dulu mana kebutuhan buat isi energi sama mana yang cuma laper mata. Eh, biasanya kalau jajan kamu tim mana nih?",
@@ -77,7 +77,7 @@
     },
     {
       "id": "b5",
-      "image": "assets/stories/intro_minimarket_{gender}.png",
+      "image": "assets/stories/intro_minimarket_{gender}.webp",
       "speaker": "Narator",
       "speakerType": "narrator",
       "text": "Obrolan ringan bareng Rian bikin belanja di Mini Mart terasa jauh lebih seru dan terencana. Kemampuan Finansial & Komunikasimu meningkat!"

@@ -16,7 +16,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/intro_arcade_{gender}.png",
+      "image": "assets/stories/intro_arcade_{gender}.webp",
       "camera": "zoom_in_slow",
       "speaker": "Kak Riko",
       "speakerType": "npc",
@@ -24,14 +24,14 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/intro_arcade_{gender}.png",
+      "image": "assets/stories/intro_arcade_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Halo Kak Riko! Aku {player}. Wah lampunya keren banget, mesin arcade sama komputer co-op-nya lengkap semua!"
     },
     {
       "id": "b3",
-      "image": "assets/stories/intro_arcade_{gender}.png",
+      "image": "assets/stories/intro_arcade_{gender}.webp",
       "camera": "pan_left",
       "speaker": "Kak Riko",
       "speakerType": "npc",
@@ -39,7 +39,7 @@
     },
     {
       "id": "b4",
-      "image": "assets/stories/intro_arcade_{gender}.png",
+      "image": "assets/stories/intro_arcade_{gender}.webp",
       "speaker": "Kak Riko",
       "speakerType": "npc",
       "text": "Nih gue kasih satu ronde coba gratis! Kamu lebih jago peran apa kalau lagi main tim?",
@@ -79,7 +79,7 @@
     },
     {
       "id": "b5",
-      "image": "assets/stories/intro_arcade_{gender}.png",
+      "image": "assets/stories/intro_arcade_{gender}.webp",
       "speaker": "Narator",
       "speakerType": "narrator",
       "text": "Ronde percobaan bareng Kak Riko berjalan super seru! Kemampuan Kerja Tim, Kecerdasan, dan Komunikasimu langsung terasah."

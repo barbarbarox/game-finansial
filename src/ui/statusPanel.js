@@ -135,7 +135,7 @@ export function createStatusModal(container, store, initialTab = 'profil', onFee
     portraitWrap.className = 'lj-id-portrait-wrap';
     const img = document.createElement('img');
     img.className = 'lj-id-portrait';
-    img.src = isFemale ? 'assets/portraits/portrait_player_f.png' : 'assets/portraits/portrait_player_m.png';
+    img.src = isFemale ? 'assets/portraits/portrait_player_f.webp' : 'assets/portraits/portrait_player_m.webp';
     img.alt = char.name || 'Pemain';
     portraitWrap.appendChild(img);
 

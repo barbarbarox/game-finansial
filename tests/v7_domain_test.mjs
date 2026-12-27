@@ -8,7 +8,8 @@
 import assert from 'node:assert/strict';
 import {
   createLedger, addEntry, getCash, getTotalIncome, getTotalExpense,
-  createAllowanceEntry, createRezekiEntry, createSalaryEntry, createRentEntry, runInvariants
+  createAllowanceEntry, createRezekiEntry, createSalaryEntry, createRentEntry,
+  createTuitionEntry, createSavingsDepositEntry, createExpenseEntry, runInvariants
 } from '../src/domain/ledger.js';
 import {
   createCharacterStats, applyStatGain, ACTIVITY_STAT_GAINS, getEffectiveMaxEnergy
@@ -340,11 +341,11 @@ test('11. First-encounter NPC visibility gates & all 5 building intro story JSON
     assert.ok(data.completionRewards?.stats && Object.keys(data.completionRewards.stats).length >= 2, `Missing stat rewards in ${cid}`);
   }
   for (const cg of [
-    'intro_minimarket_m.png', 'intro_minimarket_f.png',
-    'intro_spbu_m.png', 'intro_spbu_f.png',
-    'intro_kosmetik_m.png', 'intro_kosmetik_f.png',
-    'intro_gym_m.png', 'intro_gym_f.png',
-    'intro_arcade_m.png', 'intro_arcade_f.png'
+    'intro_minimarket_m.webp', 'intro_minimarket_f.webp',
+    'intro_spbu_m.webp', 'intro_spbu_f.webp',
+    'intro_kosmetik_m.webp', 'intro_kosmetik_f.webp',
+    'intro_gym_m.webp', 'intro_gym_f.webp',
+    'intro_arcade_m.webp', 'intro_arcade_f.webp'
   ]) {
     assert.ok(fs.existsSync(path.resolve('game/assets/stories', cg)), `Missing genuine AI CG: ${cg}`);
   }
@@ -417,6 +418,54 @@ test('14. v8.6 Stardew x Citampi animated spritesheets (Player 5x3, Rider 3x2, 2
     const s = readPngSize(rel);
     assert.deepEqual(s, { w: 128, h: 64 }, `Expected 128x64 (4-frame idle/breathe/blink) for ${rel}, got ${s.w}x${s.h}`);
   }
+});
+
+test('15. v9.3 Housing bonus rounding (+10%/+15% boosts small stats) & complete activity stat coverage', () => {
+  const base = createCharacterStats();
+  // Belajar mandiri (+2) with Apartemen +15% MUST yield +3 (not rounded back to 2!)
+  const rApt = applyStatGain(base, ACTIVITY_STAT_GAINS.belajar_mandiri, null, 0.15);
+  assert.equal(rApt.appliedGains.kecerdasan, 3);
+  const rKos = applyStatGain(base, ACTIVITY_STAT_GAINS.belajar_mandiri, null, 0.10);
+  assert.equal(rKos.appliedGains.kecerdasan, 3);
+  // Newly wired activities all grant positive stats
+  for (const act of ['baca_perpus', 'konsultasi_skincare', 'tester_skincare', 'claw_machine', 'nonton_turnamen', 'isi_angin', 'pompa_angin_ban', 'fotokopi']) {
+    assert.ok(ACTIVITY_STAT_GAINS[act] && Object.keys(ACTIVITY_STAT_GAINS[act]).length > 0, `Missing stat gain for ${act}`);
+  }
+});
+
+test('16. v9.3 Ledger tuition, savings minuteOfDay safety & legacy category aliases', () => {
+  let l = createLedger();
+  l = addEntry(l, createAllowanceEntry(1, 1, 360)).ledger;
+  const dep = createSavingsDepositEntry(1, 1, 150000, 480, 'Tabungan awal');
+  assert.equal(typeof dep.minuteOfDay, 'number');
+  assert.equal(dep.minuteOfDay, 480);
+  assert.equal(dep.description, 'Tabungan awal');
+  l = addEntry(l, dep).ledger;
+  const tut = createTuitionEntry(1, 2, 350000, 'Beasiswa Parsial', 360);
+  l = addEntry(l, tut).ledger;
+  const expTr = createExpenseEntry(2, 1, 'BEBAN_TRANSPORT', 3000, 'Bus test', 480);
+  assert.equal(expTr.lines[0].accountId, 'BEBAN_TRANSPORTASI');
+  const expPr = createExpenseEntry(2, 1, 'BEBAN_PRIBADI', 25000, 'Skincare test', 480);
+  assert.equal(expPr.lines[0].accountId, 'BEBAN_PERAWATAN_DIRI');
+  l = addEntry(l, expTr).ledger;
+  l = addEntry(l, expPr).ledger;
+  assert.equal(runInvariants(l).pass, true);
+});
+
+test('17. v9.3 Critical Web+Android regressions stay permanently fixed (expressions WebP, zero alert/confirm, no free gas on sleep, all 4+4 jobs)', () => {
+  const dlgSrc = fs.readFileSync(path.resolve('game/src/ui/dialogueBox.js'), 'utf8');
+  assert.ok(dlgSrc.includes('\\.(png|webp)$'), 'dialogueBox.js must match both .png and .webp portraits');
+  for (const uiFile of ['game/src/ui/shopPanel.js', 'game/src/ui/itemActionPopup.js', 'game/src/ui/settings.js']) {
+    const code = fs.readFileSync(path.resolve(uiFile), 'utf8').replace(/\/\/.*$/gm, '');
+    assert.equal(/\b(?:window\.)?(?:alert|confirm)\s*\(/.test(code), false, `Native alert/confirm found in ${uiFile}`);
+  }
+  const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
+  assert.equal(worldSrc.includes('gasoline: 100,\n              energy:'), false, 'Sleep must NOT refill gasoline to 100!');
+  assert.ok(worldSrc.includes('_handleClockEvents'), 'World.js must process monthChanged/yearChanged clock events');
+  const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  assert.equal(phoneSrc.includes('FULL_TIME_JOBS.slice(0, 3)'), false, 'Must NOT slice off Analis Keuangan Junior!');
+  assert.ok(fs.existsSync(path.resolve('game/vercel.json')), 'vercel.json must exist for static Vercel deploy');
+  assert.ok(!fs.existsSync(path.resolve('game/serve.py')), 'serve.py must not sit in game root');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);

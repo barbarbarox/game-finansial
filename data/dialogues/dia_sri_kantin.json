@@ -2,7 +2,7 @@
   "id": "dia_sri_kantin",
   "npcId": "npc_sri",
   "npcName": "Ibu Sri",
-  "portrait": "assets/portraits/portrait_penjual_kantin.png",
+  "portrait": "assets/portraits/portrait_penjual_kantin.webp",
   "contextNodes": [
     { "maps": ["minimarket"], "nodeId": "start_minimarket" },
     { "maps": ["school"], "nodeId": "start" }

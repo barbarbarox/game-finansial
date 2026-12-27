@@ -6,7 +6,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/ch0_scene1_room_{gender}.png",
+      "image": "assets/stories/ch0_scene1_room_{gender}.webp",
       "camera": "zoom_in_slow",
       "speaker": "Narator",
       "speakerType": "narrator",
@@ -14,21 +14,21 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/ch0_scene1_room_{gender}.png",
+      "image": "assets/stories/ch0_scene1_room_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Gila sih, nggak kerasa udah umur 17 tahun dan masuk kelas 12 aja... Rasanya baru kemarin orientasi, eh setahun lagi udah harus lulus dan mikirin jalan hidup sendiri."
     },
     {
       "id": "b3",
-      "image": "assets/stories/ch0_scene1_room_{gender}.png",
+      "image": "assets/stories/ch0_scene1_room_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Mau kuliah sambil kerja sambilan atau langsung kerja dan ngekos sendiri, semuanya pasti butuh skill dan tabungan dari sekarang. Oke, mulai serius deh hari ini!"
     },
     {
       "id": "b4",
-      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.webp",
       "camera": "pan_right",
       "speaker": "Ibu",
       "speakerType": "npc",
@@ -36,21 +36,21 @@
     },
     {
       "id": "b5",
-      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.webp",
       "speaker": "Ayah",
       "speakerType": "npc",
       "text": "Betul kata Ibu. Tahun ini latihan kemandirian buat kamu, Nak. Mulai bulan ini, Ayah sama Ibu kasih uang saku bulanan Rp1.000.000 — kamu sendiri yang pegang dan atur."
     },
     {
       "id": "b6",
-      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.webp",
       "speaker": "Ibu",
       "speakerType": "npc",
       "text": "Nanti ambil uang sakunya ke Ibu di dapur ya, terus langsung susun anggaran dan masukin sebagian ke Celengan Ayam. Biar pas lulus nanti kamu udah jago ngatur keuangan sendiri!"
     },
     {
       "id": "b7",
-      "image": "assets/stories/ch0_scene2_breakfast_{gender}.png",
+      "image": "assets/stories/ch0_scene2_breakfast_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Siap, Ayah, Ibu! Tahun terakhir SMA ini bakal aku manfaatin maksimal...",
@@ -93,15 +93,15 @@
     },
     {
       "id": "b8",
-      "image": "assets/stories/ch0_scene3_town_{gender}.png",
+      "image": "assets/stories/ch0_scene3_town_{gender}.webp",
       "camera": "zoom_out_slow",
       "speaker": "Narator",
       "speakerType": "narrator",
-      "text": "Di luar rumah, Kota Harmoni terbentang cerah — mulai dari SMA Negeri 1, Masjid Al-Harmoni, Gym, Game Center, sampai Distrik Timur tempat kampus, kantor, dan hunian masa depan menunggu."
+      "text": "Di luar rumah, Kota Harmoni terbentang cerah — mulai dari SMA Negeri 1, Masjid Al-Harmoni, Gym, Game Center, hingga Halte Bus menuju Pusat Kota Harmoni tempat kampus, kantor, dan hunian masa depan menunggu."
     },
     {
       "id": "b9",
-      "image": "assets/stories/ch0_scene3_town_{gender}.png",
+      "image": "assets/stories/ch0_scene3_town_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Oke, gas! Setiap langkah, latihan, dan rupiah mulai hari ini bakal nentuin masa depanku!"

@@ -2,7 +2,7 @@
   "id": "dia_ayah_home",
   "npcId": "npc_ayah",
   "npcName": "Ayah",
-  "portrait": "assets/portraits/portrait_ayah.png",
+  "portrait": "assets/portraits/portrait_ayah.webp",
   "contextNodes": [
     { "maps": ["kantor"], "nodeId": "start_kantor" },
     { "maps": ["masjid"], "nodeId": "start_masjid" },

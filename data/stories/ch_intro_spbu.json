@@ -15,7 +15,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/intro_spbu_{gender}.png",
+      "image": "assets/stories/intro_spbu_{gender}.webp",
       "camera": "zoom_in_slow",
       "speaker": "Bang Dodi",
       "speakerType": "npc",
@@ -23,14 +23,14 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/intro_spbu_{gender}.png",
+      "image": "assets/stories/intro_spbu_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Haha halo Bang Dodi! Aku {player}. Baru pertama mampir nih biar paham cara isi bensin sendiri kalau motor udah mau habis."
     },
     {
       "id": "b3",
-      "image": "assets/stories/intro_spbu_{gender}.png",
+      "image": "assets/stories/intro_spbu_{gender}.webp",
       "camera": "pan_left",
       "speaker": "Bang Dodi",
       "speakerType": "npc",
@@ -38,7 +38,7 @@
     },
     {
       "id": "b4",
-      "image": "assets/stories/intro_spbu_{gender}.png",
+      "image": "assets/stories/intro_spbu_{gender}.webp",
       "speaker": "Bang Dodi",
       "speakerType": "npc",
       "text": "Eh ngomong-ngomong, kalau keliling Kota Harmoni kamu lebih sering bawa motor sendiri atau naik transportasi umum nih?",
@@ -77,7 +77,7 @@
     },
     {
       "id": "b5",
-      "image": "assets/stories/intro_spbu_{gender}.png",
+      "image": "assets/stories/intro_spbu_{gender}.webp",
       "speaker": "Narator",
       "speakerType": "narrator",
       "text": "Bang Dodi dengan ramah mengecek tekanan ban motormu secara gratis sambil berbagi tips hemat BBM. Stat Finansial & Komunikasimu bertambah!"

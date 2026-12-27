@@ -15,7 +15,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/intro_gym_{gender}.png",
+      "image": "assets/stories/intro_gym_{gender}.webp",
       "camera": "zoom_in_slow",
       "speaker": "Coach Tegar",
       "speakerType": "npc",
@@ -23,14 +23,14 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/intro_gym_{gender}.png",
+      "image": "assets/stories/intro_gym_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Halo Coach Tegar! Aku {player}. Iya nih Coach, biar nggak gampang capek pas sekolah sama aktivitas seharian di kota."
     },
     {
       "id": "b3",
-      "image": "assets/stories/intro_gym_{gender}.png",
+      "image": "assets/stories/intro_gym_{gender}.webp",
       "camera": "pan_left",
       "speaker": "Coach Tegar",
       "speakerType": "npc",
@@ -38,7 +38,7 @@
     },
     {
       "id": "b4",
-      "image": "assets/stories/intro_gym_{gender}.png",
+      "image": "assets/stories/intro_gym_{gender}.webp",
       "speaker": "Coach Tegar",
       "speakerType": "npc",
       "text": "Sebelum mulai latihan rutin di sini, gaya latihan mana yang paling bikin kamu semangat?",
@@ -78,7 +78,7 @@
     },
     {
       "id": "b5",
-      "image": "assets/stories/intro_gym_{gender}.png",
+      "image": "assets/stories/intro_gym_{gender}.webp",
       "speaker": "Narator",
       "speakerType": "narrator",
       "text": "Usai sesi pemanasan singkat bersama Coach Tegar, tubuhmu terasa jauh lebih segar dan bugar. Stat Kekuatan & Kerja Timmu naik!"

@@ -41,7 +41,7 @@ export const NPC_REGISTRY = {
     name: 'Ibu',
     role: 'Ibu Rumah Tangga',
     location: 'Rumah',
-    portrait: 'assets/portraits/portrait_ibu.png',
+    portrait: 'assets/portraits/portrait_ibu.webp',
     favorites: ['pisang', 'teh_kemasan', 'roti_isi', 'jus_kotak'],
     favReply: 'Wah, terima kasih banyak nak! Ibu suka sekali {item} ini. Kamu memang anak yang penuh perhatian.',
     normalReply: 'Terima kasih ya nak sudah repot-repot membawakan {item} untuk Ibu!'
@@ -51,7 +51,7 @@ export const NPC_REGISTRY = {
     name: 'Ayah',
     role: 'Kepala Keluarga',
     location: 'Rumah',
-    portrait: 'assets/portraits/portrait_ayah.png',
+    portrait: 'assets/portraits/portrait_ayah.webp',
     favorites: ['gorengan', 'es_teh', 'teh_kemasan', 'nasi_kuning'],
     favReply: 'Haha, pas sekali! Ayah lagi kepingin {item}. Terima kasih ya nak, jaga juga pengeluaranmu!',
     normalReply: 'Wah, makasih ya nak atas {item}-nya. Ayah hargai perhatianmu.'
@@ -61,7 +61,7 @@ export const NPC_REGISTRY = {
     name: 'Budi',
     role: 'Sahabat Sekelas',
     location: 'SMA Negeri 1 & Kota',
-    portrait: 'assets/portraits/portrait_teman_l.png',
+    portrait: 'assets/portraits/portrait_teman_l.webp',
     favorites: ['coklat_batang', 'gorengan', 'es_teh', 'bakso', 'keripik'],
     favReply: 'Serius nih buat gue?! {item} favorit gue banget! Makasih banyak bro, lu emang paling ngerti!',
     normalReply: 'Eh makasih ya! Lumayan banget dapat {item} gratis hari ini, haha!'
@@ -71,7 +71,7 @@ export const NPC_REGISTRY = {
     name: 'Rani',
     role: 'Teman Sekelas',
     location: 'SMA Negeri 1 & Game Center',
-    portrait: 'assets/portraits/portrait_teman_p.png',
+    portrait: 'assets/portraits/portrait_teman_p.webp',
     favorites: ['coklat_batang', 'jus_kotak', 'susu_kotak', 'roti_isi'],
     favReply: 'Ih, kok kamu tahu sih aku lagi pengen {item}?! Makasih banyak ya, baik banget deh!',
     normalReply: 'Wah terima kasih ya buat {item}-nya! Jadi makin semangat nih.'
@@ -81,7 +81,7 @@ export const NPC_REGISTRY = {
     name: 'Ibu Sri',
     role: 'Pemilik Kantin Sekolah',
     location: 'Kantin SMA Negeri 1',
-    portrait: 'assets/portraits/portrait_penjual_kantin.png',
+    portrait: 'assets/portraits/portrait_penjual_kantin.webp',
     favorites: ['air_mineral', 'pisang', 'teh_kemasan', 'jus_kotak'],
     favReply: 'Aduh, terima kasih banyak nak! Pas sekali Ibu lagi haus, {item} ini segar sekali.',
     normalReply: 'Wah rajin sekali kamu berbagi {item} ke Ibu. Terima kasih ya nak!'
@@ -91,7 +91,7 @@ export const NPC_REGISTRY = {
     name: 'Rian',
     role: 'Kasir Minimarket',
     location: 'Mini Mart Harmoni',
-    portrait: 'assets/portraits/portrait_kasir_minimarket.png',
+    portrait: 'assets/portraits/portrait_kasir_minimarket.webp',
     favorites: ['es_teh', 'gorengan', 'nasi_kuning', 'bakso'],
     favReply: 'Wah mantap banget dikasih {item}! Jaga kasir jadi makin semangat nih, makasih banyak ya!',
     normalReply: 'Eh makasih lho buat {item}-nya! Baik banget kamu.'
@@ -101,7 +101,7 @@ export const NPC_REGISTRY = {
     name: 'Mbak Maya',
     role: 'Beauty Advisor',
     location: 'Toko Cantik Kosmetik',
-    portrait: 'assets/portraits/portrait_penjaga_kosmetik.png',
+    portrait: 'assets/portraits/portrait_penjaga_kosmetik.webp',
     favorites: ['jus_kotak', 'air_mineral', 'pisang', 'susu_kotak'],
     favReply: 'Wah manisnya! {item} ini sehat dan bagus banget buat kulit lho. Makasih banyak ya!',
     normalReply: 'Terima kasih banyak ya sudah kasih {item} ke Mbak!'
@@ -111,7 +111,7 @@ export const NPC_REGISTRY = {
     name: 'Bang Dodi',
     role: 'Petugas SPBU',
     location: 'SPBU Harmoni',
-    portrait: 'assets/portraits/portrait_petugas_spbu.png',
+    portrait: 'assets/portraits/portrait_petugas_spbu.webp',
     favorites: ['isotonik', 'air_mineral', 'es_teh', 'nasi_goreng'],
     favReply: 'Wah pas banget nih lagi panas-panas dikasih {item}! Makasih banyak bos muda!',
     normalReply: 'Mantap, makasih ya dek {item}-nya! Semoga lancar terus harinya.'
@@ -121,7 +121,7 @@ export const NPC_REGISTRY = {
     name: 'Kak Riko',
     role: 'Operator Game Center',
     location: 'Pixel Arena Game Center',
-    portrait: 'assets/portraits/portrait_penjaga_game.png',
+    portrait: 'assets/portraits/portrait_penjaga_game.webp',
     favorites: ['mie_cup', 'keripik', 'isotonik', 'coklat_batang'],
     favReply: 'Wih, {item}! Camilan legendaris buat jaga arena nih! Thanks berat ya!',
     normalReply: 'Wah makasih nih {item}-nya, nanti main mampir lagi ya!'
@@ -131,7 +131,7 @@ export const NPC_REGISTRY = {
     name: 'Pak Anto',
     role: 'Penjaga Lingkungan',
     location: 'Kota Harmoni',
-    portrait: 'assets/portraits/portrait_pak_anto.png',
+    portrait: 'assets/portraits/portrait_pak_anto.webp',
     favorites: ['teh_kemasan', 'gorengan', 'es_teh', 'pisang'],
     favReply: 'Alhamdulillah, pas sekali buat teman keliling ronda! Terima kasih banyak ya nak atas {item}-nya.',
     normalReply: 'Wah terima kasih banyak nak, sopan sekali mau berbagi {item} sama Bapak.'
@@ -141,7 +141,7 @@ export const NPC_REGISTRY = {
     name: 'Coach Tegar',
     role: 'Pelatih Kebugaran',
     location: 'Gym Harmoni',
-    portrait: 'assets/portraits/portrait_coach_tegar.png',
+    portrait: 'assets/portraits/portrait_coach_tegar.webp',
     favorites: ['isotonik', 'pisang', 'susu_kotak', 'air_mineral'],
     favReply: 'Mantap! {item} ini sumber energi & nutrisi top buat latihan! Semangat terus ya!',
     normalReply: 'Terima kasih banyak! Perhatian yang bagus, tetap jaga pola makan ya!'
@@ -151,7 +151,7 @@ export const NPC_REGISTRY = {
     name: 'Ustadz Farhan',
     role: 'Pengurus Masjid',
     location: 'Masjid Al-Harmoni',
-    portrait: 'assets/portraits/portrait_ustadz_farhan.png',
+    portrait: 'assets/portraits/portrait_ustadz_farhan.webp',
     favorites: ['air_mineral', 'pisang', 'roti_isi', 'teh_kemasan'],
     favReply: 'MasyaAllah, terima kasih banyak nak atas {item}-nya. Semoga sedekah dan kebaikanmu dibalas berlipat ganda.',
     normalReply: 'Jazakallahu khairan nak atas {item}-nya. Semoga hatimu selalu dilapangkan.'

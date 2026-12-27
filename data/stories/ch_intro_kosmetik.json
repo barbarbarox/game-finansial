@@ -15,7 +15,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/intro_kosmetik_{gender}.png",
+      "image": "assets/stories/intro_kosmetik_{gender}.webp",
       "camera": "zoom_in_slow",
       "speaker": "Mbak Maya",
       "speakerType": "npc",
@@ -23,14 +23,14 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/intro_kosmetik_{gender}.png",
+      "image": "assets/stories/intro_kosmetik_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Halo Mbak Maya! Iya aku {player}. Tempatnya wangi sama estetik banget ya, aku pengen mulai lebih peduli sama penampilan biar makin pede."
     },
     {
       "id": "b3",
-      "image": "assets/stories/intro_kosmetik_{gender}.png",
+      "image": "assets/stories/intro_kosmetik_{gender}.webp",
       "camera": "pan_left",
       "speaker": "Mbak Maya",
       "speakerType": "npc",
@@ -38,7 +38,7 @@
     },
     {
       "id": "b4",
-      "image": "assets/stories/intro_kosmetik_{gender}.png",
+      "image": "assets/stories/intro_kosmetik_{gender}.webp",
       "speaker": "Mbak Maya",
       "speakerType": "npc",
       "text": "Di sini ada cermin perawatan cepat dan produk ramah kantong pelajar. Kalau kamu sendiri paling pengen fokus di bagian apa dulu nih?",
@@ -78,7 +78,7 @@
     },
     {
       "id": "b5",
-      "image": "assets/stories/intro_kosmetik_{gender}.png",
+      "image": "assets/stories/intro_kosmetik_{gender}.webp",
       "speaker": "Narator",
       "speakerType": "narrator",
       "text": "Mbak Maya membagikan sampel tips perawatan harian yang praktis. Kepercayaan diri dan stat Penampilanmu langsung bertambah!"

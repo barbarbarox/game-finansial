@@ -55,9 +55,9 @@ function resolveGenderImage(template, state) {
 function attachStoryFallback(imgEl, resolvedSrc) {
   imgEl.onerror = () => {
     imgEl.onerror = null;
-    // Graceful fallback to _m.png if a gender variant ever fails to load
-    if (resolvedSrc.includes('_f.png')) {
-      imgEl.src = resolvedSrc.replace('_f.png', '_m.png');
+    // Graceful fallback to _m variant if a gender variant ever fails to load (supports .png & .webp)
+    if (/_f\.(png|webp)$/i.test(resolvedSrc)) {
+      imgEl.src = resolvedSrc.replace(/_f\.(png|webp)$/i, '_m.$1');
     }
   };
 }

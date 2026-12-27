@@ -23,26 +23,26 @@
       "assets/buildings/bld_spbu.png"
     ],
     "storyCutscenes16x9Male": [
-      "assets/stories/ch0_scene1_room_m.png (putih-abu SMA uniform)",
-      "assets/stories/ch0_scene2_breakfast_m.png (putih-abu SMA uniform)",
-      "assets/stories/ch0_scene3_town_m.png (putih-abu SMA uniform)",
-      "assets/stories/ch1_scene1_corridor_m.png (putih-abu SMA uniform)",
-      "assets/stories/ch1_scene2_future_m.png (putih-abu SMA uniform)",
-      "assets/stories/ch2_scene1_mosque_dusk.png",
-      "assets/stories/ch2_scene2_ustadz_m.png",
-      "assets/stories/ch3_scene1_graduation_m.png",
-      "assets/stories/ch3_scene2_newchapter_m.png"
+      "assets/stories/ch0_scene1_room_m.webp (putih-abu SMA uniform)",
+      "assets/stories/ch0_scene2_breakfast_m.webp (putih-abu SMA uniform)",
+      "assets/stories/ch0_scene3_town_m.webp (putih-abu SMA uniform)",
+      "assets/stories/ch1_scene1_corridor_m.webp (putih-abu SMA uniform)",
+      "assets/stories/ch1_scene2_future_m.webp (putih-abu SMA uniform)",
+      "assets/stories/ch2_scene1_mosque_dusk.webp",
+      "assets/stories/ch2_scene2_ustadz_m.webp",
+      "assets/stories/ch3_scene1_graduation_m.webp",
+      "assets/stories/ch3_scene2_newchapter_m.webp"
     ],
     "storyCutscenes16x9Female": [
-      "assets/stories/ch0_scene1_room_f.png",
-      "assets/stories/ch0_scene2_breakfast_f.png",
-      "assets/stories/ch0_scene3_town_f.png",
-      "assets/stories/ch1_scene1_corridor_f.png",
-      "assets/stories/ch1_scene2_future_f.png",
-      "assets/stories/ch2_scene1_mosque_dusk.png",
-      "assets/stories/ch2_scene2_ustadz_f.png (white-ivory Indonesian mukena)",
-      "assets/stories/ch3_scene1_graduation_f.png",
-      "assets/stories/ch3_scene2_newchapter_f.png"
+      "assets/stories/ch0_scene1_room_f.webp",
+      "assets/stories/ch0_scene2_breakfast_f.webp",
+      "assets/stories/ch0_scene3_town_f.webp",
+      "assets/stories/ch1_scene1_corridor_f.webp",
+      "assets/stories/ch1_scene2_future_f.webp",
+      "assets/stories/ch2_scene1_mosque_dusk.webp",
+      "assets/stories/ch2_scene2_ustadz_f.webp (white-ivory Indonesian mukena)",
+      "assets/stories/ch3_scene1_graduation_f.webp",
+      "assets/stories/ch3_scene2_newchapter_f.webp"
     ]
   },
   "rebuiltPixelNpcsV77": [

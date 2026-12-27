@@ -11,7 +11,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Awal langkah menuju kemandirian finansial dan masa depan.',
     file: 'data/stories/ch0_prolog.json',
     trigger: 'after_character_create',
-    thumbnail: 'assets/stories/ch0_scene1_room_m.png'
+    thumbnail: 'assets/stories/ch0_scene1_room_m.webp'
   },
   {
     id: 'ch1_sekolah',
@@ -20,7 +20,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Berdiskusi dengan Budi tentang cita-cita kuliah, kerja, dan melatih kemampuan.',
     file: 'data/stories/ch1_sekolah.json',
     trigger: 'first_enter_school',
-    thumbnail: 'assets/stories/ch1_scene1_corridor.png'
+    thumbnail: 'assets/stories/ch1_scene1_corridor_m.webp'
   },
   {
     id: 'ch2_masjid',
@@ -29,7 +29,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Menemukan keseimbangan antara ikhtiar, syukur, dan doa di Masjid Al-Harmoni.',
     file: 'data/stories/ch2_masjid.json',
     trigger: 'first_enter_masjid',
-    thumbnail: 'assets/stories/ch2_scene1_mosque_dusk.png'
+    thumbnail: 'assets/stories/ch2_scene1_mosque_dusk.webp'
   },
   {
     id: 'ch_intro_minimarket',
@@ -38,7 +38,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Berkenalan dengan Rian dan belajar tips belanja cerdas sesuai anggaran.',
     file: 'data/stories/ch_intro_minimarket.json',
     trigger: 'first_enter_minimarket',
-    thumbnail: 'assets/stories/intro_minimarket_m.png'
+    thumbnail: 'assets/stories/intro_minimarket_m.webp'
   },
   {
     id: 'ch_intro_kosmetik',
@@ -47,7 +47,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Mengenal Mbak Maya dan belajar perawatan harian ramah kantong pelajar.',
     file: 'data/stories/ch_intro_kosmetik.json',
     trigger: 'first_enter_toko_kosmetik',
-    thumbnail: 'assets/stories/intro_kosmetik_m.png'
+    thumbnail: 'assets/stories/intro_kosmetik_m.webp'
   },
   {
     id: 'ch_intro_spbu',
@@ -56,7 +56,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Berkenalan dengan Bang Dodi dan belajar trik hemat bensin & cek ban.',
     file: 'data/stories/ch_intro_spbu.json',
     trigger: 'first_enter_spbu',
-    thumbnail: 'assets/stories/intro_spbu_m.png'
+    thumbnail: 'assets/stories/intro_spbu_m.webp'
   },
   {
     id: 'ch_intro_gym',
@@ -65,7 +65,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Mengenal Coach Tegar dan memulai langkah menjaga kebugaran tubuh.',
     file: 'data/stories/ch_intro_gym.json',
     trigger: 'first_enter_gym',
-    thumbnail: 'assets/stories/intro_gym_m.png'
+    thumbnail: 'assets/stories/intro_gym_m.webp'
   },
   {
     id: 'ch_intro_arcade',
@@ -74,7 +74,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Berkenalan dengan Kak Riko dan mengasah strategi serta kerja tim.',
     file: 'data/stories/ch_intro_arcade.json',
     trigger: 'first_enter_game_center',
-    thumbnail: 'assets/stories/intro_arcade_m.png'
+    thumbnail: 'assets/stories/intro_arcade_m.webp'
   },
   {
     id: 'ch3_kelulusan',
@@ -83,7 +83,7 @@ export const STORY_CHAPTERS = [
     subtitle: 'Hari kelulusan SMA dan langkah pertama menuju kehidupan dewasa.',
     file: 'data/stories/ch3_kelulusan.json',
     trigger: 'graduation',
-    thumbnail: 'assets/stories/ch3_scene1_graduation.png'
+    thumbnail: 'assets/stories/ch3_scene1_graduation_m.webp'
   }
 ];
 

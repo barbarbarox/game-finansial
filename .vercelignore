@@ -1,0 +1,11 @@
+# Exclude dev tools, Python scripts, docs & tests from static Vercel deploy
+tools/
+docs/
+tests/
+.agents/
+assets/_raw/
+assets/_rejected/
+agents.zip
+serve.py
+*.py
+*.md

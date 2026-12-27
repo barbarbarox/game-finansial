@@ -30,7 +30,7 @@ export class Preload extends Phaser.Scene {
     });
 
     // Bright Sunlit Pixel-Art Main Menu Background (Stardew x Citampi)
-    this.load.image('bg_main_menu', 'assets/backgrounds/bg_main_menu.png');
+    this.load.image('bg_main_menu', 'assets/backgrounds/bg_main_menu.webp');
 
     // Load JSON data
     this.load.json('phase1config', 'data/phase1.config.json');

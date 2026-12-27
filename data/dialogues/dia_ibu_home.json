@@ -2,7 +2,7 @@
   "id": "dia_ibu_home",
   "npcId": "npc_ibu",
   "npcName": "Ibu",
-  "portrait": "assets/portraits/portrait_ibu.png",
+  "portrait": "assets/portraits/portrait_ibu.webp",
   "contextNodes": [
     {
       "maps": [
@@ -338,7 +338,7 @@
           "effects": [
             {
               "type": "start_activity",
-              "activityId": "sarapan_rumah"
+              "activityId": "makan_rumah"
             }
           ]
         },

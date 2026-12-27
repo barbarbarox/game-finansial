@@ -15,7 +15,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/ch2_scene1_mosque_dusk.png",
+      "image": "assets/stories/ch2_scene1_mosque_dusk.webp",
       "camera": "zoom_in_slow",
       "speaker": "Narator",
       "speakerType": "narrator",
@@ -23,7 +23,7 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/ch2_scene2_ustadz_{gender}.png",
+      "image": "assets/stories/ch2_scene2_ustadz_{gender}.webp",
       "camera": "pan_right",
       "speaker": "Ustadz Farhan",
       "speakerType": "npc",
@@ -31,28 +31,28 @@
     },
     {
       "id": "b3",
-      "image": "assets/stories/ch2_scene2_ustadz_{gender}.png",
+      "image": "assets/stories/ch2_scene2_ustadz_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Wa'alaikumussalam, Ustadz Farhan. Di sini tenang banget rasanya. Kadang aku suka overthinking sendiri mikirin nilai, tabungan, sama masa depan habis lulus."
     },
     {
       "id": "b4",
-      "image": "assets/stories/ch2_scene2_ustadz_{gender}.png",
+      "image": "assets/stories/ch2_scene2_ustadz_{gender}.webp",
       "speaker": "Ustadz Farhan",
       "speakerType": "npc",
       "text": "Wajar banget, Nak. Tugas kita memang ikhtiar maksimal — belajar sungguh-sungguh, jaga badan, kelola uang dengan amanah. Tapi sisanya, serahkan lewat doa biar hatimu nggak terlalu berat."
     },
     {
       "id": "b5",
-      "image": "assets/stories/ch2_scene2_ustadz_{gender}.png",
+      "image": "assets/stories/ch2_scene2_ustadz_{gender}.webp",
       "speaker": "Ustadz Farhan",
       "speakerType": "npc",
       "text": "Kapan pun kamu mampir ke Masjid Al-Harmoni, silakan berdoa dengan tenang. Mau mohon kelancaran ilmu biar 3 latihanmu berlipat ganda, atau mohon kelapangan rezeki keluarga, pintunya selalu terbuka."
     },
     {
       "id": "b6",
-      "image": "assets/stories/ch2_scene2_ustadz_{gender}.png",
+      "image": "assets/stories/ch2_scene2_ustadz_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Makasih banyak ya Ustadz, dengerin Ustadz rasanya beban di kepala langsung turun setengahnya...",

@@ -39,7 +39,7 @@ export function createCharacterModal(container, onComplete) {
   portraitFrame.className = 'cc-v7-portrait-frame';
   const portraitImg = document.createElement('img');
   portraitImg.className = 'cc-v7-portrait-img';
-  portraitImg.src = 'assets/portraits/portrait_player_m.png';
+  portraitImg.src = 'assets/portraits/portrait_player_m.webp';
   portraitImg.alt = 'Preview Karakter Anime';
   portraitFrame.appendChild(portraitImg);
 
@@ -91,8 +91,8 @@ export function createCharacterModal(container, onComplete) {
     btnM.classList.toggle('active', g === 'm');
     btnF.classList.toggle('active', g === 'f');
     portraitImg.src = g === 'f'
-      ? 'assets/portraits/portrait_player_f.png'
-      : 'assets/portraits/portrait_player_m.png';
+      ? 'assets/portraits/portrait_player_f.webp'
+      : 'assets/portraits/portrait_player_m.webp';
   }
   btnM.addEventListener('click', () => setGender('m'));
   btnF.addEventListener('click', () => setGender('f'));

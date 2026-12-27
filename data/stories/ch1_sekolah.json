@@ -16,7 +16,7 @@
   "beats": [
     {
       "id": "b1",
-      "image": "assets/stories/ch1_scene1_corridor_{gender}.png",
+      "image": "assets/stories/ch1_scene1_corridor_{gender}.webp",
       "camera": "zoom_in_slow",
       "speaker": "Budi",
       "speakerType": "npc",
@@ -24,21 +24,21 @@
     },
     {
       "id": "b2",
-      "image": "assets/stories/ch1_scene1_corridor_{gender}.png",
+      "image": "assets/stories/ch1_scene1_corridor_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Jujur campur aduk sih, Bud. Seru karena bentar lagi bebas nentuin jalan sendiri, tapi agak deg-degan juga mikirin biaya sama skill."
     },
     {
       "id": "b3",
-      "image": "assets/stories/ch1_scene1_corridor_{gender}.png",
+      "image": "assets/stories/ch1_scene1_corridor_{gender}.webp",
       "speaker": "Budi",
       "speakerType": "npc",
-      "text": "Sama banget! Kemarin aku iseng lewat Distrik Timur — Universitas Harmoni sama Gedung Perkantoran tuh megah parah, tapi ya gitu, belum boleh masuk sebelum lulus SMA."
+      "text": "Sama banget! Kemarin aku iseng naik bus ke Pusat Kota Harmoni — Universitas Harmoni sama Gedung Perkantoran tuh megah parah, tapi ya gitu, belum boleh masuk sebelum lulus SMA."
     },
     {
       "id": "b4",
-      "image": "assets/stories/ch1_scene2_future_{gender}.png",
+      "image": "assets/stories/ch1_scene2_future_{gender}.webp",
       "camera": "pan_left",
       "speaker": "Rani",
       "speakerType": "npc",
@@ -46,21 +46,21 @@
     },
     {
       "id": "b5",
-      "image": "assets/stories/ch1_scene2_future_{gender}.png",
+      "image": "assets/stories/ch1_scene2_future_{gender}.webp",
       "speaker": "Rani",
       "speakerType": "npc",
       "text": "Nih bocorannya: baca buku di Perpustakaan sekolah naikin Kecerdasan lebih cepat daripada belajar di rumah. Terus ikut kelas langsung ngelatih Kecerdasan, Komunikasi, sama Kerja Tim sekaligus!"
     },
     {
       "id": "b6",
-      "image": "assets/stories/ch1_scene2_future_{gender}.png",
+      "image": "assets/stories/ch1_scene2_future_{gender}.webp",
       "speaker": "Budi",
       "speakerType": "npc",
       "text": "Kalau gue sih paling demen nge-gym biar stamina kuat, plus sesekali mabar di Game Center buat ngasah Kerja Tim sama Komunikasi! Kalau kamu mau fokus upgrade apa dulu nih?"
     },
     {
       "id": "b7",
-      "image": "assets/stories/ch1_scene2_future_{gender}.png",
+      "image": "assets/stories/ch1_scene2_future_{gender}.webp",
       "speaker": "{player}",
       "speakerType": "player",
       "text": "Hmm, kalau strategi utamaku sekarang sih...",
@@ -102,7 +102,7 @@
     },
     {
       "id": "b8",
-      "image": "assets/stories/ch1_scene2_future_{gender}.png",
+      "image": "assets/stories/ch1_scene2_future_{gender}.webp",
       "speaker": "Narator",
       "speakerType": "narrator",
       "text": "Bel masuk berbunyi di sepanjang koridor SMA Negeri 1. Tahun terakhir baru saja dimulai — penuh peluang, tawa bareng sahabat, dan keputusan besar yang menanti."
