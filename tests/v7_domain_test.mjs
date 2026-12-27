@@ -418,15 +418,14 @@ test('14. v12.1 Anime Chibi Pixel Player (6x4 24-frame) & Rider (3x2 64x64) + 28
   }
   const chibi6NpcIds = [
     'npc_ibu', 'npc_ayah', 'npc_budi', 'npc_budi_v6', 'npc_siti', 'npc_penjual_kantin',
-    'npc_kasir_minimarket', 'npc_penjaga_kosmetik', 'npc_petugas_spbu', 'npc_penjaga_game', 'npc_pak_anto'
+    'npc_kasir_minimarket', 'npc_penjaga_kosmetik', 'npc_petugas_spbu', 'npc_penjaga_game', 'npc_pak_anto',
+    'npc_coach_tegar', 'npc_ustadz_farhan', 'npc_bu_ratna', 'npc_pak_hendra', 'npc_kak_nadia'
   ];
   for (const id of chibi6NpcIds) {
     const s = readPngSize(`assets/npcs/${id}.png`);
     assert.deepEqual(s, { w: 288, h: 64 }, `Expected 288x64 (6x1 48x64 chibi) for ${id}, got ${s.w}x${s.h}`);
   }
   const npcIds = [
-    'npc_coach_tegar', 'npc_ustadz_farhan',
-    'npc_bu_ratna', 'npc_pak_hendra', 'npc_kak_nadia',
     'npc_siswa_1', 'npc_siswa_2', 'npc_siswa_3', 'npc_siswa_4', 'npc_siswa_5', 'npc_siswa_6',
     'npc_warga_bapak_peci', 'npc_warga_ibu_mukena', 'npc_warga_pemuda_koko',
     'npc_warga_ibu_belanja', 'npc_warga_bapak_belanja', 'npc_warga_gym_pria',
