@@ -772,6 +772,8 @@ test('25. v11.0 Citampi Stories Overhaul (4 new buildings, 12 street props, powe
     'assets/props/prop_tenda_pkl_hijau.png',
     'assets/props/prop_tenda_pkl_biru.png',
     'assets/props/prop_gerobak_martabak.png',
+    'assets/props/prop_jungkat_jungkit.png',
+    'assets/props/prop_kuda_per.png',
     'assets/props/prop_pagar_kayu_panjang.png',
     'assets/props/prop_rumput_semak.png',
     'assets/props/prop_jamur_merah.png',
@@ -827,7 +829,9 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
       else if (aid.includes('bus_kota')) { w = 102; h = 26; oy = 16; }
       else if (aid.includes('motor_')) { w = 22; h = 14; oy = 8; }
       else if (aid.includes('gerobak_') || aid.includes('pkl_') || aid.includes('tenda_pkl_')) { w = 68; h = 30; oy = 18; }
-      else if (aid.includes('perosotan_')) { w = 84; h = 34; oy = 20; }
+      else if (aid.includes('perosotan_')) { w = 112; h = 32; oy = 20; }
+      else if (aid === 'prop_jungkat_jungkit') { w = 62; h = 16; oy = 10; }
+      else if (aid === 'prop_kuda_per') { w = 24; h = 14; oy = 9; }
       else if (aid === 'prop_tiang_listrik') { w = 14; h = 12; oy = 8; }
       else if (aid === 'prop_pagar_kayu_panjang') { w = 90; h = 14; oy = 9; }
       else if (aid === 'prop_tong_sampah_kaleng' || aid === 'prop_ban_bekas' || aid === 'prop_cone_jalan') { w = 22; h = 14; oy = 8; }
