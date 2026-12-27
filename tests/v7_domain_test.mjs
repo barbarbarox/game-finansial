@@ -20,12 +20,13 @@ import {
 import { createInventory, addItem } from '../src/domain/inventory.js';
 import { ITEMS_MAP } from '../src/domain/itemsCatalog.js';
 import { createBlessingState, prayAtMasjid, claimPendingRezeki } from '../src/domain/blessing.js';
-import { createLifeStageState, canAccessLocation, graduateToPostSMA, POST_SMA_GATE_MESSAGE } from '../src/domain/lifeStage.js';
+import { createLifeStageState, canAccessLocation, graduateToPostSMA, checkGraduationEligibility, POST_SMA_GATE_MESSAGE } from '../src/domain/lifeStage.js';
 import { getHousingInfo, getPostSmaHousingOptions } from '../src/domain/housing.js';
 import { getBestCollegeTier, FULL_TIME_JOBS, meetsRequirements } from '../src/domain/career.js';
 import { validateSave, migrateSave, SCHEMA_VERSION } from '../src/state/schema.js';
 import { getNPCsAtMap, getNpcLocation, formatNpcWhereabouts, NPC_INTRO_GATES, MAP_LABELS, NPC_SCHEDULES } from '../src/domain/npcSchedule.js';
-import { STORY_CHAPTERS } from '../src/domain/story.js';
+import { STORY_CHAPTERS, HEART_EVENT_BY_NPC, getHeartEventChapterForNpc, markChapterSeen, createStoryState } from '../src/domain/story.js';
+import { LIFE_ENDINGS, checkEndingEligibility, evaluateLifeEnding } from '../src/domain/ending.js';
 import { getAmbientCitizensAtMap, AMBIENT_CITIZEN_SCHEDULES } from '../src/domain/ambientCitizens.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -576,6 +577,103 @@ test('20. v9.5 All 12 interiors upgraded with brightTheme/lights & all 15 NPCs h
   for (const dead of ['game/src/ui/statusPanel.js', 'game/src/ui/cashbook.js', 'game/src/ui/budgetPanel.js', 'game/data/dialogues/ayah.json']) {
     assert.ok(!fs.existsSync(path.resolve(dead)), `Dead legacy file should be deleted: ${dead}`);
   }
+});
+
+test('21. v10.0 All 20 story chapters (Bab 0–5, Intros, Heart Events, 3 Endings) & M/F CGs exist and are valid', () => {
+  assert.equal(STORY_CHAPTERS.length, 20);
+  for (const meta of STORY_CHAPTERS) {
+    const jp = path.resolve('game', meta.file);
+    assert.ok(fs.existsSync(jp), `Missing story JSON: ${meta.file}`);
+    const data = JSON.parse(fs.readFileSync(jp, 'utf8'));
+    assert.equal(data.id, meta.id, `Mismatched id in ${meta.file}`);
+    assert.ok(Array.isArray(data.beats) && data.beats.length >= 4, `Chapter ${meta.id} needs >= 4 beats`);
+    // Verify thumbnail & every beat image for both Male & Female
+    for (const g of ['m', 'f']) {
+      const thumb = meta.thumbnail.replace(/{gender}/g, g);
+      assert.ok(fs.existsSync(path.resolve('game', thumb)), `Missing gallery thumbnail: ${thumb}`);
+      for (const beat of data.beats) {
+        if (beat.image) {
+          const img = beat.image.replace(/{gender}/g, g);
+          assert.ok(fs.existsSync(path.resolve('game', img)), `Missing beat CG (${meta.id}/${beat.id}): ${img}`);
+        }
+      }
+    }
+  }
+});
+
+test('22. v10.0 Life Ending Evaluator routes all 3 Endings, Special Titles & Ranks accurately', () => {
+  assert.equal(Object.keys(LIFE_ENDINGS).length, 3);
+  let richLedger = createLedger();
+  richLedger = addEntry(richLedger, createAllowanceEntry(1, 1, 360, 1000000)).ledger;
+  richLedger = addEntry(richLedger, createSalaryEntry(1, 3, 2500000, 'Gaji', 480, false)).ledger;
+  richLedger = addEntry(richLedger, createSavingsDepositEntry(2, 3, 1200000, 500)).ledger;
+
+  // Ending I: Sarjana Mandiri Berprestasi
+  const academicState = {
+    lifeStage: { stage: 'post_sma', age: 18, pathway: 'kuliah' },
+    clock: { day: 1, month: 3 },
+    ledger: richLedger,
+    stats: { kekuatan: 25, kecerdasan: 62, komunikasi: 45, kerjaTim: 35, penampilan: 30, finansial: 50 },
+    housing: { currentHousingId: 'kos_eksklusif', rentOverdue: false },
+    career: { collegeTierId: 'beasiswa_penuh', jobId: null, shiftsCompleted: 2 },
+    flags: { helped_family_motor: true, fomo_choice: 'negotiate' },
+    eventsResolved: 5
+  };
+  assert.equal(checkEndingEligibility(academicState).eligible, true);
+  const res1 = evaluateLifeEnding(academicState);
+  assert.equal(res1.ending.id, 'ending_sarjana');
+  assert.ok(res1.titles.some(t => t.includes('Pahlawan Keluarga')));
+  assert.ok(res1.titles.some(t => t.includes('Negosiator Anti-FOMO')));
+  assert.ok(['S', 'A'].includes(res1.rank));
+
+  // Ending II: Profesional Muda Merdeka Finansial
+  const proState = {
+    lifeStage: { stage: 'post_sma', age: 18, pathway: 'kerja' },
+    clock: { day: 1, month: 3 },
+    ledger: richLedger,
+    stats: { kekuatan: 35, kecerdasan: 42, komunikasi: 50, kerjaTim: 45, penampilan: 40, finansial: 55 },
+    housing: { currentHousingId: 'apartemen_studio', rentOverdue: false },
+    career: { collegeTierId: null, jobId: 'kerja_analis', shiftsCompleted: 6 },
+    flags: { fomo_choice: 'save' },
+    eventsResolved: 4
+  };
+  const res2 = evaluateLifeEnding(proState);
+  assert.equal(res2.ending.id, 'ending_profesional');
+  assert.ok(res2.titles.some(t => t.includes('Apartemen Studio')));
+
+  // Ending III: Pejuang Mandiri & Sahabat Kota Harmoni
+  const pejuangState = {
+    lifeStage: { stage: 'post_sma', age: 18, pathway: null },
+    clock: { day: 1, month: 3 },
+    ledger: createLedger(),
+    stats: createCharacterStats('olahraga'),
+    housing: { currentHousingId: 'kos_sederhana', rentOverdue: false },
+    career: { collegeTierId: null, jobId: null, partTimeJobId: 'sambilan_barista', shiftsCompleted: 4 },
+    flags: {}
+  };
+  const res3 = evaluateLifeEnding(pejuangState);
+  assert.equal(res3.ending.id, 'ending_pejuang');
+});
+
+test('23. v10.0 Heart Events Stage 5 registry, Graduation pacing & Ending persistence in story.js', () => {
+  assert.equal(Object.keys(HEART_EVENT_BY_NPC).length, 5); // Budi, Rani, Coach Tegar, Ibu & Ayah
+  assert.equal(getHeartEventChapterForNpc('npc_budi').id, 'heart_budi_s5');
+  assert.equal(getHeartEventChapterForNpc('npc_ayah').id, 'heart_keluarga_s5');
+
+  // Realistic SMA Graduation pacing: Day 2 blocked, Akselerasi Day 10 + stat>=24 unlocked, Month 2 unlocked
+  const earlySma = { lifeStage: createLifeStageState(), clock: { day: 2, month: 1, totalDays: 1 }, stats: createCharacterStats() };
+  assert.equal(checkGraduationEligibility(earlySma).eligible, false);
+  const accelSma = { lifeStage: createLifeStageState(), clock: { day: 10, month: 1, totalDays: 9 }, stats: { kekuatan: 25, kecerdasan: 26, komunikasi: 25, penampilan: 24, kerjaTim: 25, finansial: 25 } };
+  assert.equal(checkGraduationEligibility(accelSma).eligible, true);
+  const month2Sma = { lifeStage: createLifeStageState(), clock: { day: 1, month: 2, totalDays: 30 }, stats: createCharacterStats() };
+  assert.equal(checkGraduationEligibility(month2Sma).eligible, true);
+
+  // Story ending persistence
+  let st = createStoryState();
+  st = markChapterSeen(st, 'ending_sarjana');
+  assert.equal(st.endingReached, 'ending_sarjana');
+  assert.ok(st.endingsUnlocked.includes('ending_sarjana'));
+  assert.ok(st.unlockedGallery.includes('ending_sarjana'));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
