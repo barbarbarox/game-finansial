@@ -402,7 +402,7 @@ test('13. Audio soundtrack config is active and all 19 BGM + 10 SFX MP3 files ex
   }
 });
 
-test('14. v8.6 Stardew x Citampi animated spritesheets (Player 5x3, Rider 3x2, 28 NPCs 4-frame)', () => {
+test('14. v12.1 Anime Chibi Pixel Player (6x4 24-frame) & Rider (3x2 64x64) + 28 NPCs animated spritesheets', () => {
   const readPngSize = (rel) => {
     const buf = fs.readFileSync(path.resolve('game', rel));
     assert.equal(buf.toString('ascii', 1, 4), 'PNG', `Not a valid PNG: ${rel}`);
@@ -410,11 +410,11 @@ test('14. v8.6 Stardew x Citampi animated spritesheets (Player 5x3, Rider 3x2, 2
   };
   for (const rel of ['assets/characters/char_player_m_casual.png', 'assets/characters/char_player_f_casual.png']) {
     const s = readPngSize(rel);
-    assert.deepEqual(s, { w: 240, h: 192 }, `Expected 240x192 (5x3 48x64) for ${rel}, got ${s.w}x${s.h}`);
+    assert.deepEqual(s, { w: 288, h: 256 }, `Expected 288x256 (6x4 48x64) for ${rel}, got ${s.w}x${s.h}`);
   }
   for (const rel of ['assets/characters/char_rider_m.png', 'assets/characters/char_rider_f.png']) {
     const s = readPngSize(rel);
-    assert.deepEqual(s, { w: 144, h: 128 }, `Expected 144x128 (3x2 48x64) for ${rel}, got ${s.w}x${s.h}`);
+    assert.deepEqual(s, { w: 192, h: 128 }, `Expected 192x128 (3x2 64x64) for ${rel}, got ${s.w}x${s.h}`);
   }
   const npcIds = [
     'npc_ibu', 'npc_ayah', 'npc_budi', 'npc_budi_v6', 'npc_siti',
