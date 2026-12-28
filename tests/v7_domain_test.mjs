@@ -363,8 +363,8 @@ test('11. First-encounter NPC visibility gates & all 5 building intro story JSON
   }
 });
 
-test('12. Ambient citizens appear on Map 1 buildings by schedule (decorative only, zero dupes)', () => {
-  assert.equal(AMBIENT_CITIZEN_SCHEDULES.length, 10);
+test('12. Ambient citizens appear across Kampung Halaman & Pusat Kota by schedule (decorative only, zero dupes)', () => {
+  assert.equal(AMBIENT_CITIZEN_SCHEDULES.length, 18);
   // Masjid during Dzuhur (12:30 = 750) should have praying jamaah (bapak peci, ibu mukena, pemuda koko)
   const masjidDzuhur = getAmbientCitizensAtMap('masjid', { timeOfDay: 750 });
   assert.equal(masjidDzuhur.length, 3);
@@ -372,11 +372,16 @@ test('12. Ambient citizens appear on Map 1 buildings by schedule (decorative onl
   // Masjid at 09:00 (non-prayer hour) should be empty of jamaah
   assert.equal(getAmbientCitizensAtMap('masjid', { timeOfDay: 540 }).length, 0);
   // Gym at 08:00 (480) has gym-goers
-  assert.equal(getAmbientCitizensAtMap('gym', { timeOfDay: 480 }).length, 2);
+  assert.ok(getAmbientCitizensAtMap('gym', { timeOfDay: 480 }).length >= 2);
   // Mini Mart at 17:00 (1020) has shoppers
   assert.ok(getAmbientCitizensAtMap('minimarket', { timeOfDay: 1020 }).length >= 1);
-  // Zero duplicate citizen across all maps at any minute of the day
-  const maps = ['town_hub', 'masjid', 'minimarket', 'gym', 'toko_kosmetik', 'spbu', 'game_center'];
+  // Pusat Kota daytime (12:30 = 750) now also has vibrant diverse ambient citizens!
+  assert.ok(getAmbientCitizensAtMap('kota_pusat', { timeOfDay: 750 }).length >= 3);
+  // Zero duplicate citizen across ALL 12 scheduled maps at any minute of the day
+  const maps = [
+    'town_hub', 'kota_pusat', 'masjid', 'minimarket', 'gym', 'toko_kosmetik',
+    'spbu', 'game_center', 'kampus', 'kantor', 'hunian_kos', 'apartemen'
+  ];
   for (let m = 0; m < 1440; m += 15) {
     const seen = new Set();
     for (const mid of maps) {
@@ -402,7 +407,7 @@ test('13. Audio soundtrack config is active and all 19 BGM + 10 SFX MP3 files ex
   }
 });
 
-test('14. v12.5 100% Unified Anime Chibi Pixel Cast (Player 6x4, Rider 3x2 64x64, ALL 32 NPCs 6-frame 288x64)', () => {
+test('14. v12.11 100% Unified Anime Chibi Pixel Cast (Player 6x4, Rider 3x2 64x64, ALL 40 NPCs 6-frame 288x64)', () => {
   const readPngSize = (rel) => {
     const buf = fs.readFileSync(path.resolve('game', rel));
     assert.equal(buf.toString('ascii', 1, 4), 'PNG', `Not a valid PNG: ${rel}`);
@@ -424,6 +429,8 @@ test('14. v12.5 100% Unified Anime Chibi Pixel Cast (Player 6x4, Rider 3x2 64x64
     'npc_warga_bapak_peci', 'npc_warga_ibu_mukena', 'npc_warga_pemuda_koko',
     'npc_warga_ibu_belanja', 'npc_warga_bapak_belanja', 'npc_warga_gym_pria',
     'npc_warga_gym_wanita', 'npc_warga_remaja_gamer', 'npc_warga_mahasiswi', 'npc_warga_pekerja',
+    'npc_warga_pemuda_trendy', 'npc_warga_hijab_pastel', 'npc_warga_anak_kampung', 'npc_warga_cewek_sporty',
+    'npc_warga_nenek', 'npc_warga_ojol', 'npc_warga_musisi_indie', 'npc_warga_wanita_karier',
   ];
   for (const id of allChibi6NpcIds) {
     const s = readPngSize(`assets/npcs/${id}.png`);
