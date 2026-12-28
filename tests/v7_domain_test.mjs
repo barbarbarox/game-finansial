@@ -823,9 +823,9 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
       const py = p.y * TS + TS;
       let w = 0, h = 0, oy = 0;
       if (aid.includes('tree') || aid === 'prop_pohon_kelapa') { w = 24; h = 20; oy = 12; }
-      else if (aid.includes('mobil')) { w = 54; h = 20; oy = 12; }
-      else if (aid.includes('bus_kota')) { w = 102; h = 26; oy = 16; }
-      else if (aid.includes('motor_')) { w = 22; h = 14; oy = 8; }
+      else if (aid.includes('mobil')) { w = 84; h = 24; oy = 14; }
+      else if (aid.includes('bus_kota')) { w = 152; h = 32; oy = 18; }
+      else if (aid.includes('motor_')) { w = 34; h = 16; oy = 9; }
       else if (aid.includes('gerobak_') || aid.includes('pkl_') || aid.includes('tenda_pkl_')) { w = 68; h = 30; oy = 18; }
       else if (aid.includes('perosotan_')) { w = 112; h = 32; oy = 20; }
       else if (aid === 'prop_jungkat_jungkit') { w = 62; h = 16; oy = 10; }
