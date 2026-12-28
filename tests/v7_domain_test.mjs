@@ -42,6 +42,10 @@ import {
   createEventEngine, pickEvent, consumeEvent, serializeEngine, deserializeEngine
 } from '../src/domain/eventEngine.js';
 import { evaluateMonth } from '../src/domain/evaluation.js';
+import {
+  createClock, advanceTime, getDayOfWeek, getMonthName, getDaysInMonth,
+  formatCalendarDate, formatClock, isLocationOpen, isWeekend
+} from '../src/domain/clock.js';
 import { exportSaveCode, importSaveCode } from '../src/state/persistence.js';
 
 let passed = 0;
@@ -900,6 +904,77 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
   assert.ok(pSrc.includes('_moveWithCollision'), 'player.js must use sequential X-then-Y collision + corner slide');
   assert.ok(pSrc.includes('resolveSafePosition'), 'player.js must include MTV + spiral anti-stuck resolver');
   assert.ok(pSrc.includes('ensureSafePosition'), 'player.js must expose ensureSafePosition for MapManager & World');
+});
+
+test('27. v13.0 Real Calendar (Senin-Minggu, Juli-Juni, Tahun 1), Weekend School Closure, Sleeping Parents 22:00 & Pixel Bubbles/Animations', () => {
+  // 1. Real Indonesian calendar format & continuous weekday rollover across 31-day Juli -> Agustus
+  assert.equal(formatCalendarDate(21, 1, 1), '21 Juli Tahun 1');
+  assert.equal(getMonthName(1), 'Juli');
+  assert.equal(getMonthName(2), 'Agustus');
+  assert.equal(getMonthName(7), 'Januari');
+  assert.equal(getMonthName(12), 'Juni');
+  assert.equal(getDaysInMonth(1), 31);
+  assert.equal(getDaysInMonth(8), 28); // Februari
+
+  // Start: Senin, 1 Juli Tahun 1 -> advance 31 full days -> Kamis, 1 Agustus Tahun 1 (NO weekday reset!)
+  let clk = createClock();
+  assert.equal(getDayOfWeek(clk), 1); // Senin
+  assert.equal(formatClock(clk).calendarDate, '1 Juli Tahun 1');
+
+  const adv31 = advanceTime(clk, 31 * 1440, 'test_month_rollover');
+  assert.equal(adv31.clock.day, 1);
+  assert.equal(adv31.clock.month, 2);
+  assert.equal(adv31.clock.year, 1);
+  assert.equal(getDayOfWeek(adv31.clock), 4); // Kamis (continuous!)
+  assert.equal(formatClock(adv31.clock).calendarDate, '1 Agustus Tahun 1');
+
+  // 2. School & Kantin MUST be closed on Saturday (6 Juli) & Sunday (7 Juli), open on Monday (1 Juli 08:00)
+  const monSchool = isLocationOpen('school', { day: 1, month: 1, year: 1, timeOfDay: 8 * 60 });
+  assert.equal(monSchool.open, true);
+  const satSchool = isLocationOpen('school', { day: 6, month: 1, year: 1, timeOfDay: 9 * 60 });
+  assert.equal(satSchool.open, false);
+  assert.ok(satSchool.reason.includes('Sabtu'), `Expected Sabtu holiday reason, got: ${satSchool.reason}`);
+  assert.equal(isWeekend({ day: 6, month: 1, year: 1 }), true);
+  const sunSchool = isLocationOpen('school', { day: 7, month: 1, year: 1, timeOfDay: 9 * 60 });
+  assert.equal(sunSchool.open, false);
+  assert.ok(sunSchool.reason.includes('Minggu'), `Expected Minggu holiday reason, got: ${sunSchool.reason}`);
+
+  // 3. Parents Ibu & Ayah sleep in master bed from 22:00 to 05:00 (awake at 06:00 & 21:00)
+  const ibu22 = getNpcLocation('npc_ibu', { day: 1, month: 1, year: 1, timeOfDay: 22 * 60 + 30 });
+  const ayah22 = getNpcLocation('npc_ayah', { day: 1, month: 1, year: 1, timeOfDay: 22 * 60 + 30 });
+  assert.equal(ibu22.mapId, 'home');
+  assert.equal(ibu22.sleeping, true);
+  assert.equal(ibu22.bedSide, 'left');
+  assert.equal(ayah22.mapId, 'home');
+  assert.equal(ayah22.sleeping, true);
+  assert.equal(ayah22.bedSide, 'right');
+
+  const ibu03 = getNpcLocation('npc_ibu', { day: 2, month: 1, year: 1, timeOfDay: 3 * 60 });
+  assert.equal(ibu03.sleeping, true);
+  const ibu06 = getNpcLocation('npc_ibu', { day: 2, month: 1, year: 1, timeOfDay: 6 * 60 });
+  assert.equal(ibu06.sleeping, false);
+
+  // 4. All 6 new v13.0 pixel assets exist on disk with exact expected PNG dimensions!
+  const readPng = (rel) => {
+    const buf = fs.readFileSync(path.resolve('game', rel));
+    assert.equal(buf.toString('ascii', 1, 4), 'PNG', `Invalid PNG: ${rel}`);
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  };
+  assert.deepEqual(readPng('assets/ui/ui_bubble_chat.png'), { w: 112, h: 24 });
+  assert.deepEqual(readPng('assets/ui/ui_bubble_sleep.png'), { w: 112, h: 24 });
+  assert.deepEqual(readPng('assets/animations/anim_study_book.png'), { w: 512, h: 128 });
+  assert.deepEqual(readPng('assets/animations/anim_sleep_m.png'), { w: 144, h: 160 });
+  assert.deepEqual(readPng('assets/animations/anim_sleep_f.png'), { w: 144, h: 160 });
+  assert.deepEqual(readPng('assets/furniture/home/furn_kasur_ortu_tidur.png'), { w: 96, h: 112 });
+
+  // 5. Verify UI wiring: no floating NPC text nameplates, showPlayerMonologue exported, study/sleep modes active
+  const npcSrc = fs.readFileSync(path.resolve('game/src/game/npc.js'), 'utf8');
+  assert.ok(npcSrc.includes('ui_bubble_chat') && npcSrc.includes('ui_bubble_sleep'));
+  assert.ok(npcSrc.includes('furn_kasur_ortu_tidur') && npcSrc.includes('showPlayerMonologue'));
+  const dlgSrc = fs.readFileSync(path.resolve('game/src/ui/dialogueBox.js'), 'utf8');
+  assert.ok(dlgSrc.includes('export function showPlayerMonologue'));
+  const tsSrc = fs.readFileSync(path.resolve('game/src/ui/timeSkip.js'), 'utf8');
+  assert.ok(tsSrc.includes('anim_sleep_m.png') && tsSrc.includes('anim_sleep_f.png') && tsSrc.includes('STUDY_SEQUENCE'));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
