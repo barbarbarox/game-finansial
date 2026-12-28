@@ -977,4 +977,65 @@ test('27. v13.0 Real Calendar (Senin-Minggu, Juli-Juni, Tahun 1), Weekend School
   assert.ok(tsSrc.includes('anim_sleep_m.png') && tsSrc.includes('anim_sleep_f.png') && tsSrc.includes('STUDY_SEQUENCE'));
 });
 
+test('28. v13.1 Mini Mart Kampung Citampi x Stardew Full Overhaul (18 AI Assets, Seamless Floor, Zero NPC/Shopper Collisions)', () => {
+  const mini = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/minimarket.layout.json'), 'utf8'));
+  assert.equal(mini.displayName, 'Mini Mart Kampung');
+  assert.equal(mini.floors[0].textureKey, 'floor_minimarket_tile');
+  assert.ok(mini.furniture.length >= 24, `Expected >= 24 rich minimarket props, got ${mini.furniture.length}`);
+
+  const requiredAssets = [
+    'assets/tiles/floor_minimarket_tile.png',
+    'assets/furniture/minimarket/furn_kulkas_minuman_besar.png',
+    'assets/furniture/minimarket/furn_rak_roti.png',
+    'assets/furniture/minimarket/furn_rak_mie_instan.png',
+    'assets/furniture/minimarket/furn_rak_dinding_snack.png',
+    'assets/furniture/minimarket/furn_kasir_counter.png',
+    'assets/furniture/minimarket/furn_etalase_makanan_siap_saji.png',
+    'assets/furniture/minimarket/furn_rak_alat_tulis.png',
+    'assets/furniture/minimarket/furn_mesin_fotokopi.png',
+    'assets/furniture/minimarket/furn_rak_gondola.png',
+    'assets/furniture/minimarket/furn_rak_gondola_sembako.png',
+    'assets/furniture/minimarket/furn_freezer_eskrim.png',
+    'assets/furniture/minimarket/furn_mesin_kopi_mini.png',
+    'assets/furniture/minimarket/furn_keranjang_belanja.png',
+    'assets/furniture/minimarket/furn_galon_tumpuk.png',
+    'assets/furniture/minimarket/furn_tempat_sampah_mini.png',
+    'assets/furniture/minimarket/furn_atm_mini.png',
+    'assets/furniture/minimarket/furn_poster_promo_mini.png',
+    'assets/furniture/minimarket/furn_keset_minimarket.png',
+  ];
+  for (const rel of requiredAssets) {
+    const fp = path.resolve('game', rel);
+    assert.ok(fs.existsSync(fp), `Missing v13.1 minimarket asset: ${rel}`);
+    assert.ok(fs.statSync(fp).size > 1500, `Minimarket asset looks too small/placeholder: ${rel}`);
+  }
+
+  // Build exact furniture colliders matching MapManager and verify EVERY NPC & ambient shopper is 100% clear!
+  const TS = 32;
+  const rects = [];
+  for (const f of mini.furniture) {
+    const isDec = f.class_ === 'floor_decal' || f.class_ === 'wall_decor' || f.collidable === false;
+    if (isDec) continue;
+    const px = f.x * TS, py = f.y * TS, fw = f.w * TS, fh = f.h * TS;
+    const fpw = f.footprint?.w ? f.footprint.w * TS : (fw > 16 ? fw - 8 : fw);
+    const fph = f.footprint?.h ? f.footprint.h * TS : Math.max(16, Math.floor(fh * 0.4));
+    rects.push({ name: f.id, x: px + (fw - fpw) / 2, y: py + fh - fph, w: fpw, h: fph });
+  }
+  const actors = [
+    { name: 'npc_kasir_mini', x: 5, y: 12 },
+    { name: 'npc_ibu', x: 10, y: 8 },
+    { name: 'npc_sri', x: 10, y: 11 },
+    { name: 'amb_ibu_belanja', x: 14.5, y: 12.6 },
+    { name: 'amb_bapak_belanja', x: 17.5, y: 10.2 },
+    { name: 'amb_mahasiswi', x: 7.5, y: 6.2 },
+  ];
+  for (const a of actors) {
+    const ax = (a.x + 0.5) * TS, ay = (a.y + 0.5) * TS;
+    for (const r of rects) {
+      const hit = (ax + 8 > r.x && ax - 8 < r.x + r.w && ay + 6 > r.y && ay - 6 < r.y + r.h);
+      assert.equal(hit, false, `Minimarket actor ${a.name} (${a.x},${a.y}) overlaps furniture ${r.name}!`);
+    }
+  }
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);
