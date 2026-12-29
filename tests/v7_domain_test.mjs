@@ -849,11 +849,13 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
       rects.push({ name: `obj:${o.id || o.assetId}`, x: o.x * TS - fw / 2, y: o.y * TS - fh, w: fw, h: fh });
     }
     for (const p of layout.props || []) {
+      if (p.walkable) continue;
       const aid = p.assetId || '';
       const px = p.x * TS + TS / 2;
       const py = p.y * TS + TS;
       let w = 0, h = 0, oy = 0;
       if (aid.includes('tree') || aid === 'prop_pohon_kelapa') { w = 24; h = 20; oy = 12; }
+      else if (aid === 'prop_pohon_kota') { w = 28; h = 22; oy = 12; }
       else if (aid.includes('mobil')) { w = 84; h = 24; oy = 14; }
       else if (aid.includes('bus_kota')) { w = 152; h = 32; oy = 18; }
       else if (aid.includes('motor_')) { w = 34; h = 16; oy = 9; }
@@ -861,7 +863,12 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
       else if (aid.includes('perosotan_')) { w = 112; h = 32; oy = 20; }
       else if (aid === 'prop_jungkat_jungkit') { w = 62; h = 16; oy = 10; }
       else if (aid === 'prop_kuda_per') { w = 24; h = 14; oy = 9; }
-      else if (aid === 'prop_tiang_listrik') { w = 14; h = 12; oy = 8; }
+      else if (aid === 'prop_planter_kota') { w = 104; h = 24; oy = 14; }
+      else if (aid === 'prop_bangku_kota') { w = 66; h = 20; oy = 11; }
+      else if (aid === 'prop_vending_machine') { w = 36; h = 20; oy = 10; }
+      else if (aid === 'prop_papan_iklan_kota') { w = 46; h = 16; oy = 9; }
+      else if (aid === 'prop_bollard_kota') { w = 46; h = 14; oy = 8; }
+      else if (aid === 'prop_tiang_listrik' || aid === 'prop_tiang_listrik_kota' || aid === 'prop_lampu_lalu_lintas') { w = 16; h = 14; oy = 8; }
       else if (aid === 'prop_pagar_kayu_panjang') { w = 90; h = 14; oy = 9; }
       else if (aid === 'prop_tong_sampah_kaleng' || aid === 'prop_ban_bekas' || aid === 'prop_cone_jalan') { w = 22; h = 14; oy = 8; }
       if (w > 0) rects.push({ name: `prop:${aid}@(${p.x},${p.y})`, x: px - w / 2, y: py - oy - h / 2, w, h });
@@ -900,7 +907,7 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
   }
 
   // 2. Verify EVERY Ojek Online drop-off across BOTH exterior districts is 100% clear!
-  const kotaIds = new Set(['halte_kota', 'kampus', 'kantor', 'hunian_kos', 'apartemen', 'obj_dekor_mall', 'obj_dekor_taman_air', 'obj_dekor_kafe', 'obj_dekor_bank', 'obj_dekor_menara']);
+  const kotaIds = new Set(['halte_kota', 'kampus', 'kantor', 'hunian_kos', 'apartemen', 'obj_dekor_mall', 'obj_dekor_taman_air', 'obj_dekor_kafe', 'obj_dekor_bank', 'obj_dekor_menara', 'obj_dekor_bioskop', 'obj_dekor_hotel']);
   for (const [destId, [ox, oy]] of Object.entries(OJEK_DROPOFF_COORDS)) {
     const rects = rectsByMap[kotaIds.has(destId) ? 'kota_pusat' : 'town_hub'];
     const sx = (ox + 0.5) * TS, sy = (oy + 0.5) * TS;
@@ -1421,6 +1428,74 @@ test('40. v15.0 Kerja Bantu Akhir Pekan (4 SMA NPCs: Rian, Bang Dodi, Mbak Maya,
     assert.ok(ch.showIf?.maps?.includes(w.map));
     assert.equal(ch.effects[0].amount, w.amount);
   }
+});
+
+test('41. v16.0 Citampi Camera Zoom, Clean IN Door Markers & Grand 72x54 Pusat Kota Metropolis Overhaul', () => {
+  const kota = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/kota_pusat.layout.json'), 'utf8'));
+  assert.equal(kota.world.widthTiles, 72);
+  assert.equal(kota.world.heightTiles, 54);
+  assert.equal(kota.terrain.assetId, 'terrain_plate_kota_v16');
+  assert.ok(fs.existsSync(path.resolve('game/assets/terrain/terrain_plate_kota_v16.png')));
+  assert.ok(kota.objects.length >= 19, `Expected >= 19 grand metropolitan structures, got ${kota.objects.length}`);
+  assert.ok(kota.props.filter(p => p.assetId === 'prop_tangga_trotoar').length === 5, 'Expected 5 walkable plaza staircases');
+  assert.ok(Array.isArray(kota.powerLines) && kota.powerLines.length >= 10, 'Expected >= 10 urban overhead powerLines');
+
+  // Verify ALL new v16.0 metropolitan buildings & street props exist on disk
+  for (const rel of [
+    'assets/buildings/bld_kampus.png',
+    'assets/buildings/bld_kantor.png',
+    'assets/buildings/bld_apartemen.png',
+    'assets/buildings/bld_hunian_kos.png',
+    'assets/buildings/bld_dekor_mall.png',
+    'assets/buildings/bld_dekor_bank.png',
+    'assets/buildings/bld_dekor_bioskop.png',
+    'assets/buildings/bld_dekor_hotel.png',
+    'assets/buildings/bld_dekor_menara.png',
+    'assets/buildings/bld_dekor_graha.png',
+    'assets/buildings/bld_dekor_creative_hub.png',
+    'assets/buildings/bld_blok_ruko_kuliner.png',
+    'assets/buildings/bld_blok_ruko_niaga.png',
+    'assets/buildings/bld_dekor_toko_buku.png',
+    'assets/buildings/bld_dekor_bakery.png',
+    'assets/buildings/bld_dekor_ramen.png',
+    'assets/buildings/bld_dekor_taman_air.png',
+    'assets/props/prop_tangga_trotoar.png',
+    'assets/props/prop_planter_kota.png',
+    'assets/props/prop_lampu_lalu_lintas.png',
+    'assets/props/prop_vending_machine.png',
+    'assets/props/prop_papan_iklan_kota.png',
+    'assets/props/prop_pohon_kota.png',
+    'assets/props/prop_bangku_kota.png',
+    'assets/props/prop_tiang_listrik_kota.png',
+    'assets/props/prop_pagar_taman_kota.png',
+    'assets/props/prop_bollard_kota.png'
+  ]) {
+    assert.ok(fs.existsSync(path.resolve('game', rel)), `Missing v16.0 metropolitan asset: ${rel}`);
+  }
+
+  // Zero building-to-building footprint overlaps in Pusat Kota
+  for (let i = 0; i < kota.objects.length; i++) {
+    const a = kota.objects[i];
+    const ax0 = a.x - (a.footprint?.w || 4) / 2, ax1 = a.x + (a.footprint?.w || 4) / 2;
+    const ay0 = a.y - (a.footprint?.h || 2), ay1 = a.y;
+    for (let j = i + 1; j < kota.objects.length; j++) {
+      const b = kota.objects[j];
+      const bx0 = b.x - (b.footprint?.w || 4) / 2, bx1 = b.x + (b.footprint?.w || 4) / 2;
+      const by0 = b.y - (b.footprint?.h || 2), by1 = b.y;
+      assert.equal(ax0 < bx1 && ax1 > bx0 && ay0 < by1 && ay1 > by0, false, `Pusat Kota building overlap: ${a.id} vs ${b.id}`);
+    }
+  }
+
+  // Camera zoom, rooftop-label removal, IN door markers, zoom-aware Lighting/Weather & PromptText
+  const mmSrc = fs.readFileSync(path.resolve('game/src/game/mapManager.js'), 'utf8');
+  assert.ok(mmSrc.includes('setZoom(targetZoom)'), 'MapManager must apply closer Citampi gameplay camera zoom');
+  assert.equal(mmSrc.includes('[Pasca-SMA]'), false, 'MapManager must NOT render cluttered dark rooftop text badges above buildings');
+  const lightSrc = fs.readFileSync(path.resolve('game/src/game/effects/lightingSystem.js'), 'utf8');
+  assert.ok(lightSrc.includes('cam.worldView') && lightSrc.includes('(1 / this._rtScale) / zoom'), 'LightingSystem must compensate for camera zoom');
+  const weatherSrc = fs.readFileSync(path.resolve('game/src/game/effects/weatherSystem.js'), 'utf8');
+  assert.ok(weatherSrc.includes('this._gfx.setScale(1 / zoom)'), 'WeatherSystem must compensate for camera zoom');
+  const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
+  assert.ok(worldSrc.includes('_positionPromptText()'), 'World.js must zoom-compensate bottom interaction prompt');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
