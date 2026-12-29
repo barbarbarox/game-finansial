@@ -8,9 +8,19 @@
 import assert from 'node:assert/strict';
 import {
   createLedger, addEntry, getCash, getTotalIncome, getTotalExpense,
+  getInvestmentBalance, getNetWorth,
   createAllowanceEntry, createRezekiEntry, createSalaryEntry, createRentEntry,
-  createTuitionEntry, createSavingsDepositEntry, createExpenseEntry, runInvariants
+  createTuitionEntry, createSavingsDepositEntry, createExpenseEntry,
+  createInvestmentBuyEntry, createInvestmentSellEntry, createInvestmentReturnEntry,
+  runInvariants
 } from '../src/domain/ledger.js';
+import {
+  WEATHER_TYPES, getWeatherForDate, getTomorrowForecast, getWeatherActivityBonus
+} from '../src/domain/weather.js';
+import {
+  INVESTMENT_INSTRUMENTS, createInvestmentState, buyInvestment, sellInvestment,
+  settleMonthlyInvestments, getTotalPortfolioValue, getUnrealizedGain
+} from '../src/domain/investment.js';
 import {
   createCharacterStats, applyStatGain, ACTIVITY_STAT_GAINS, getEffectiveMaxEnergy
 } from '../src/domain/characterStats.js';
@@ -1111,7 +1121,7 @@ test('30. v14.0 Real Budget Adherence, 7-Step Tutorial & Schema v4->v5 Post-SMA 
     missions: [{ id: 'M7', title: 'Lulus SMA', completed: true }]
   };
   const mig = migrateSave(v4PostSma);
-  assert.equal(mig.schemaVersion, 5);
+  assert.equal(mig.schemaVersion, SCHEMA_VERSION);
   for (const id of ['M8', 'M9', 'M10', 'M11', 'M12', 'M13']) {
     assert.ok(mig.missions.some(m => m.id === id), `Migrated Post-SMA save missing ${id}`);
   }
@@ -1269,6 +1279,143 @@ test('35. v14.1 Complete V14 Plan Verification (Base Salary messages, Graduation
   for (const rel of ['game/data/maps/index.json', 'game/data/audio.config.json', 'game/src/domain/story.js', 'game/src/ui/characterCreate.js', 'game/src/domain/ending.js']) {
     const txt = fs.readFileSync(path.resolve(rel), 'utf8');
     assert.equal(/Masjid Al-Harmoni|Gym Harmoni|Mini Mart Harmoni|SPBU Harmoni|Kota Harmoni/.test(txt), false, `Stale lore label in ${rel}`);
+  }
+});
+
+test('36. v15.0 Dynamic Indonesian Tropical Weather Engine, Cozy Indoor Bonus & Visual Wiring', () => {
+  assert.equal(Object.keys(WEATHER_TYPES).length, 4);
+  // Day 1 Month 1 Year 1 is ALWAYS sunny for opening Prolog consistency
+  assert.equal(getWeatherForDate({ day: 1, month: 1, year: 1 }, 999).id, 'cerah');
+  // Deterministic per date + seed
+  const wA = getWeatherForDate({ day: 14, month: 6, year: 1 }, 42);
+  const wB = getWeatherForDate({ day: 14, month: 6, year: 1 }, 42);
+  assert.equal(wA.id, wB.id);
+  // Month end rollover in forecast (31 Juli -> 1 Agustus)
+  const fcJul31 = getTomorrowForecast({ day: 31, month: 1, year: 1 }, 42);
+  assert.equal(fcJul31.id, getWeatherForDate({ day: 1, month: 2, year: 1 }, 42).id);
+  // Wet season has noticeably more rain days than dry season across 60 days
+  let wetRain = 0, dryRain = 0;
+  for (let d = 1; d <= 30; d++) {
+    if (getWeatherForDate({ day: d, month: 5, year: 1 }, 77).isRainy) wetRain++;
+    if (getWeatherForDate({ day: d, month: 1, year: 1 }, 77).isRainy) dryRain++;
+  }
+  assert.ok(wetRain >= dryRain, `Expected wet season rain (${wetRain}) >= dry season (${dryRain})`);
+  // Cozy rain bonus on study & masjid prayer; zero bonus on sunny days
+  assert.deepEqual(getWeatherActivityBonus('gerimis', 'pelajaran_sekolah').extraGains, { kecerdasan: 1 });
+  assert.deepEqual(getWeatherActivityBonus('hujan_deras', 'doa_masjid').extraGains, { finansial: 1 });
+  assert.equal(getWeatherActivityBonus('cerah', 'pelajaran_sekolah').extraGains, null);
+  // Visual overlay & HUD wiring
+  assert.ok(fs.existsSync(path.resolve('game/src/game/effects/weatherSystem.js')));
+  const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
+  assert.ok(worldSrc.includes('WeatherSystem') && worldSrc.includes('getWeatherActivityBonus'));
+  const hudSrc = fs.readFileSync(path.resolve('game/src/ui/hud.js'), 'utf8');
+  assert.ok(hudSrc.includes('getWeatherForDate'));
+});
+
+test('37. v15.0 Educational Investment & Compounding Engine + Double-Entry INVESTASI Ledger Invariants', () => {
+  assert.equal(INVESTMENT_INSTRUMENTS.length, 3);
+  let inv = createInvestmentState();
+  // Reject below minBuy
+  assert.equal(buyInvestment(inv, 'deposito', 50000, 1, 1).ok, false);
+
+  // Buy Deposito Rp200k + RDPU Rp100k + Saham Rp200k
+  inv = buyInvestment(inv, 'deposito', 200000, 1, 1).investment;
+  inv = buyInvestment(inv, 'rdpu', 100000, 1, 1).investment;
+  inv = buyInvestment(inv, 'rdsaham', 200000, 1, 1).investment;
+  assert.equal(getTotalPortfolioValue(inv), 500000);
+
+  // Same-month early Deposito redemption charges 1% fee; RDPU charges 0% fee
+  const earlyDep = sellInvestment(inv, 'deposito', 100000, 1, 1);
+  assert.equal(earlyDep.ok, true);
+  assert.equal(earlyDep.fee, 1000);
+  assert.equal(earlyDep.netPayout, 99000);
+  const rdpuSell = sellInvestment(earlyDep.investment, 'rdpu', 50000, 1, 1);
+  assert.equal(rdpuSell.ok, true);
+  assert.equal(rdpuSell.fee, 0);
+  assert.equal(rdpuSell.netPayout, 50000);
+
+  // Monthly settlement is idempotent & compounds positive/negative market mood cleanly
+  const set1 = settleMonthlyInvestments(rdpuSell.investment, 2, 1, 42);
+  assert.equal(set1.settled, true);
+  assert.ok(set1.breakdown.length === 3);
+  assert.ok(set1.headline.length > 15);
+  assert.equal(getUnrealizedGain(set1.investment), getTotalPortfolioValue(set1.investment) - 350000);
+  const setDup = settleMonthlyInvestments(set1.investment, 2, 1, 42);
+  assert.equal(setDup.settled, false);
+
+  // Double-entry ledger invariants for buy, +return, -return, and sell with early fee!
+  let l = createLedger();
+  l = addEntry(l, createAllowanceEntry(1, 1, 360, 1000000)).ledger;
+  l = addEntry(l, createInvestmentBuyEntry(2, 1, 400000, 'Deposito & Saham', 480)).ledger;
+  assert.equal(getCash(l), 600000);
+  assert.equal(getInvestmentBalance(l), 400000);
+  assert.equal(getNetWorth(l), 1000000);
+  l = addEntry(l, createInvestmentReturnEntry(1, 2, 15000, 'Imbal hasil positif', 360)).ledger;
+  assert.equal(getInvestmentBalance(l), 415000);
+  l = addEntry(l, createInvestmentReturnEntry(1, 3, -5000, 'Koreksi saham', 360)).ledger;
+  assert.equal(getInvestmentBalance(l), 410000);
+  l = addEntry(l, createInvestmentSellEntry(2, 3, 100000, 'Deposito', 500)).ledger;
+  l = addEntry(l, createExpenseEntry(2, 3, 'lainLain', 1000, 'Biaya cair awal Deposito', 500)).ledger;
+  assert.equal(getInvestmentBalance(l), 310000);
+  assert.equal(getCash(l), 699000);
+  assert.equal(getNetWorth(l), 1009000);
+  assert.equal(runInvariants(l).pass, true, 'Investment ledger failed double-entry invariants!');
+  // Ending wealth evaluator counts Net Worth including Investment balance!
+  const endingSrc = fs.readFileSync(path.resolve('game/src/domain/ending.js'), 'utf8');
+  assert.ok(endingSrc.includes('getNetWorth'), 'ending.js must count getNetWorth including investments');
+});
+
+test('38. v15.0 Schema v5 -> v6 Migration preserves saves & initializes investment portfolio', () => {
+  assert.equal(SCHEMA_VERSION, 6);
+  let l = createLedger();
+  l = addEntry(l, createAllowanceEntry(1, 1, 360)).ledger;
+  const v5Save = {
+    schemaVersion: 5,
+    character: { name: 'Nadia', gender: 'f' },
+    ledger: l,
+    clock: { day: 10, month: 1, year: 1, timeOfDay: 540 },
+    lifeStage: { stage: 'sma', age: 17 }
+  };
+  const migrated = migrateSave(v5Save);
+  assert.equal(migrated.schemaVersion, 6);
+  assert.ok(migrated.investment && migrated.investment.holdings?.deposito && migrated.investment.holdings?.rdpu && migrated.investment.holdings?.rdsaham);
+  assert.equal(getTotalPortfolioValue(migrated.investment), 0);
+  assert.equal(validateSave(migrated).valid, true);
+});
+
+test('39. v15.0 Smartphone Investasi, Galeri Kenangan 16:9, Weather Strip & Monthly Report Investment Wiring', () => {
+  const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  assert.ok(phoneSrc.includes('Galeri Kenangan') && phoneSrc.includes('Putar Ulang Bab'), 'Smartphone Profil must include Galeri Kenangan 16:9');
+  assert.ok(phoneSrc.includes('INVESTMENT_INSTRUMENTS') && phoneSrc.includes('buyInvestment') && phoneSrc.includes('sellInvestment'), 'Smartphone Tabungan must include interactive Investasi tab');
+  assert.ok(phoneSrc.includes('ph-weather-strip') && phoneSrc.includes('getTomorrowForecast'), 'Smartphone Beranda must show live weather & tomorrow forecast');
+  assert.ok(phoneSrc.includes('Cuaca Tropis Dinamis') && phoneSrc.includes('Investasi & Bunga Majemuk') && phoneSrc.includes('Kerja Bantu Akhir Pekan'), 'Panduan HP must document all v15.0 features');
+  const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
+  assert.ok(worldSrc.includes('settleMonthlyInvestments') && worldSrc.includes('onPlayStoryChapter: (chapterId, replayMode = false)'), 'World.js must settle monthly investments & forward replayMode');
+  const repSrc = fs.readFileSync(path.resolve('game/src/ui/monthlyReportModal.js'), 'utf8');
+  assert.ok(repSrc.includes('Portofolio Investasi'), 'Monthly report modal must display investment returns & market mood');
+});
+
+test('40. v15.0 Kerja Bantu Akhir Pekan (4 SMA NPCs: Rian, Bang Dodi, Mbak Maya, Pak Anto) & Anti-Exploit Cap', () => {
+  const dlgSrc = fs.readFileSync(path.resolve('game/src/ui/dialogueBox.js'), 'utf8');
+  assert.ok(dlgSrc.includes('canWeekendHelp') && dlgSrc.includes("case 'weekend_side_hustle':") && dlgSrc.includes('lastWeekendHelpAbsDay'));
+
+  const weekendNpcs = [
+    { file: 'dia_maya_minimarket.json', map: 'minimarket', amount: 35000 },
+    { file: 'dia_doni_spbu.json', map: 'spbu', amount: 35000 },
+    { file: 'dia_cindy_kosmetik.json', map: 'toko_kosmetik', amount: 30000 },
+    { file: 'dia_pak_anto_hub.json', map: 'town_hub', amount: 25000 }
+  ];
+  for (const w of weekendNpcs) {
+    const data = JSON.parse(fs.readFileSync(path.resolve('game/data/dialogues', w.file), 'utf8'));
+    assert.ok(data.nodes.weekend_help_done, `${w.file} missing weekend_help_done node`);
+    const ch = (data.nodes.start?.choices || []).find(c =>
+      Array.isArray(c.effects) && c.effects.some(e => e.type === 'weekend_side_hustle')
+    );
+    assert.ok(ch, `${w.file} missing weekend_side_hustle choice`);
+    assert.equal(ch.showIf?.weekend, true);
+    assert.equal(ch.showIf?.canWeekendHelp, true);
+    assert.ok(ch.showIf?.maps?.includes(w.map));
+    assert.equal(ch.effects[0].amount, w.amount);
   }
 });
 
