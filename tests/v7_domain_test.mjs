@@ -19,10 +19,10 @@ import {
 } from '../src/domain/affinity.js';
 import { createInventory, addItem } from '../src/domain/inventory.js';
 import { ITEMS_MAP } from '../src/domain/itemsCatalog.js';
-import { createBlessingState, prayAtMasjid, claimPendingRezeki } from '../src/domain/blessing.js';
-import { createLifeStageState, canAccessLocation, graduateToPostSMA, checkGraduationEligibility, POST_SMA_GATE_MESSAGE } from '../src/domain/lifeStage.js';
+import { createBlessingState, prayAtMasjid, claimPendingRezeki, consumeWorkBonus, REZEKI_COOLDOWN_DAYS } from '../src/domain/blessing.js';
+import { createLifeStageState, canAccessLocation, graduateToPostSMA, buildGraduationClock, checkGraduationEligibility, POST_SMA_GATE_MESSAGE } from '../src/domain/lifeStage.js';
 import { getHousingInfo, getPostSmaHousingOptions } from '../src/domain/housing.js';
-import { getBestCollegeTier, FULL_TIME_JOBS, meetsRequirements } from '../src/domain/career.js';
+import { getBestCollegeTier, FULL_TIME_JOBS, meetsRequirements, computeMonthlyBaseSalary, REQUIRED_MONTHLY_SHIFTS } from '../src/domain/career.js';
 import { validateSave, migrateSave, SCHEMA_VERSION } from '../src/state/schema.js';
 import { getNPCsAtMap, getNpcLocation, formatNpcWhereabouts, NPC_INTRO_GATES, MAP_LABELS, NPC_SCHEDULES } from '../src/domain/npcSchedule.js';
 import { STORY_CHAPTERS, HEART_EVENT_BY_NPC, getHeartEventChapterForNpc, markChapterSeen, createStoryState } from '../src/domain/story.js';
@@ -41,11 +41,12 @@ import {
 import {
   createEventEngine, pickEvent, consumeEvent, serializeEngine, deserializeEngine
 } from '../src/domain/eventEngine.js';
-import { evaluateMonth } from '../src/domain/evaluation.js';
+import { evaluateMonth, evaluateBudgetAdherence } from '../src/domain/evaluation.js';
 import {
   createClock, advanceTime, getDayOfWeek, getMonthName, getDaysInMonth,
-  formatCalendarDate, formatClock, isLocationOpen, isWeekend
+  formatCalendarDate, formatClock, isLocationOpen, isWeekend, getAbsoluteDayKey
 } from '../src/domain/clock.js';
+import { ACTIVITY_MOMENTS, mapActivityToMomentCategory, pickActivityMoment } from '../src/domain/activityMoments.js';
 import { exportSaveCode, importSaveCode } from '../src/state/persistence.js';
 
 let passed = 0;
@@ -102,19 +103,26 @@ test('2. CharacterStats multi-stat gains (Perpustakaan > Belajar rumah) & Masjid
   assert.equal(r4.appliedGains.kekuatan, 6);
 });
 
-test('3. Masjid Rezeki blessing triggers on returning home with valid Rupiah', () => {
+test('3. Masjid Rezeki blessing triggers on returning home with realistic v14 Rupiah & weekly cooldown', () => {
   let bless = createBlessingState();
-  const p = prayAtMasjid(bless, 'rezeki', 2, 1);
+  const p = prayAtMasjid(bless, 'rezeki', { day: 2, month: 1, year: 1 }, 1, { lifeStage: 'sma' });
   assert.equal(p.ok, true);
   assert.equal(p.blessing.pendingRezeki, true);
   // Cannot pray twice same day
-  const p2 = prayAtMasjid(p.blessing, 'ketenangan', 2, 1);
+  const p2 = prayAtMasjid(p.blessing, 'ketenangan', { day: 2, month: 1, year: 1 }, 1);
   assert.equal(p2.ok, false);
 
   const claimed = claimPendingRezeki(p.blessing, 0.5);
   assert.equal(claimed.triggered, true);
-  assert.ok(claimed.amount >= 50000 && claimed.amount <= 120000);
+  assert.ok(claimed.amount >= 30000 && claimed.amount <= 60000, `Expected Rp30rb-Rp60rb, got ${claimed.amount}`);
   assert.equal(claimed.blessing.pendingRezeki, false);
+
+  // Cooldown: Day 4 (2 days later) MUST block Doa Rezeki, Day 9 (7 days later) unlocks!
+  const pTooSoon = prayAtMasjid(claimed.blessing, 'rezeki', { day: 4, month: 1, year: 1 }, 1);
+  assert.equal(pTooSoon.ok, false);
+  const pNextWeek = prayAtMasjid(claimed.blessing, 'rezeki', { day: 2 + REZEKI_COOLDOWN_DAYS, month: 1, year: 1 }, 1, { lifeStage: 'post_sma' });
+  assert.equal(pNextWeek.ok, true);
+  assert.equal(pNextWeek.blessing.workBonusCharges, 2);
 });
 
 test('4. Affinity starts at Stage 3 for all NPCs & Item Gifting works (favorite +30, normal +15)', () => {
@@ -670,13 +678,15 @@ test('23. v10.0 Heart Events Stage 5 registry, Graduation pacing & Ending persis
   assert.equal(getHeartEventChapterForNpc('npc_budi').id, 'heart_budi_s5');
   assert.equal(getHeartEventChapterForNpc('npc_ayah').id, 'heart_keluarga_s5');
 
-  // Realistic SMA Graduation pacing: Day 2 blocked, Akselerasi Day 10 + stat>=24 unlocked, Month 2 unlocked
-  const earlySma = { lifeStage: createLifeStageState(), clock: { day: 2, month: 1, totalDays: 1 }, stats: createCharacterStats() };
+  // Realistic v14.0 SMA Graduation pacing: Day 2 & Day 10 Month 1 blocked; Month 2 + avgStat>=26 (or Day 15 Month 2) unlocked!
+  const earlySma = { lifeStage: createLifeStageState(), clock: { day: 2, month: 1, year: 1 }, stats: createCharacterStats() };
   assert.equal(checkGraduationEligibility(earlySma).eligible, false);
-  const accelSma = { lifeStage: createLifeStageState(), clock: { day: 10, month: 1, totalDays: 9 }, stats: { kekuatan: 25, kecerdasan: 26, komunikasi: 25, penampilan: 24, kerjaTim: 25, finansial: 25 } };
-  assert.equal(checkGraduationEligibility(accelSma).eligible, true);
-  const month2Sma = { lifeStage: createLifeStageState(), clock: { day: 1, month: 2, totalDays: 30 }, stats: createCharacterStats() };
-  assert.equal(checkGraduationEligibility(month2Sma).eligible, true);
+  const midMonth1 = { lifeStage: createLifeStageState(), clock: { day: 10, month: 1, year: 1 }, stats: { kekuatan: 28, kecerdasan: 28, komunikasi: 28, penampilan: 28, kerjaTim: 28, finansial: 28 } };
+  assert.equal(checkGraduationEligibility(midMonth1).eligible, false);
+  const month2Prepared = { lifeStage: createLifeStageState(), clock: { day: 1, month: 2, year: 1 }, stats: { kekuatan: 26, kecerdasan: 28, komunikasi: 26, penampilan: 25, kerjaTim: 26, finansial: 27 } };
+  assert.equal(checkGraduationEligibility(month2Prepared).eligible, true);
+  const month2Full = { lifeStage: createLifeStageState(), clock: { day: 15, month: 2, year: 1 }, stats: createCharacterStats() };
+  assert.equal(checkGraduationEligibility(month2Full).eligible, true);
 
   // Story ending persistence
   let st = createStoryState();
@@ -1036,6 +1046,192 @@ test('28. v13.1 Mini Mart Kampung Citampi x Stardew Full Overhaul (18 AI Assets,
       assert.equal(hit, false, `Minimarket actor ${a.name} (${a.x},${a.y}) overlaps furniture ${r.name}!`);
     }
   }
+});
+
+test('29. v14.0 Anti-Exploit Economy & Affinity (cross-month absDayKey, greet vs chat Ngobrol fix, choice cap, Post-SMA work bonus)', () => {
+  // Cross-month Day 1 Juli vs Day 1 Agustus must have distinct absDayKeys!
+  const kJul1 = getAbsoluteDayKey({ day: 1, month: 1, year: 1 });
+  const kAgu1 = getAbsoluteDayKey({ day: 1, month: 2, year: 1 });
+  assert.notEqual(kJul1, kAgu1);
+
+  // Greeting NPC (+3) MUST NOT cap casual Ngobrol ('chat', +7) on the same day!
+  let aff = createInitialAffinity();
+  const rGreet = addAffinityPoints(aff, 'npc_budi', 3, { day: 1, month: 1, year: 1 }, 'greet');
+  assert.equal(rGreet.capped, false);
+  assert.equal(rGreet.gained, 3);
+  const rChat = addAffinityPoints(rGreet.affinity, 'npc_budi', 7, { day: 1, month: 1, year: 1 }, 'chat');
+  assert.equal(rChat.capped, false);
+  assert.equal(rChat.gained, 7);
+  // Second chat same day IS capped, but Day 1 Month 2 unlocks again!
+  const rChatDup = addAffinityPoints(rChat.affinity, 'npc_budi', 7, { day: 1, month: 1, year: 1 }, 'chat');
+  assert.equal(rChatDup.capped, true);
+  const rChatNextMonth = addAffinityPoints(rChat.affinity, 'npc_budi', 7, { day: 1, month: 2, year: 1 }, 'chat');
+  assert.equal(rChatNextMonth.capped, false);
+
+  // Choice spam cap: 1x per NPC per day, negative story points allowed!
+  const rChoice1 = addAffinityPoints(rChat.affinity, 'npc_budi', 8, { day: 1, month: 1, year: 1 }, 'choice');
+  assert.equal(rChoice1.capped, false);
+  const rChoice2 = addAffinityPoints(rChoice1.affinity, 'npc_budi', 8, { day: 1, month: 1, year: 1 }, 'choice');
+  assert.equal(rChoice2.capped, true);
+  const rNeg = addAffinityPoints(rChoice1.affinity, 'npc_budi', -5, { day: 1, month: 1, year: 1 }, 'story');
+  assert.equal(rNeg.gained, -5);
+
+  // Post-SMA Masjid +20% work shift bonus
+  let bless = prayAtMasjid(createBlessingState(), 'rezeki', { day: 1, month: 1, year: 2 }, 1, { lifeStage: 'post_sma' }).blessing;
+  const wb1 = consumeWorkBonus(bless, 150000);
+  assert.equal(wb1.applied, true);
+  assert.equal(wb1.bonusAmount, 30000);
+  assert.equal(wb1.blessing.workBonusCharges, 1);
+});
+
+test('30. v14.0 Real Budget Adherence, 7-Step Tutorial & Schema v4->v5 Post-SMA M8-M13 Migration', () => {
+  let l = createLedger();
+  l = addEntry(l, createAllowanceEntry(1, 1, 360)).ledger;
+  l = addEntry(l, createExpenseEntry(2, 1, 'jajan', 500000, 'Boros jajan', 600)).ledger; // exceeds 300k budget!
+  l = addEntry(l, createSavingsDepositEntry(3, 1, 300000, 700)).ledger;
+  const budget = { makan: 300000, transport: 150000, pendidikan: 150000, hiburan: 100000, tabungan: 300000 };
+  const adh = evaluateBudgetAdherence(l, 1, budget);
+  assert.equal(adh.hasBudget, true);
+  assert.ok(adh.overBudgetCategories.includes('makan'));
+  assert.ok(adh.adherenceScore < 1.0 && adh.adherenceScore > 0.5);
+
+  // Streamlined 7-step tutorial points to Menu HP (no obsolete right-top Anggaran button, no forced cosmetics!)
+  const tut = JSON.parse(fs.readFileSync(path.resolve('game/data/tutorial.phase1.json'), 'utf8'));
+  assert.equal(tut.steps.length, 7);
+  assert.ok(tut.steps.some(s => s.id === 'T03' && s.instruction.includes('Menu HP')));
+  assert.equal(tut.steps.some(s => /kosmetik/i.test(s.title)), false);
+
+  // Schema v4 -> v5 migration auto-populates Post-SMA missions M8-M13
+  const v4PostSma = {
+    schemaVersion: 4,
+    character: { name: 'Raka', gender: 'm' },
+    ledger: l,
+    clock: { day: 1, month: 1, year: 2, timeOfDay: 480 },
+    lifeStage: { stage: 'post_sma', age: 18 },
+    missions: [{ id: 'M7', title: 'Lulus SMA', completed: true }]
+  };
+  const mig = migrateSave(v4PostSma);
+  assert.equal(mig.schemaVersion, 5);
+  for (const id of ['M8', 'M9', 'M10', 'M11', 'M12', 'M13']) {
+    assert.ok(mig.missions.some(m => m.id === id), `Migrated Post-SMA save missing ${id}`);
+  }
+});
+
+test('31. v14.0 Graduation Clock Sync (1 Juli Tahun 2), Hybrid Monthly Base Salary & Post-SMA Budi/Rani Schedules', () => {
+  const gradClock = buildGraduationClock({ day: 15, month: 2, year: 1, timeOfDay: 600 });
+  assert.equal(gradClock.year, 2);
+  assert.equal(gradClock.month, 1);
+  assert.equal(gradClock.day, 1);
+  assert.equal(formatCalendarDate(gradClock.day, gradClock.month, gradClock.year), '1 Juli Tahun 2');
+
+  // Hybrid monthly base salary tiers (full >= 6 shifts, prorata 3..5, warning < 3)
+  const fullPay = computeMonthlyBaseSalary({ jobId: 'kerja_marketing', shiftsThisMonth: REQUIRED_MONTHLY_SHIFTS });
+  assert.equal(fullPay.tier, 'full');
+  assert.ok(fullPay.amount > 1500000);
+  const proPay = computeMonthlyBaseSalary({ jobId: 'kerja_marketing', shiftsThisMonth: 4 });
+  assert.equal(proPay.tier, 'prorata');
+  assert.ok(proPay.amount > 0 && proPay.amount < fullPay.amount);
+  const warnPay = computeMonthlyBaseSalary({ jobId: 'kerja_marketing', shiftsThisMonth: 1 });
+  assert.equal(warnPay.tier, 'warning');
+  assert.equal(warnPay.amount, 0);
+
+  // Post-SMA Budi & Rani NEVER attend SMA on Monday 09:00!
+  const mon9 = { day: 1, month: 1, year: 2, timeOfDay: 9 * 60 };
+  const budiPost = getNpcLocation('npc_budi', mon9, { lifeStage: 'post_sma', seenChapters: ['ch1_sekolah'] });
+  const raniPost = getNpcLocation('npc_rani', mon9, { lifeStage: 'post_sma', seenChapters: ['ch1_sekolah'] });
+  assert.equal(budiPost.mapId, 'kota_pusat');
+  assert.equal(raniPost.mapId, 'kampus');
+});
+
+test('32. v14.0 Smartphone New Apps (Panduan & Misi), Live Peta BUKA/TUTUP & Charger Broken Integration', () => {
+  const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  assert.ok(phoneSrc.includes('function renderMisi()'), 'Missing renderMisi app');
+  assert.ok(phoneSrc.includes('function renderPanduan()'), 'Missing renderPanduan app');
+  assert.ok(phoneSrc.includes("id: 'misi'") && phoneSrc.includes("id: 'panduan'"), 'Launcher grid must include Misi & Panduan apps');
+  assert.ok(phoneSrc.includes('isLocationOpen'), 'Peta Dunia must show live BUKA/TUTUP/LIBUR status');
+  assert.ok(phoneSrc.includes('charger_broken') && phoneSrc.includes('Servis Charger'), 'Phone must implement charger_broken consequence & 1-tap repair');
+  assert.ok(phoneSrc.includes('Lunasi Tunggakan UKT'), 'Karier app must provide 1-tap UKT overdue repayment');
+  const iconSrc = fs.readFileSync(path.resolve('game/src/ui/icons.js'), 'utf8');
+  assert.ok(iconSrc.includes('mission:') && iconSrc.includes('guide:'), 'icons.js must define mission & guide SVGs');
+});
+
+test('33. v14.0 Automated Anti-AI-Slop & Lore Consistency Linter across ALL 15 Dialogues & 20 Stories', () => {
+  const dlgDir = path.resolve('game/data/dialogues');
+  const dlgFiles = fs.readdirSync(dlgDir).filter(f => f.endsWith('.json'));
+  assert.equal(dlgFiles.length, 15);
+
+  const BANNED_SPOKEN = [
+    /\bcombo\s+OP\b/i,
+    /DOUBLE GAIN/i,
+    /≥\s*\d+/,
+    /\(\+\d+\s+[A-Za-z]/,
+    /Rp3,9 juta/i,
+    /Yo pagi player!/,
+    /Masjid Al-Harmoni/,
+    /Gym Harmoni/,
+    /Mini Mart Harmoni/,
+    /SPBU Harmoni/,
+    /Kota Harmoni/
+  ];
+
+  let postSmaCount = 0;
+  let stage5Count = 0;
+
+  for (const df of dlgFiles) {
+    const raw = fs.readFileSync(path.join(dlgDir, df), 'utf8');
+    const data = JSON.parse(raw);
+    const spokenLines = [];
+    if (data.timeGreetings) spokenLines.push(...Object.values(data.timeGreetings));
+    if (Array.isArray(data.variedChats)) spokenLines.push(...data.variedChats.map(c => typeof c === 'string' ? c : c.text));
+    for (const node of Object.values(data.nodes || {})) {
+      if (node.text) spokenLines.push(node.text);
+      if (Array.isArray(node.textVariants)) spokenLines.push(...node.textVariants);
+    }
+    for (const line of spokenLines) {
+      for (const rx of BANNED_SPOKEN) {
+        assert.equal(rx.test(line), false, `Anti-Slop / Lore violation in ${df}: matched ${rx} in "${line}"`);
+      }
+    }
+    if (raw.includes('"lifeStage": "post_sma"') || df.includes('ratna') || df.includes('hendra') || df.includes('nadia')) {
+      postSmaCount++;
+    }
+    if (raw.includes('"minAffinityStage": 5')) {
+      stage5Count++;
+    }
+    // Every dialogue must now be rich (>= 7 nodes)
+    assert.ok(Object.keys(data.nodes || {}).length >= 7, `${df} too thin (${Object.keys(data.nodes || {}).length} nodes)`);
+  }
+  assert.equal(postSmaCount, 15, 'All 15 NPCs must support Post-SMA life stage context');
+  assert.equal(stage5Count, 15, 'All 15 NPCs must have Stage 5+ personal affinity evolution');
+
+  // Scan ALL 20 story files for stale Kampung Halaman lore names
+  const stDir = path.resolve('game/data/stories');
+  const stFiles = fs.readdirSync(stDir).filter(f => f.endsWith('.json'));
+  assert.equal(stFiles.length, 20);
+  const BANNED_STORY = [/Kota Harmoni/, /Masjid Al-Harmoni/, /Gym Harmoni/, /Mini Mart Harmoni/, /SPBU Harmoni/];
+  for (const sf of stFiles) {
+    const raw = fs.readFileSync(path.join(stDir, sf), 'utf8');
+    for (const rx of BANNED_STORY) {
+      assert.equal(rx.test(raw), false, `Stale lore leak in story ${sf}: matched ${rx}`);
+    }
+  }
+});
+
+test('34. v14.0 Interactive Activity Micro-Moments pool validation (4 categories, 16 scenarios, zero wiki-speak)', () => {
+  for (const cat of ['study', 'work', 'gym', 'arcade']) {
+    const list = ACTIVITY_MOMENTS[cat];
+    assert.ok(Array.isArray(list) && list.length >= 4, `Category ${cat} needs >= 4 micro-moments`);
+    for (const m of list) {
+      assert.ok(m.id && m.title && m.prompt && Array.isArray(m.choices) && m.choices.length === 2);
+      assert.equal(/combo OP|≥|\+\d+/i.test(m.prompt), false, `Wiki-speak in moment prompt ${m.id}`);
+    }
+  }
+  assert.equal(mapActivityToMomentCategory('pelajaran_sekolah'), 'study');
+  assert.equal(mapActivityToMomentCategory('gym_beban'), 'gym');
+  assert.equal(mapActivityToMomentCategory('main_game'), 'arcade');
+  assert.equal(mapActivityToMomentCategory('kerja_penuh'), 'work');
+  const picked = pickActivityMoment('pelajaran_sekolah', ['study_catatan_teman'], 0);
+  assert.ok(picked && picked.id !== 'study_catatan_teman');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);

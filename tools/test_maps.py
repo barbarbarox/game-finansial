@@ -31,7 +31,7 @@ os.makedirs(SCREENSHOT_DIR, exist_ok=True)
 
 async def send_cdp(ws, method, params=None, msg_id=1):
     msg = {"id": msg_id, "method": method, "params": params or {}}
-    await ws.send(json.dumps(msg))
+    await ws.send(json.dumps(msg))  
     while True:
         res_raw = await ws.recv()
         res = json.loads(res_raw)
