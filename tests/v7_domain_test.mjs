@@ -1393,6 +1393,10 @@ test('39. v15.0 Smartphone Investasi, Galeri Kenangan 16:9, Weather Strip & Mont
   assert.ok(worldSrc.includes('settleMonthlyInvestments') && worldSrc.includes('onPlayStoryChapter: (chapterId, replayMode = false)'), 'World.js must settle monthly investments & forward replayMode');
   const repSrc = fs.readFileSync(path.resolve('game/src/ui/monthlyReportModal.js'), 'utf8');
   assert.ok(repSrc.includes('Portofolio Investasi'), 'Monthly report modal must display investment returns & market mood');
+  // Hotfix v15.0.1 regression guard: HUD Menu HP button MUST pass explicit 'home' (never raw PointerEvent) & smartphone validates app IDs!
+  const hudSrc = fs.readFileSync(path.resolve('game/src/ui/hud.js'), 'utf8');
+  assert.ok(hudSrc.includes("onOpenSmartphone('home')"), 'HUD Menu HP click must pass explicit home string');
+  assert.ok(phoneSrc.includes('VALID_PHONE_APPS'), 'smartphoneMenu must whitelist valid app IDs and default to home');
 });
 
 test('40. v15.0 Kerja Bantu Akhir Pekan (4 SMA NPCs: Rian, Bang Dodi, Mbak Maya, Pak Anto) & Anti-Exploit Cap', () => {
