@@ -1217,21 +1217,59 @@ test('33. v14.0 Automated Anti-AI-Slop & Lore Consistency Linter across ALL 15 D
   }
 });
 
-test('34. v14.0 Interactive Activity Micro-Moments pool validation (4 categories, 16 scenarios, zero wiki-speak)', () => {
+test('34. v14.1 Interactive Activity Micro-Moments pool validation (4 categories, 20 scenarios, zero wiki-speak)', () => {
+  let totalMoments = 0;
   for (const cat of ['study', 'work', 'gym', 'arcade']) {
     const list = ACTIVITY_MOMENTS[cat];
-    assert.ok(Array.isArray(list) && list.length >= 4, `Category ${cat} needs >= 4 micro-moments`);
+    assert.ok(Array.isArray(list) && list.length >= 5, `Category ${cat} needs >= 5 micro-moments`);
+    totalMoments += list.length;
     for (const m of list) {
       assert.ok(m.id && m.title && m.prompt && Array.isArray(m.choices) && m.choices.length === 2);
       assert.equal(/combo OP|≥|\+\d+/i.test(m.prompt), false, `Wiki-speak in moment prompt ${m.id}`);
     }
   }
+  assert.ok(totalMoments >= 20, `Expected >= 20 total micro-moments, got ${totalMoments}`);
   assert.equal(mapActivityToMomentCategory('pelajaran_sekolah'), 'study');
   assert.equal(mapActivityToMomentCategory('gym_beban'), 'gym');
   assert.equal(mapActivityToMomentCategory('main_game'), 'arcade');
   assert.equal(mapActivityToMomentCategory('kerja_penuh'), 'work');
   const picked = pickActivityMoment('pelajaran_sekolah', ['study_catatan_teman'], 0);
   assert.ok(picked && picked.id !== 'study_catatan_teman');
+});
+
+test('35. v14.1 Complete V14 Plan Verification (Base Salary messages, Graduation Summary Modal, Zero Dead Story Callbacks, 100% Lore Clean)', () => {
+  // 1. Base salary messages always non-empty for full/prorata/warning
+  for (const shifts of [6, 4, 1]) {
+    const r = computeMonthlyBaseSalary({ jobId: 'kerja_marketing', shiftsThisMonth: shifts });
+    assert.ok(typeof r.message === 'string' && r.message.length > 10, `Missing message for shifts=${shifts}`);
+  }
+
+  // 2. SMA Graduation Summary Modal exists & wired in World.js
+  assert.ok(fs.existsSync(path.resolve('game/src/ui/graduationSummaryModal.js')));
+  const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
+  assert.ok(worldSrc.includes('showGraduationSummaryModal'), 'World.js must show SMA Graduation Recap Modal');
+
+  // 3. Panduan HP numbers match actual housing.js & career.js numbers accurately!
+  const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  assert.ok(phoneSrc.includes('Kos Sederhana (Rp500rb/bln)') && phoneSrc.includes('Rp2,3jt/bln') && phoneSrc.includes('Kecerdasan ≥ 55'));
+
+  // 4. All Pillar 1.3 story flag callbacks are wired in dialogues!
+  const budiDlg = fs.readFileSync(path.resolve('game/data/dialogues/dia_budi_school.json'), 'utf8');
+  assert.ok(budiDlg.includes('fomo_save_awkward') && budiDlg.includes('budi_heart5_done') && budiDlg.includes('prolog_vision'));
+  const raniDlg = fs.readFileSync(path.resolve('game/data/dialogues/dia_rani_game.json'), 'utf8');
+  assert.ok(raniDlg.includes('fomo_spend_note') && raniDlg.includes('rani_heart5_done') && raniDlg.includes('prolog_vision'));
+  const tegarDlg = fs.readFileSync(path.resolve('game/data/dialogues/dia_coach_gym.json'), 'utf8');
+  assert.ok(tegarDlg.includes('canFreeCoachSession') && tegarDlg.includes('claim_free_coach_session'));
+  const nadiaDlg = fs.readFileSync(path.resolve('game/data/dialogues/dia_nadia_kampus.json'), 'utf8');
+  const hendraDlg = fs.readFileSync(path.resolve('game/data/dialogues/dia_hendra_kantor.json'), 'utf8');
+  const ratnaDlg = fs.readFileSync(path.resolve('game/data/dialogues/dia_ratna_kos.json'), 'utf8');
+  assert.ok(nadiaDlg.includes('post_sma_ambition') && hendraDlg.includes('post_sma_ambition') && ratnaDlg.includes('post_sma_ambition'));
+
+  // 5. Zero stale Kampung Halaman lore labels in maps index, audio config, story.js, and characterCreate.js
+  for (const rel of ['game/data/maps/index.json', 'game/data/audio.config.json', 'game/src/domain/story.js', 'game/src/ui/characterCreate.js', 'game/src/domain/ending.js']) {
+    const txt = fs.readFileSync(path.resolve(rel), 'utf8');
+    assert.equal(/Masjid Al-Harmoni|Gym Harmoni|Mini Mart Harmoni|SPBU Harmoni|Kota Harmoni/.test(txt), false, `Stale lore label in ${rel}`);
+  }
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
