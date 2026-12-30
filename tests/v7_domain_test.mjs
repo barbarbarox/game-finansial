@@ -1617,4 +1617,83 @@ test('42. v18.0 Living World: Player & NPC Sitting, Multi-Angle Benches, Commuti
   assert.ok(ambSrc.includes('_spawnPassersby') && ambSrc.includes('_updatePassersby'), 'AmbientLifeSystem must spawn continuous decorative sidewalk passersby');
 });
 
+test('43. v19.0 Lake Ripples, HarmoniOS Telepon App (22:00 Sleep Guard), Portrait Phone & Auto-Landscape Real Zoomable World Map', async () => {
+  // 1. Lake animated water ripples in AmbientLifeSystem
+  const ambSrc = fs.readFileSync(path.resolve('game/src/game/effects/ambientLifeSystem.js'), 'utf8');
+  assert.ok(
+    ambSrc.includes('_spawnSingleLakeRipple') && ambSrc.includes('_updateLakeRipples') && ambSrc.includes('_lakeRippleGfx'),
+    'AmbientLifeSystem must render random animated water ripples on Danau Harmoni'
+  );
+
+  // 2. Real full world maps exist as crisp WebP (buildings + roads + decor ONLY, zero NPCs/animals)
+  for (const rel of ['assets/maps/worldmap_town_hub.webp', 'assets/maps/worldmap_kota_pusat.webp']) {
+    const full = path.resolve('game', rel);
+    assert.ok(fs.existsSync(full), `Missing real world map image: ${rel}`);
+    const stat = fs.statSync(full);
+    assert.ok(stat.size > 50_000, `World map ${rel} unexpectedly small (${stat.size} bytes)`);
+  }
+
+  // 3. Personalized Phone Call Engine + 22:00 Sleeping Guard
+  const { isPhoneSleepHour, canCallNpc, buildPhoneCallDialogue } = await import('../src/domain/phoneCallDialogues.js');
+  const { NPC_REGISTRY } = await import('../src/domain/affinity.js');
+
+  assert.equal(isPhoneSleepHour({ timeOfDay: 22 * 60 }), true, '22:00 must be sleeping hour');
+  assert.equal(isPhoneSleepHour({ timeOfDay: 23 * 60 + 30 }), true, '23:30 must be sleeping hour');
+  assert.equal(isPhoneSleepHour({ timeOfDay: 2 * 60 }), true, '02:00 must be sleeping hour');
+  assert.equal(isPhoneSleepHour({ timeOfDay: 5 * 60 }), false, '05:00 must be awake');
+  assert.equal(isPhoneSleepHour({ timeOfDay: 21 * 60 + 59 }), false, '21:59 must be awake');
+
+  // Budi locked before first school encounter, unlocked after ch1_sekolah
+  assert.equal(canCallNpc('npc_budi', { story: { seenChapters: [] }, lifeStage: { stage: 'sma' } }).ok, false);
+  assert.equal(canCallNpc('npc_budi', { story: { seenChapters: ['ch1_sekolah'] }, lifeStage: { stage: 'sma' } }).ok, true);
+
+  // Calling Budi at 22:15 -> unanswered sleeping dialogue!
+  const sleepCall = buildPhoneCallDialogue('npc_budi', {
+    currentMap: 'home',
+    clock: { day: 1, month: 1, year: 1, timeOfDay: 22 * 60 + 15 },
+    story: { seenChapters: ['ch1_sekolah'] }
+  });
+  assert.equal(sleepCall.answered, false, 'Call at 22:15 must go unanswered');
+  assert.equal(sleepCall.sleeping, true);
+  assert.equal(sleepCall.showNpcPortrait, false);
+  assert.ok(/tidur|molor|diangkat/i.test(sleepCall.lines[0].text), 'Unanswered call must explain NPC may be asleep');
+
+  // Calling Budi at 10:00 weekday -> answered with live location (SMA Negeri 1)!
+  const budiDayCall = buildPhoneCallDialogue('npc_budi', {
+    currentMap: 'home',
+    clock: { day: 1, month: 1, year: 1, timeOfDay: 10 * 60 },
+    story: { seenChapters: ['ch1_sekolah'] },
+    lifeStage: { stage: 'sma' }
+  });
+  assert.equal(budiDayCall.answered, true, 'Call at 10:00 must be answered');
+  assert.equal(budiDayCall.showNpcPortrait, true);
+  assert.ok(budiDayCall.lines[1].text.includes('SMA Negeri 1'), `Budi should report SMA Negeri 1, got: ${budiDayCall.lines[1].text}`);
+
+  // Calling Ibu while player is ALSO at home -> playful same-map line!
+  const ibuSameMap = buildPhoneCallDialogue('npc_ibu', {
+    currentMap: 'home',
+    clock: { day: 1, month: 1, year: 1, timeOfDay: 8 * 60 }
+  });
+  assert.equal(ibuSameMap.answered, true);
+  assert.ok(ibuSameMap.lines[1].text.includes('Rumah'), 'Same-map call should playfully mention being in the same place');
+
+  // All 15 canonical NPCs produce valid awake & sleeping phone dialogues
+  for (const npcId of Object.keys(NPC_REGISTRY)) {
+    const res = buildPhoneCallDialogue(npcId, {
+      currentMap: 'town_hub',
+      clock: { day: 1, month: 1, year: 1, timeOfDay: 11 * 60 },
+      story: { seenChapters: ['ch1_sekolah'] }
+    });
+    assert.equal(res.answered, true, `Awake call failed for ${npcId}`);
+    assert.ok(res.lines.length >= 2, `Expected multi-line phone dialogue for ${npcId}`);
+  }
+
+  // 4. Portrait Phone (9:17) + Auto-Landscape World Map + Telepon App wired in SmartphoneMenu & CSS
+  const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  const cssSrc = fs.readFileSync(path.resolve('game/src/ui/tokens.css'), 'utf8');
+  assert.ok(phoneSrc.includes('function renderTelepon()') && phoneSrc.includes("phoneCard.classList.toggle('is-landscape', safeAppId === 'peta')"), 'Smartphone must wire Telepon app & auto-landscape rotation for Peta Dunia');
+  assert.ok(phoneSrc.includes('worldmap_town_hub.webp') && phoneSrc.includes('worldmap_kota_pusat.webp') && phoneSrc.includes('pinchStartDist'), 'Peta Dunia must render zoomable real full world maps with pinch/wheel zoom');
+  assert.ok(cssSrc.includes('width: 266px;') && cssSrc.includes('height: 506px;') && cssSrc.includes('.lj-phone-card.is-landscape'), 'CSS must enforce sleek 9:17 portrait phone and rotated landscape phone for Peta Dunia');
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);
