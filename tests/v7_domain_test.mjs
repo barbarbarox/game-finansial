@@ -1538,4 +1538,83 @@ test('41. v17.1 Compact Citampi Pusat Kota (96x60), 19 Individual Rukos, Zero-Ji
   assert.ok(mmSrc.includes('updateOcclusionFade') && worldSrc.includes('updateOcclusionFade'), 'Buildings must smoothly fade semi-transparent when player walks behind them');
 });
 
+test('42. v18.0 Living World: Player & NPC Sitting, Multi-Angle Benches, Commuting/Passersby, Sealed Gaps & Zero-Vibration 720p 2x Zoom', async () => {
+  // 1. Player M/F dedicated sitting spritesheets (144x64 = 3x 48x64)
+  for (const rel of ['assets/characters/char_player_m_sit.png', 'assets/characters/char_player_f_sit.png']) {
+    const full = path.resolve('game', rel);
+    assert.ok(fs.existsSync(full), `Missing player sitting sheet: ${rel}`);
+    const buf = fs.readFileSync(full);
+    assert.equal(buf.readUInt32BE(16), 144, `${rel} width must be 144`);
+    assert.equal(buf.readUInt32BE(20), 64, `${rel} height must be 64`);
+  }
+
+  // 2. Multi-angle benches & urban gap-filler props
+  for (const rel of [
+    'assets/props/prop_bangku_kota_kanan.png',
+    'assets/props/prop_bangku_kota_kiri.png',
+    'assets/props/prop_bangku_kota_belakang.png',
+    'assets/props/prop_bangku_danau_kanan.png',
+    'assets/props/prop_bangku_danau_kiri.png',
+    'assets/props/prop_bangku_danau_belakang.png',
+    'assets/props/prop_rak_sepeda_kota.png',
+    'assets/props/prop_peta_kota_sign.png',
+    'assets/props/prop_pagar_sambung.png',
+    'assets/props/prop_planter_sudut.png'
+  ]) {
+    assert.ok(fs.existsSync(path.resolve('game', rel)), `Missing v18.0 prop: ${rel}`);
+  }
+
+  // 3. All 40 companion NPC action sheets (144x64 = WalkL, WalkR, Sit) while preserving 288x64 originals!
+  const actDir = path.resolve('game/assets/npcs/actions');
+  const actFiles = fs.readdirSync(actDir).filter(f => f.endsWith('_act.png'));
+  assert.ok(actFiles.length >= 40, `Expected >=40 NPC action sheets, got ${actFiles.length}`);
+  for (const f of actFiles) {
+    const buf = fs.readFileSync(path.join(actDir, f));
+    assert.equal(buf.readUInt32BE(16), 144, `${f} width must be 144`);
+    assert.equal(buf.readUInt32BE(20), 64, `${f} height must be 64`);
+  }
+
+  // 4. Living World dialogues: portraitless stranger bench, anime-portrait known bench & street greetings
+  const { buildStrangerBenchDialogue, buildKnownNpcBenchDialogue, buildStreetGreeting } = await import('../src/domain/livingWorldDialogues.js');
+  const strangerDlg = buildStrangerBenchDialogue({ id: 'warga_pemuda_trendy', assetId: 'npc_warga_pemuda_trendy' }, 0);
+  assert.equal(strangerDlg.showNpcPortrait, false, 'Stranger bench dialogue MUST hide NPC portrait');
+  assert.ok(strangerDlg.lines.length >= 2 && strangerDlg.lines[0].speaker === 'player', 'Stranger dialogue must include polite ask & reply');
+
+  const budiBench = buildKnownNpcBenchDialogue('npc_budi', 'Budi', 0);
+  assert.equal(budiBench.showNpcPortrait, true, 'Known NPC bench dialogue must show anime portrait');
+  assert.ok(budiBench.lines[0].text.toLowerCase().includes('bud'), 'Budi bench dialogue should be tailored to Budi');
+
+  const raniStreet = buildStreetGreeting('npc_rani', 'Rani', 0);
+  assert.equal(raniStreet.showNpcPortrait, true, 'Canonical NPC street greeting must show anime portrait');
+  assert.ok(raniStreet.lines.length >= 1, 'Street greeting must return flowing choice-less lines');
+
+  // 5. Layouts: sealed building side gaps in kota_pusat + multi-angle benches in BOTH kota_pusat & town_hub
+  const kota = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/kota_pusat.layout.json'), 'utf8'));
+  const hub = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/town_hub.layout.json'), 'utf8'));
+  const kotaPropIds = new Set((kota.props || []).map(p => p.assetId));
+  const hubPropIds = new Set((hub.props || []).map(p => p.assetId));
+  assert.ok(kotaPropIds.has('prop_pagar_sambung') && kotaPropIds.has('prop_planter_sudut') && kotaPropIds.has('prop_rak_sepeda_kota') && kotaPropIds.has('prop_peta_kota_sign'), 'kota_pusat must physically seal building side gaps with fences/planters/bikes/signs');
+  assert.ok(kotaPropIds.has('prop_bangku_danau_belakang') && kotaPropIds.has('prop_bangku_danau_kiri') && kotaPropIds.has('prop_bangku_danau_kanan'), 'kota_pusat must place multi-angle lakeside benches');
+  assert.ok(hubPropIds.has('prop_bangku_danau_belakang') && hubPropIds.has('prop_bangku_danau_kanan') && hubPropIds.has('prop_bangku_danau_kiri'), 'town_hub must place multi-angle park benches');
+
+  // 6. Code integration: sitting, commuting, portraitless quick dialogue, passersby & 720p exact integer 2.0x zoom
+  const mainSrc = fs.readFileSync(path.resolve('game/src/game/main.js'), 'utf8');
+  const htmlSrc = fs.readFileSync(path.resolve('game/index.html'), 'utf8');
+  const mmSrc = fs.readFileSync(path.resolve('game/src/game/mapManager.js'), 'utf8');
+  const playerSrc = fs.readFileSync(path.resolve('game/src/game/player.js'), 'utf8');
+  const npcSrc = fs.readFileSync(path.resolve('game/src/game/npc.js'), 'utf8');
+  const dlgSrc = fs.readFileSync(path.resolve('game/src/ui/dialogueBox.js'), 'utf8');
+  const ambSrc = fs.readFileSync(path.resolve('game/src/game/effects/ambientLifeSystem.js'), 'utf8');
+  const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
+
+  assert.ok(mainSrc.includes('width: 1280, height: 720'), 'main.js must use 1280x720 logical framebuffer for exact integer 2.0x zoom');
+  assert.ok(htmlSrc.includes('image-rendering: auto'), 'index.html must use image-rendering: auto on canvas to eliminate CSS nearest-neighbor crawling');
+  assert.ok(mmSrc.includes('const targetZoom = 2.0;') && mmSrc.includes('_outdoorBenches'), 'MapManager must use exact integer 2.0x zoom & outdoor bench registry');
+  assert.ok(worldSrc.includes('_onPostUpdateSnap') && worldSrc.includes("int.type === 'bench'"), 'World.js must snap camera cleanly & handle bench interactions');
+  assert.ok(playerSrc.includes('sitOnBench(') && playerSrc.includes('standUp('), 'PlayerController must implement sitOnBench & standUp');
+  assert.ok(npcSrc.includes('syncNPCs(') && npcSrc.includes('getBenchOccupants(') && npcSrc.includes('buildStreetGreeting'), 'NPCManager must implement natural commuting, bench occupancy & street greetings');
+  assert.ok(dlgSrc.includes('export function showQuickDialogue('), 'dialogueBox.js must export portraitless-capable showQuickDialogue');
+  assert.ok(ambSrc.includes('_spawnPassersby') && ambSrc.includes('_updatePassersby'), 'AmbientLifeSystem must spawn continuous decorative sidewalk passersby');
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);
