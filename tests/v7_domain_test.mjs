@@ -1564,13 +1564,13 @@ test('42. v18.0 Living World: Player & NPC Sitting, Multi-Angle Benches, Commuti
     assert.ok(fs.existsSync(path.resolve('game', rel)), `Missing v18.0 prop: ${rel}`);
   }
 
-  // 3. All 40 companion NPC action sheets (144x64 = WalkL, WalkR, Sit) while preserving 288x64 originals!
+  // 3. All 40 companion 10-frame NPC action sheets (480x64 = 4-Dir Walk + 3-Angle Sit) while preserving 288x64 originals!
   const actDir = path.resolve('game/assets/npcs/actions');
   const actFiles = fs.readdirSync(actDir).filter(f => f.endsWith('_act.png'));
   assert.ok(actFiles.length >= 40, `Expected >=40 NPC action sheets, got ${actFiles.length}`);
   for (const f of actFiles) {
     const buf = fs.readFileSync(path.join(actDir, f));
-    assert.equal(buf.readUInt32BE(16), 144, `${f} width must be 144`);
+    assert.equal(buf.readUInt32BE(16), 480, `${f} width must be 480 (10 x 48px 4-dir walk + 3-angle sit)`);
     assert.equal(buf.readUInt32BE(20), 64, `${f} height must be 64`);
   }
 
