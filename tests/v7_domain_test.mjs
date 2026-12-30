@@ -1496,6 +1496,7 @@ test('41. v16.0 Citampi Camera Zoom, Clean IN Door Markers & Grand 72x54 Pusat K
   assert.ok(weatherSrc.includes('this._gfx.setScale(1 / zoom)'), 'WeatherSystem must compensate for camera zoom');
   const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
   assert.ok(worldSrc.includes('_positionPromptText()'), 'World.js must zoom-compensate bottom interaction prompt');
+  assert.ok(mmSrc.includes('updateOcclusionFade') && worldSrc.includes('updateOcclusionFade'), 'Buildings must smoothly fade semi-transparent when player walks behind them');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
