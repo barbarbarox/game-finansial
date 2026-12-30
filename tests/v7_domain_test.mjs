@@ -1430,23 +1430,25 @@ test('40. v15.0 Kerja Bantu Akhir Pekan (4 SMA NPCs: Rian, Bang Dodi, Mbak Maya,
   }
 });
 
-test('41. v17.0 Citampi Orthographic Pusat Kota (118x78), Walled Parking Plazas, Organic Lake, UMKM Bazaar & Random Ice-Cream Vendor', () => {
+test('41. v17.1 Compact Citampi Pusat Kota (96x60), 19 Individual Rukos, Zero-Jitter Camera, Stair/Fence Depth & Clean Danau UMKM', () => {
   const kota = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/kota_pusat.layout.json'), 'utf8'));
-  assert.equal(kota.world.widthTiles, 118);
-  assert.equal(kota.world.heightTiles, 78);
+  assert.equal(kota.world.widthTiles, 96);
+  assert.equal(kota.world.heightTiles, 60);
   assert.equal(kota.terrain.assetId, 'terrain_plate_kota_v17');
   assert.ok(fs.existsSync(path.resolve('game/assets/terrain/terrain_plate_kota_v17.png')));
-  assert.ok(kota.objects.length >= 25, `Expected >= 25 orthographic metropolitan structures, got ${kota.objects.length}`);
+  assert.ok(kota.objects.length >= 34, `Expected >= 34 individual metropolitan structures, got ${kota.objects.length}`);
   assert.ok(!kota.objects.some(o => o.assetId === 'bld_kampus'), 'Universitas should be separated out of Pusat Kota into its own future district');
-  assert.ok(kota.props.filter(p => p.assetId === 'prop_tangga_trotoar').length >= 3, 'Expected >= 3 walkable elevated plaza staircases');
+  const stairs = kota.props.filter(p => p.assetId === 'prop_tangga_trotoar');
+  assert.ok(stairs.length >= 3, 'Expected >= 3 walkable elevated plaza staircases');
+  assert.ok(stairs.every(s => s.floorLayer === true), 'All staircases MUST be floorLayer so player walks ON TOP of them');
   assert.ok(kota.props.filter(p => p.assetId === 'prop_pos_parkir').length === 5, 'Expected 5 dedicated walled parking lots for all 5 monumental buildings');
   assert.ok(kota.props.filter(p => p.assetId.startsWith('prop_umkm_')).length === 3, 'Expected 3 lakeside UMKM booths');
   assert.ok(Array.isArray(kota.lakeZones) && kota.lakeZones.length >= 1, 'Expected organic lake shimmer zone metadata');
   assert.ok(Array.isArray(kota.iceCreamVendorPath) && kota.iceCreamVendorPath.length >= 5, 'Expected lakeside stone walkway route for random ice-cream vendor');
-  assert.ok(Array.isArray(kota.powerLines) && kota.powerLines.length >= 8, 'Expected >= 8 urban overhead powerLines');
+  assert.ok(Array.isArray(kota.powerLines) && kota.powerLines.length >= 7, 'Expected >= 7 urban overhead powerLines');
   assert.ok(kota.world.spawns && kota.world.spawns.default && kota.world.spawns.from_kantor, 'Expected world.spawns in kota_pusat');
 
-  // Verify ALL new v17.0 orthographic buildings, houses, lakeside/UMKM/parking props & ice-cream vendor sprite exist on disk
+  // Verify ALL 19 individual shophouses, buildings, houses, lakeside/UMKM/parking props & ice-cream vendor sprite exist on disk
   for (const rel of [
     'assets/buildings/bld_kantor.png',
     'assets/buildings/bld_apartemen.png',
@@ -1456,11 +1458,17 @@ test('41. v17.0 Citampi Orthographic Pusat Kota (118x78), Walled Parking Plazas,
     'assets/buildings/bld_dekor_bioskop.png',
     'assets/buildings/bld_dekor_hotel.png',
     'assets/buildings/bld_dekor_menara.png',
-    'assets/buildings/bld_blok_ruko_kuliner.png',
-    'assets/buildings/bld_blok_ruko_niaga.png',
-    'assets/buildings/bld_blok_ruko_heritage.png',
-    'assets/buildings/bld_blok_ruko_warna.png',
-    'assets/buildings/bld_blok_ruko_gaya_hidup.png',
+    'assets/buildings/bld_ruko_kopi.png',
+    'assets/buildings/bld_ruko_bakery.png',
+    'assets/buildings/bld_ruko_ramen.png',
+    'assets/buildings/bld_ruko_resto.png',
+    'assets/buildings/bld_ruko_indomart.png',
+    'assets/buildings/bld_ruko_apotek.png',
+    'assets/buildings/bld_ruko_buku.png',
+    'assets/buildings/bld_ruko_butik.png',
+    'assets/buildings/bld_ruko_barber.png',
+    'assets/buildings/bld_ruko_tech.png',
+    'assets/buildings/bld_ruko_creative.png',
     'assets/buildings/bld_rumah_minimalis_1.png',
     'assets/buildings/bld_rumah_minimalis_2.png',
     'assets/buildings/bld_rumah_minimalis_3.png',
@@ -1471,9 +1479,6 @@ test('41. v17.0 Citampi Orthographic Pusat Kota (118x78), Walled Parking Plazas,
     'assets/buildings/bld_cluster_minimalis_2.png',
     'assets/buildings/bld_cluster_warga_1.png',
     'assets/buildings/bld_cluster_warga_2.png',
-    'assets/buildings/bld_kampus.png',
-    'assets/buildings/bld_kampus_perpus.png',
-    'assets/buildings/bld_kampus_kantin.png',
     'assets/props/prop_umkm_kopi.png',
     'assets/props/prop_umkm_kuliner.png',
     'assets/props/prop_umkm_kriya.png',
@@ -1496,12 +1501,16 @@ test('41. v17.0 Citampi Orthographic Pusat Kota (118x78), Walled Parking Plazas,
     'assets/props/prop_rambu_sepeda_kota.png',
     'assets/characters/npc_penjual_eskrim.png'
   ]) {
-    assert.ok(fs.existsSync(path.resolve('game', rel)), `Missing v17.0 metropolitan asset: ${rel}`);
+    assert.ok(fs.existsSync(path.resolve('game', rel)), `Missing v17.1 metropolitan asset: ${rel}`);
   }
 
-  // Verify random non-interactive ice-cream vendor & lake shimmer wired in AmbientLifeSystem
+  // Verify random non-interactive ice-cream vendor, zero-jitter camera & new parked scooter asset
   const ambSrc = fs.readFileSync(path.resolve('game/src/game/effects/ambientLifeSystem.js'), 'utf8');
   assert.ok(ambSrc.includes('_spawnIceCreamVendor') && ambSrc.includes('_updateIceCreamVendor') && ambSrc.includes('_spawnLakeGlints'), 'AmbientLifeSystem must wire random ice-cream vendor & lake shimmer');
+  const mainSrc = fs.readFileSync(path.resolve('game/src/game/main.js'), 'utf8');
+  assert.ok(mainSrc.includes('roundPixels: false'), 'main.js must disable roundPixels to prevent fractional camera scroll jitter');
+  const preloadSrc = fs.readFileSync(path.resolve('game/src/game/scenes/Preload.js'), 'utf8');
+  assert.ok(preloadSrc.includes("'prop_motor_parkir', 'assets/props/prop_motor_biru.png'"), 'Parked motor must use new prop_motor_biru.png asset');
 
   // Zero building-to-building footprint overlaps in Pusat Kota
   for (let i = 0; i < kota.objects.length; i++) {
