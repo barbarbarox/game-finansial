@@ -77,6 +77,18 @@ import {
   takeLoan, repayLoan, settleMonthlyBank, getTotalDepositsValue, getTotalLoanRemaining
 } from '../src/domain/bank.js';
 import {
+  CAREER_RANKS, evaluatePromotionEligibility, promoteCareerRank, getSalaryMultiplierForRank
+} from '../src/domain/promotion.js';
+import {
+  DREAM_HOME_CASH_PRICE, DREAM_HOME_KPR_DP, ROOM_THEMES, createOwnershipState,
+  buyDreamHomeCash, buyDreamHomeKpr, payKprInstallment, unlockOrApplyTheme
+} from '../src/domain/homeOwnership.js';
+import {
+  ANNUAL_FESTIVALS, createFestivalState, getActiveFestivalForClock,
+  canCelebrateFestival, celebrateFestival
+} from '../src/domain/festivals.js';
+import { ENDGAME_MISSION_DEFS, syncEndgameMissions } from '../src/domain/endgameMissions.js';
+import {
   createEventEngine, pickEvent, consumeEvent, serializeEngine, deserializeEngine
 } from '../src/domain/eventEngine.js';
 import { evaluateMonth, evaluateBudgetAdherence } from '../src/domain/evaluation.js';
@@ -1999,7 +2011,7 @@ test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks,
     const lay = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${hm}.layout.json`), 'utf8'));
     assert.ok((lay.interactables || []).some(i => i.action === 'open_wardrobe'), `${hm} must have an open_wardrobe interactable`);
   }
-  assert.equal(SCHEMA_VERSION, 8);
+  assert.ok(SCHEMA_VERSION >= 8);
   const mig = migrateSave({
     schemaVersion: 6,
     playerName: 'Raka',
@@ -2008,7 +2020,7 @@ test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks,
     clock: createClock(),
     lifeStage: { stage: 'post_sma', age: 18 }
   });
-  assert.equal(mig.schemaVersion, 8);
+  assert.equal(mig.schemaVersion, SCHEMA_VERSION);
   assert.ok(mig.wardrobe && mig.wardrobe.unlockedOutfits.includes('almamater_barox'));
 
   // 6. Strict zero-duplication invariant for ALL 18 NPCs in Post-SMA (weekday & weekend, every 30 min)!
@@ -2171,7 +2183,7 @@ test('48. Fase 4 (v25.0): Equipment, Bengkel, Klinik, Warung, UMKM Mandiri, Bank
     clock: createClock(),
     equipment: { owned: ['laptop_pelajar'], motorTuneLevel: 1 }
   });
-  assert.equal(mig8.schemaVersion, 8);
+  assert.equal(mig8.schemaVersion, SCHEMA_VERSION);
   assert.ok(mig8.equipment.owned.includes('laptop_pelajar'));
   assert.equal(mig8.equipment.motorTuneLevel, 1);
   assert.ok(mig8.umkm && mig8.bank);
@@ -2186,6 +2198,83 @@ test('48. Fase 4 (v25.0): Equipment, Bengkel, Klinik, Warung, UMKM Mandiri, Bank
   assert.ok(fs.existsSync(path.resolve('game/data/items.phase2.json')));
   assert.ok(fs.existsSync(path.resolve('game/src/ui/miniGames.js')));
   assert.ok(fs.existsSync(path.resolve('game/src/ui/equipmentShopModal.js')));
+});
+
+test('49. Fase 5 (v26.0): PT Barox Promotion Ladder, Dream Home Ownership (Tunai/KPR), Annual Festivals & M14–M20', () => {
+  // 1. 4-tier PT Barox Jaya promotion ladder
+  assert.equal(CAREER_RANKS.length, 4);
+  const highStats = { kekuatan: 60, kecerdasan: 65, komunikasi: 65, kerjaTim: 60, penampilan: 60, finansial: 65 };
+  let career = { jobId: 'kerja_analis', shiftsCompleted: 25, rankLevel: 0, rankLabel: 'Junior' };
+  const p1 = promoteCareerRank(career, highStats);
+  assert.equal(p1.ok, true);
+  assert.equal(p1.newRank.label, 'Staff');
+  assert.equal(getSalaryMultiplierForRank(p1.career.rankLevel), 1.2);
+  const p2 = promoteCareerRank(p1.career, highStats);
+  assert.equal(p2.newRank.label, 'Senior');
+  const p3 = promoteCareerRank(p2.career, highStats);
+  assert.equal(p3.newRank.label, 'Manager');
+  assert.equal(getSalaryMultiplierForRank(p3.career.rankLevel), 1.8);
+  assert.equal(evaluatePromotionEligibility(p3.career, highStats).isMaxRank, true);
+
+  // 2. Dream Home Ownership (Tunai & KPR) + Room Themes
+  assert.equal(ROOM_THEMES.length, 4);
+  const cashBuy = buyDreamHomeCash(createOwnershipState(), '5 Juli Tahun 3');
+  assert.equal(cashBuy.ok, true);
+  assert.equal(cashBuy.cost, DREAM_HOME_CASH_PRICE);
+  assert.equal(cashBuy.ownership.owned, true);
+  assert.equal(cashBuy.ownership.kprRemaining, 0);
+
+  const kprBuy = buyDreamHomeKpr(createOwnershipState(), '5 Juli Tahun 3');
+  assert.equal(kprBuy.dpCost, DREAM_HOME_KPR_DP);
+  assert.ok(kprBuy.ownership.kprRemaining > 0);
+  const cleared = payKprInstallment(kprBuy.ownership, kprBuy.ownership.kprRemaining);
+  assert.equal(cleared.cleared, true);
+  assert.equal(cleared.ownership.kprRemaining, 0);
+
+  const thm = unlockOrApplyTheme(cashBuy.ownership, 'eksekutif_navy');
+  assert.equal(thm.ok, true);
+  assert.equal(thm.ownership.activeTheme, 'eksekutif_navy');
+  assert.equal(getEffectiveMaxEnergy({ kekuatan: 20 }, 'rumah_impian'), 120);
+
+  // 3. Annual Festivals (Agustus, Oktober, Ramadhan/Lebaran)
+  assert.equal(ANNUAL_FESTIVALS.length, 3);
+  assert.equal(getActiveFestivalForClock({ month: 2 }).id, 'hut_kampung');
+  let fState = createFestivalState();
+  const f1 = celebrateFestival(fState, 'hut_kampung', { month: 2, year: 1 });
+  assert.equal(f1.ok, true);
+  assert.equal(canCelebrateFestival(f1.festivals, 'hut_kampung', { month: 2, year: 1 }).ok, false, 'Cannot claim same festival twice in same year');
+  assert.equal(canCelebrateFestival(f1.festivals, 'hut_kampung', { month: 2, year: 2 }).ok, true, 'Same festival returns next year');
+  const f2 = celebrateFestival(f1.festivals, 'ramadhan_lebaran', { month: 9, year: 1 });
+  assert.equal(f2.festivals.totalCelebrated, 2);
+
+  // 4. Long-term missions M14–M20 auto-sync + Schema v9 migration
+  assert.equal(ENDGAME_MISSION_DEFS.length, 7);
+  const mSync = syncEndgameMissions({
+    lifeStage: { stage: 'post_sma' },
+    academics: { graduated: true, graduationPredicate: 'Cumlaude (Dengan Pujian)' },
+    career: p3.career,
+    umkm: { totalRevenue: 1200000 },
+    investment: { holdings: { rdpu: { principal: 11000000, value: 11000000, monthsHeld: 2 } } },
+    bank: { deposits: [] },
+    festivals: f2.festivals,
+    ownership: cashBuy.ownership,
+    missions: []
+  });
+  assert.equal(mSync.missions.length, 7);
+  assert.ok(mSync.missions.every(m => m.completed), 'All M14–M20 should complete when conditions are met');
+  assert.equal(SCHEMA_VERSION, 9);
+  const mig9 = migrateSave({
+    schemaVersion: 8,
+    playerName: 'Raka',
+    gender: 'm',
+    ledger: createLedger(),
+    clock: createClock(),
+    lifeStage: { stage: 'post_sma', age: 20 }
+  });
+  assert.equal(mig9.schemaVersion, 9);
+  assert.ok(mig9.ownership && mig9.festivals);
+  assert.ok(mig9.missions.some(m => m.id === 'M14') && mig9.missions.some(m => m.id === 'M20'));
+  assert.ok(fs.existsSync(path.resolve('game/src/ui/endgameModal.js')));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
