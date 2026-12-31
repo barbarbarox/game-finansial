@@ -65,6 +65,18 @@ import {
 } from '../src/domain/academics.js';
 import { buildCampusPeerDialogue } from '../src/domain/livingWorldDialogues.js';
 import {
+  EQUIPMENT_CATALOG, BENGKEL_SERVICES, KLINIK_SERVICES,
+  createEquipmentState, purchaseEquipment, getMotorFuelEfficiencyMultiplier,
+  getEquipmentStatMultipliers, canUseClinicService, applyClinicService, applyBengkelService
+} from '../src/domain/equipment.js';
+import {
+  UMKM_BOOTH_TYPES, createUmkmState, rentUmkmBooth, canRunUmkmDay, runUmkmDailySession
+} from '../src/domain/umkm.js';
+import {
+  DEPOSIT_PLANS, LOAN_PRODUCTS, createBankState, openDeposit, withdrawDeposit,
+  takeLoan, repayLoan, settleMonthlyBank, getTotalDepositsValue, getTotalLoanRemaining
+} from '../src/domain/bank.js';
+import {
   createEventEngine, pickEvent, consumeEvent, serializeEngine, deserializeEngine
 } from '../src/domain/eventEngine.js';
 import { evaluateMonth, evaluateBudgetAdherence } from '../src/domain/evaluation.js';
@@ -1883,7 +1895,7 @@ test('45. v21.0 Fase 1: 100% Unified Lore, Lazy Terrain VRAM Optimization, Harmo
   // 4. Exterior Micro-Interactions across ALL 3 districts (town_hub, kota_pusat, distrik_kampus)!
   for (const [mid, minInfo] of [['town_hub', 6], ['kota_pusat', 7], ['distrik_kampus', 7]]) {
     const lay = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${mid}.layout.json`), 'utf8'));
-    const infos = (lay.interactables || []).filter(i => i.type === 'info_sign');
+    const infos = (lay.interactables || []).filter(i => i.type === 'info_sign' || i.type === 'service');
     assert.ok(infos.length >= minInfo, `${mid} must have >=${minInfo} micro-interactions, got ${infos.length}`);
   }
 });
@@ -1987,7 +1999,7 @@ test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks,
     const lay = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${hm}.layout.json`), 'utf8'));
     assert.ok((lay.interactables || []).some(i => i.action === 'open_wardrobe'), `${hm} must have an open_wardrobe interactable`);
   }
-  assert.equal(SCHEMA_VERSION, 7);
+  assert.equal(SCHEMA_VERSION, 8);
   const mig = migrateSave({
     schemaVersion: 6,
     playerName: 'Raka',
@@ -1996,7 +2008,7 @@ test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks,
     clock: createClock(),
     lifeStage: { stage: 'post_sma', age: 18 }
   });
-  assert.equal(mig.schemaVersion, 7);
+  assert.equal(mig.schemaVersion, 8);
   assert.ok(mig.wardrobe && mig.wardrobe.unlockedOutfits.includes('almamater_barox'));
 
   // 6. Strict zero-duplication invariant for ALL 18 NPCs in Post-SMA (weekday & weekend, every 30 min)!
@@ -2092,6 +2104,88 @@ test('47. Fase 2 Universitas Barox: Academics (SKS/UTS/UAS/IPK/Scholarship/UKM/S
   const cDlg = buildCampusPeerDialogue(peerClara, 0);
   assert.equal(cDlg.showNpcPortrait, false);
   assert.ok(cDlg.lines[0].text.includes('Clara'));
+});
+
+test('48. Fase 4 (v25.0): Equipment, Bengkel, Klinik, Warung, UMKM Mandiri, Bank Kota & 4 Mini-Games', () => {
+  // 1. Permanent Equipment & Motor Fuel Efficiency
+  assert.equal(EQUIPMENT_CATALOG.length, 5);
+  assert.equal(BENGKEL_SERVICES.length, 4);
+  assert.equal(KLINIK_SERVICES.length, 3);
+  let eq = createEquipmentState();
+  assert.equal(getMotorFuelEfficiencyMultiplier(eq), 1.0);
+  eq = purchaseEquipment(eq, 'laptop_pelajar').equipment;
+  eq = purchaseEquipment(eq, 'buku_ekonomi').equipment;
+  eq = purchaseEquipment(eq, 'sepatu_lari').equipment;
+  eq = purchaseEquipment(eq, 'payung_lipat').equipment;
+  eq = purchaseEquipment(eq, 'helm_sni_hemat').equipment;
+  assert.equal(purchaseEquipment(eq, 'laptop_pelajar').ok, false, 'Cannot double-buy owned equipment');
+  eq = applyBengkelService(eq, 'tune_up_2', { day: 1, month: 1, year: 1 }).equipment;
+  const mults = getEquipmentStatMultipliers(eq);
+  assert.equal(mults.kecerdasan, 1.20);
+  assert.equal(mults.finansial, 1.25);
+  assert.equal(mults.gymEnergyMult, 0.80);
+  assert.equal(mults.rainProtected, true);
+  assert.ok(getMotorFuelEfficiencyMultiplier(eq) < 0.60, 'Tune-Up Lv.2 + Helm SNI must stack fuel savings');
+
+  // Klinik daily cooldown
+  eq = applyClinicService(eq, 'vitamin_harian', { day: 2, month: 1, year: 1 });
+  assert.equal(canUseClinicService(eq, 'vitamin_harian', { day: 2, month: 1, year: 1 }).ok, false);
+  assert.equal(canUseClinicService(eq, 'vitamin_harian', { day: 3, month: 1, year: 1 }).ok, true);
+
+  // 2. UMKM Taman Danau Mandiri business loop
+  assert.equal(UMKM_BOOTH_TYPES.length, 3);
+  let umkm = createUmkmState();
+  assert.equal(canRunUmkmDay(umkm, { day: 1, month: 1, year: 1 }).ok, false);
+  umkm = rentUmkmBooth(umkm, 'kopi').umkm;
+  assert.equal(umkm.rented, true);
+  const dayRun = runUmkmDailySession(umkm, { komunikasi: 60, finansial: 50, penampilan: 40 }, { day: 6, month: 1, year: 1 }, 'cerah', 9);
+  assert.ok(dayRun.revenue >= dayRun.capital);
+  assert.equal(dayRun.umkm.daysOperated, 1);
+  assert.equal(canRunUmkmDay(dayRun.umkm, { day: 6, month: 1, year: 1 }).ok, false, 'Cannot run UMKM twice on same day');
+
+  // 3. Bank Kota Deposits, Educational Loans & Credit Score
+  assert.equal(DEPOSIT_PLANS.length, 3);
+  assert.equal(LOAN_PRODUCTS.length, 2);
+  let bank = createBankState();
+  bank = openDeposit(bank, 'dep_500', 1).bank;
+  const loanRes = takeLoan(bank, 'pinjaman_bunga_tinggi', 2);
+  assert.ok(loanRes.totalInterest > 0, 'High-interest educational loan must calculate real interest');
+  assert.ok(loanRes.bank.creditScore < 100, 'Predatory loan lowers credit score as warning');
+  const settled = settleMonthlyBank(loanRes.bank, 2, 1);
+  assert.equal(settled.settled, true);
+  assert.ok(settled.totalInterestEarned > 0);
+  assert.equal(getTotalDepositsValue(settled.bank) > 500000, true);
+  assert.equal(settled.dueInstallments.length, 1);
+  const paidFull = repayLoan(settled.bank, loanRes.loan.id, loanRes.loan.totalDue);
+  assert.equal(paidFull.cleared, true);
+  assert.equal(getTotalLoanRemaining(paidFull.bank), 0);
+  const wd = withdrawDeposit(paidFull.bank, paidFull.bank.deposits[0].id);
+  assert.ok(wd.payout > 500000);
+
+  // 4. Schema v7 -> v8 migration preserves data & initializes equipment/umkm/bank
+  const mig8 = migrateSave({
+    schemaVersion: 7,
+    playerName: 'Raka',
+    gender: 'm',
+    ledger: createLedger(),
+    clock: createClock(),
+    equipment: { owned: ['laptop_pelajar'], motorTuneLevel: 1 }
+  });
+  assert.equal(mig8.schemaVersion, 8);
+  assert.ok(mig8.equipment.owned.includes('laptop_pelajar'));
+  assert.equal(mig8.equipment.motorTuneLevel, 1);
+  assert.ok(mig8.umkm && mig8.bank);
+
+  // 5. Interactive Kampung & Kota services upgraded in map layouts + UI modules exist
+  const th = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/town_hub.layout.json'), 'utf8'));
+  const kp = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/kota_pusat.layout.json'), 'utf8'));
+  const thActions = (th.interactables || []).map(i => i.action);
+  const kpActions = (kp.interactables || []).map(i => i.action);
+  assert.ok(thActions.includes('open_warung') && thActions.includes('open_klinik') && thActions.includes('open_bengkel'));
+  assert.ok(kpActions.includes('open_umkm_booth') && kpActions.includes('open_bank_kota'));
+  assert.ok(fs.existsSync(path.resolve('game/data/items.phase2.json')));
+  assert.ok(fs.existsSync(path.resolve('game/src/ui/miniGames.js')));
+  assert.ok(fs.existsSync(path.resolve('game/src/ui/equipmentShopModal.js')));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
