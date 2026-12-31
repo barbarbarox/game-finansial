@@ -25,8 +25,16 @@ import {
   createCharacterStats, applyStatGain, ACTIVITY_STAT_GAINS, getEffectiveMaxEnergy
 } from '../src/domain/characterStats.js';
 import {
-  createInitialAffinity, giveItemToNPC, addAffinityPoints, NPC_REGISTRY
+  createInitialAffinity, giveItemToNPC, addAffinityPoints, NPC_REGISTRY,
+  FRIENDSHIP_PERKS, getShopDiscountRate, getShopBonusEnergy, getHousingDiscountRate,
+  getWorkPayBonusRate, getExtraBlessingCharges, getHomeMealBonusEnergy,
+  getGymEnergyDiscount, getCollegeBonusIntel, getMilestoneRewardForStage,
+  getActiveFriendshipPerks
 } from '../src/domain/affinity.js';
+import {
+  OUTFIT_CATALOG, createWardrobeState, normalizeWardrobe, equipOutfit,
+  setAutoOutfit, applyMapWardrobeContext, getOutfitTextureKey
+} from '../src/domain/wardrobe.js';
 import { createInventory, addItem } from '../src/domain/inventory.js';
 import { ITEMS_MAP } from '../src/domain/itemsCatalog.js';
 import { createBlessingState, prayAtMasjid, claimPendingRezeki, consumeWorkBonus, REZEKI_COOLDOWN_DAYS } from '../src/domain/blessing.js';
@@ -620,7 +628,7 @@ test('20. v9.5 All 12 interiors upgraded with brightTheme/lights & all 15 NPCs h
 });
 
 test('21. v10.0 All 20 story chapters (Bab 0–5, Intros, Heart Events, 3 Endings) & M/F CGs exist and are valid', () => {
-  assert.equal(STORY_CHAPTERS.length, 20);
+  assert.equal(STORY_CHAPTERS.length, 30);
   for (const meta of STORY_CHAPTERS) {
     const jp = path.resolve('game', meta.file);
     assert.ok(fs.existsSync(jp), `Missing story JSON: ${meta.file}`);
@@ -696,7 +704,7 @@ test('22. v10.0 Life Ending Evaluator routes all 3 Endings, Special Titles & Ran
 });
 
 test('23. v10.0 Heart Events Stage 5 registry, Graduation pacing & Ending persistence in story.js', () => {
-  assert.equal(Object.keys(HEART_EVENT_BY_NPC).length, 5); // Budi, Rani, Coach Tegar, Ibu & Ayah
+  assert.equal(Object.keys(HEART_EVENT_BY_NPC).length, 15); // 100% ALL 15 canonical NPCs!
   assert.equal(getHeartEventChapterForNpc('npc_budi').id, 'heart_budi_s5');
   assert.equal(getHeartEventChapterForNpc('npc_ayah').id, 'heart_keluarga_s5');
 
@@ -1235,10 +1243,10 @@ test('33. v14.0 Automated Anti-AI-Slop & Lore Consistency Linter across ALL 15 D
   assert.equal(postSmaCount, 15, 'All 15 NPCs must support Post-SMA life stage context');
   assert.equal(stage5Count, 15, 'All 15 NPCs must have Stage 5+ personal affinity evolution');
 
-  // Scan ALL 20 story files for stale Kampung Halaman lore names
+  // Scan ALL 30 story files for stale Kampung Halaman lore names
   const stDir = path.resolve('game/data/stories');
   const stFiles = fs.readdirSync(stDir).filter(f => f.endsWith('.json'));
-  assert.equal(stFiles.length, 20);
+  assert.equal(stFiles.length, 30);
   const BANNED_STORY = [/Kota Harmoni/, /Masjid Al-Harmoni/, /Gym Harmoni/, /Mini Mart Harmoni/, /SPBU Harmoni/];
   for (const sf of stFiles) {
     const raw = fs.readFileSync(path.join(stDir, sf), 'utf8');
@@ -1387,7 +1395,7 @@ test('37. v15.0 Educational Investment & Compounding Engine + Double-Entry INVES
 });
 
 test('38. v15.0 Schema v5 -> v6 Migration preserves saves & initializes investment portfolio', () => {
-  assert.equal(SCHEMA_VERSION, 6);
+  assert.ok(SCHEMA_VERSION >= 6);
   let l = createLedger();
   l = addEntry(l, createAllowanceEntry(1, 1, 360)).ledger;
   const v5Save = {
@@ -1398,7 +1406,7 @@ test('38. v15.0 Schema v5 -> v6 Migration preserves saves & initializes investme
     lifeStage: { stage: 'sma', age: 17 }
   };
   const migrated = migrateSave(v5Save);
-  assert.equal(migrated.schemaVersion, 6);
+  assert.equal(migrated.schemaVersion, SCHEMA_VERSION);
   assert.ok(migrated.investment && migrated.investment.holdings?.deposito && migrated.investment.holdings?.rdpu && migrated.investment.holdings?.rdsaham);
   assert.equal(getTotalPortfolioValue(migrated.investment), 0);
   assert.equal(validateSave(migrated).valid, true);
@@ -1870,6 +1878,132 @@ test('45. v21.0 Fase 1: 100% Unified Lore, Lazy Terrain VRAM Optimization, Harmo
     const lay = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${mid}.layout.json`), 'utf8'));
     const infos = (lay.interactables || []).filter(i => i.type === 'info_sign');
     assert.ok(infos.length >= minInfo, `${mid} must have >=${minInfo} micro-interactions, got ${infos.length}`);
+  }
+});
+
+test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks, Deep Dialogues (15+ nodes), Post-SMA Schedules & Wardrobe Auto-Outfit', () => {
+  // 1. ALL 15 canonical NPCs have a dedicated Stage 5 Heart Event chapter + valid JSON file!
+  for (const npcId of Object.keys(NPC_REGISTRY)) {
+    const ch = getHeartEventChapterForNpc(npcId);
+    assert.ok(ch, `Missing Stage 5 Heart Event mapping for ${npcId}`);
+    const fp = path.resolve('game', ch.file);
+    assert.ok(fs.existsSync(fp), `Missing Heart Event JSON file: ${ch.file}`);
+    const story = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    assert.ok(Array.isArray(story.beats) && story.beats.length >= 4, `${ch.id} must have >= 4 story beats`);
+    assert.ok(story.beats.some(b => Array.isArray(b.choices) && b.choices.length >= 2), `${ch.id} must have a meaningful 2-choice beat`);
+  }
+
+  // 2. ALL 15 NPC dialogue files expanded to >= 15 rich nodes with 0 dangling pointers!
+  const dlgDir = path.resolve('game/data/dialogues');
+  const dlgFiles = fs.readdirSync(dlgDir).filter(f => f.endsWith('.json'));
+  assert.equal(dlgFiles.length, 15, 'Expected 15 canonical dialogue files');
+  for (const f of dlgFiles) {
+    const d = JSON.parse(fs.readFileSync(path.join(dlgDir, f), 'utf8'));
+    const nodes = d.nodes || {};
+    assert.ok(Object.keys(nodes).length >= 15, `${f} must have >= 15 nodes, got ${Object.keys(nodes).length}`);
+    for (const [nid, n] of Object.entries(nodes)) {
+      if (n.next) assert.ok(nodes[n.next], `${f}:${nid} dangling next -> ${n.next}`);
+      for (const c of (n.choices || [])) {
+        if (c.next) assert.ok(nodes[c.next], `${f}:${nid} dangling choice.next -> ${c.next}`);
+      }
+    }
+  }
+
+  // 3. Permanent Friendship Perks (Stage 5, 7, 10) across Shops, Rent, Salary, Masjid, Home Meals, Gym & College!
+  const aff5 = createInitialAffinity();
+  for (const id of Object.keys(aff5)) aff5[id].stage = 5;
+  assert.equal(getShopDiscountRate(aff5, 'minimarket').rate, 0.10);
+  assert.equal(getShopDiscountRate(aff5, 'kantin_sekolah').rate, 0.10);
+  assert.equal(getShopDiscountRate(aff5, 'spbu').rate, 0.10);
+  assert.equal(getShopDiscountRate(aff5, 'toko_kosmetik').rate, 0.10);
+  assert.equal(getShopDiscountRate(aff5, 'game_center_kafe').rate, 0.10);
+  assert.equal(getShopBonusEnergy(aff5, 'kantin_sekolah'), 5);
+  assert.equal(getHousingDiscountRate(aff5), 0.05);
+  assert.equal(getWorkPayBonusRate(aff5), 0.10);
+  assert.equal(getExtraBlessingCharges(aff5), 1);
+  assert.equal(getHomeMealBonusEnergy(aff5), 10);
+  assert.equal(getGymEnergyDiscount(aff5), 0.15);
+  assert.equal(getCollegeBonusIntel(aff5), 1);
+  assert.ok(getActiveFriendshipPerks(aff5).length >= 15);
+
+  // Stage 7 & 10 escalation!
+  const aff7 = createInitialAffinity();
+  for (const id of Object.keys(aff7)) aff7[id].stage = 7;
+  assert.equal(getShopDiscountRate(aff7, 'minimarket').rate, 0.15);
+  assert.equal(getHousingDiscountRate(aff7), 0.10);
+  assert.equal(getWorkPayBonusRate(aff7), 0.15);
+  assert.ok(getMilestoneRewardForStage('npc_pak_hendra', 7)?.statGains?.finansial >= 3);
+  assert.ok(getMilestoneRewardForStage('npc_kak_nadia', 10)?.statGains?.kecerdasan >= 5);
+
+  // Masjid 4x boost charge perk with Ustadz Farhan Stage 5+
+  const prayRes = prayAtMasjid(createBlessingState(), 'boost_kemampuan', { day: 3, month: 1, year: 1 }, 1, { extraCharges: 1 });
+  assert.equal(prayRes.ok, true);
+  assert.equal(prayRes.blessing.statBoostCharges, 4, 'Ustadz Farhan Stage 5 perk must award 4x Boost charges');
+
+  // 4. Wardrobe & Auto-Outfit System (SMA vs Post-SMA unlock + contextual daily stat bonus without double-claim!)
+  assert.equal(OUTFIT_CATALOG.length, 4);
+  const wSma = normalizeWardrobe(createWardrobeState(), { stage: 'sma' });
+  assert.deepEqual(wSma.unlockedOutfits.sort(), ['casual', 'seragam_sma']);
+  assert.equal(equipOutfit(wSma, 'almamater_barox', { stage: 'sma' }).ok, false, 'Almamater must remain locked during SMA');
+
+  const enterSchool = applyMapWardrobeContext(wSma, 'school', { day: 2, month: 1, year: 1 }, 'sma');
+  assert.equal(enterSchool.wardrobe.currentOutfit, 'seragam_sma');
+  assert.equal(enterSchool.bonusGranted, true);
+  assert.equal(enterSchool.statGains.penampilan, 2);
+
+  // Re-entering school on the SAME day must NOT double-grant bonus!
+  const reEnterSchool = applyMapWardrobeContext(enterSchool.wardrobe, 'school', { day: 2, month: 1, year: 1 }, 'sma');
+  assert.equal(reEnterSchool.bonusGranted, false);
+
+  // Post-SMA unlocks Almamater Barox & Setelan Kantor automatically!
+  const wPost = normalizeWardrobe(enterSchool.wardrobe, { stage: 'post_sma' });
+  assert.ok(wPost.unlockedOutfits.includes('almamater_barox') && wPost.unlockedOutfits.includes('setelan_kantor'));
+  const enterKampus = applyMapWardrobeContext(wPost, 'distrik_kampus', { day: 1, month: 1, year: 2 }, 'post_sma');
+  assert.equal(enterKampus.wardrobe.currentOutfit, 'almamater_barox');
+  assert.equal(enterKampus.bonusGranted, true);
+  assert.equal(enterKampus.statGains.penampilan, 3);
+  assert.equal(enterKampus.statGains.kecerdasan, 1);
+
+  const enterKantor = applyMapWardrobeContext(enterKampus.wardrobe, 'kantor', { day: 1, month: 1, year: 2 }, 'post_sma');
+  assert.equal(enterKantor.wardrobe.currentOutfit, 'setelan_kantor');
+  assert.equal(enterKantor.bonusGranted, true);
+  assert.equal(enterKantor.statGains.komunikasi, 1);
+  assert.equal(getOutfitTextureKey('f', 'almamater_barox'), 'char_player_f_almamater');
+
+  // Manual mode stops automatic outfit swap
+  const manualW = setAutoOutfit(enterKantor.wardrobe, false, 'post_sma');
+  const enterHomeManual = applyMapWardrobeContext(manualW, 'home', { day: 1, month: 1, year: 2 }, 'post_sma');
+  assert.equal(enterHomeManual.wardrobe.currentOutfit, 'setelan_kantor');
+
+  // 5. All 3 residential maps have Wardrobe interactables (`open_wardrobe`) + Schema v7 migration!
+  for (const hm of ['home', 'hunian_kos', 'apartemen']) {
+    const lay = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${hm}.layout.json`), 'utf8'));
+    assert.ok((lay.interactables || []).some(i => i.action === 'open_wardrobe'), `${hm} must have an open_wardrobe interactable`);
+  }
+  assert.equal(SCHEMA_VERSION, 7);
+  const mig = migrateSave({
+    schemaVersion: 6,
+    playerName: 'Raka',
+    gender: 'm',
+    ledger: createLedger(),
+    clock: createClock(),
+    lifeStage: { stage: 'post_sma', age: 18 }
+  });
+  assert.equal(mig.schemaVersion, 7);
+  assert.ok(mig.wardrobe && mig.wardrobe.unlockedOutfits.includes('almamater_barox'));
+
+  // 6. Strict zero-duplication invariant for ALL 15 NPCs in Post-SMA (weekday & weekend, every 30 min)!
+  for (const daySample of [1, 6]) {
+    for (let min = 0; min < 1440; min += 30) {
+      const seen = new Set();
+      for (const mapId of Object.keys(MAP_LABELS)) {
+        const list = getNPCsAtMap(mapId, { day: daySample, month: 1, year: 2, timeOfDay: min }, { lifeStage: 'post_sma' });
+        for (const n of list) {
+          assert.equal(seen.has(n.id), false, `Duplicate Post-SMA NPC ${n.id} at day=${daySample} min=${min} map=${mapId}`);
+          seen.add(n.id);
+        }
+      }
+    }
   }
 });
 
