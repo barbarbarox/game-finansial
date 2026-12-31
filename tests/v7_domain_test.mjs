@@ -2277,4 +2277,21 @@ test('49. Fase 5 (v26.0): PT Barox Promotion Ladder, Dream Home Ownership (Tunai
   assert.ok(fs.existsSync(path.resolve('game/src/ui/endgameModal.js')));
 });
 
+test('50. Fase 6 (v27.0): Weather-Reactive NPC Umbrellas, Wet Pavement Shimmer, Procedural Ambient Soundscape & Light Traffic', () => {
+  const audioSrc = fs.readFileSync(path.resolve('game/src/game/audioManager.js'), 'utf8');
+  assert.ok(audioSrc.includes('updateAmbientSoundscape') && audioSrc.includes('_ensureAmbientNodes') && audioSrc.includes('_rainGain') && audioSrc.includes('_waterGain'), 'audioManager must include procedural rain & river ambient soundscape');
+
+  const weatherSrc = fs.readFileSync(path.resolve('game/src/game/effects/weatherSystem.js'), 'utf8');
+  assert.ok(weatherSrc.includes('shimmerAlpha') && weatherSrc.includes('bandY'), 'weatherSystem must render wet pavement shimmer bands');
+
+  const npcSrc = fs.readFileSync(path.resolve('game/src/game/npc.js'), 'utf8');
+  assert.ok(npcSrc.includes('_updateNpcUmbrella') && npcSrc.includes('showUmbrella'), 'npc.js must render reactive umbrellas in rain');
+
+  const ambSrc = fs.readFileSync(path.resolve('game/src/game/effects/ambientLifeSystem.js'), 'utf8');
+  assert.ok(ambSrc.includes('_spawnTraffic') && ambSrc.includes('_updateTraffic'), 'ambientLifeSystem must animate lightweight decorative traffic');
+
+  const worldSrc = fs.readFileSync(path.resolve('game/src/game/scenes/World.js'), 'utf8');
+  assert.ok(worldSrc.includes('updateAmbientSoundscape') && worldSrc.includes('rainProtected') && worldSrc.includes('this._npcManager.update(time, this._player, safeDelta, curWeather)'), 'World.js must wire ambient soundscape, rain umbrellas & Payung Lipat protection');
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);
