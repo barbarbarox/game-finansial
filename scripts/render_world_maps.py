@@ -11,6 +11,7 @@ os.makedirs('game/assets/maps', exist_ok=True)
 MAPS = [
     ('town_hub', 'game/data/maps/town_hub.layout.json', 'game/assets/terrain/terrain_plate_kampung_v10.png', 'game/assets/maps/worldmap_town_hub.webp', 1.0),
     ('kota_pusat', 'game/data/maps/kota_pusat.layout.json', 'game/assets/terrain/terrain_plate_kota_v17.png', 'game/assets/maps/worldmap_kota_pusat.webp', 0.75),
+    ('distrik_kampus', 'game/data/maps/distrik_kampus.layout.json', 'game/assets/terrain/terrain_plate_kampus_v20.png', 'game/assets/maps/worldmap_distrik_kampus.webp', 0.72),
 ]
 
 for map_id, layout_path, fallback_plate, out_path, out_scale in MAPS:
@@ -54,13 +55,19 @@ for map_id, layout_path, fallback_plate, out_path, out_scale in MAPS:
             y = (pr['y'] + 1.0) * ts
             is_floor = bool(
                 pr.get('floorLayer') or
-                aid in ('prop_tangga_trotoar', 'prop_dermaga_danau', 'prop_teratai_danau')
+                aid in (
+                    'prop_tangga_trotoar', 'prop_dermaga_danau', 'prop_teratai_danau',
+                    'prop_jembatan_kampus_utama', 'prop_jembatan_kayu_batu',
+                    'prop_batu_sungai_1', 'prop_batu_sungai_2', 'prop_batu_alang_danau'
+                )
             )
             is_hfence = aid in (
                 'prop_pagar_parkir_h', 'prop_pagar_sambung',
-                'prop_pagar_taman_kota', 'prop_pagar_danau', 'prop_pagar_kayu_panjang'
+                'prop_pagar_taman_kota', 'prop_pagar_danau', 'prop_pagar_kayu_panjang',
+                'prop_pagar_batu_h', 'prop_pagar_sungai_batu'
             )
-            depth = -150 if is_floor else (y - 14 if is_hfence else y)
+            is_canopy = aid in ('prop_kanopi_parkir', 'prop_gerbang_unibarox')
+            depth = -150 if is_floor else (y + 32 if is_canopy else (y - 14 if is_hfence else y))
             draw_items.append((depth, x, y, p))
 
     draw_items.sort(key=lambda it: it[0])

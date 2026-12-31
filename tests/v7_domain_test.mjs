@@ -43,6 +43,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildSkipTutorialPatch } from '../src/domain/tutorial.js';
 import { getSavings } from '../src/domain/ledger.js';
+import { canMountVehicle } from '../src/domain/vehicle.js';
 import { WORLD_AREAS, resolveAreaForMap } from '../src/domain/worldAtlas.js';
 import {
   OJEK_FLAT_FARE, OJEK_RIDE_MINUTES, OJEK_DROPOFF_COORDS,
@@ -291,7 +292,9 @@ test('9. Skip All Tutorial produces clean ready-to-play state & WorldAtlas cover
   assert.ok(patch.gasoline >= 85);
   assert.ok(WORLD_AREAS.town_hub.buildings.length >= 9);
   assert.ok(WORLD_AREAS.kota_pusat.buildings.length >= 10);
-  assert.equal(resolveAreaForMap('kampus'), 'kota_pusat');
+  assert.ok(WORLD_AREAS.distrik_kampus.buildings.length >= 9);
+  assert.equal(resolveAreaForMap('kampus'), 'distrik_kampus');
+  assert.equal(resolveAreaForMap('kantor'), 'kota_pusat');
   assert.equal(resolveAreaForMap('school'), 'town_hub');
 });
 
@@ -322,13 +325,20 @@ test('10. Ojek Online flat Rp7.000 fare works indoors & outdoors strictly within
   // Cross-district order (`kampus` while in `home`/Kawasan Awal) -> blocked cleanly
   assert.equal(canOrderOjek(stHome, 'kampus').ok, false);
 
-  // Ordering inside `kampus` -> resolves to Pusat Kota (`kota_pusat`)
-  const stKampus = { currentMap: 'kampus', ledger: l, clock: { day: 1, month: 1, timeOfDay: 600 } };
-  const okApartemen = canOrderOjek(stKampus, 'apartemen');
+  // Ordering inside `kantor` -> resolves to Pusat Kota (`kota_pusat`)
+  const stKantor = { currentMap: 'kantor', ledger: l, clock: { day: 1, month: 1, timeOfDay: 600 } };
+  const okApartemen = canOrderOjek(stKantor, 'apartemen');
   assert.equal(okApartemen.ok, true);
   assert.equal(okApartemen.fare, 7000);
   assert.equal(okApartemen.destination.areaId, 'kota_pusat');
-  assert.equal(canOrderOjek(stKampus, 'school').ok, false);
+  assert.equal(canOrderOjek(stKantor, 'school').ok, false);
+
+  // Ordering inside `kampus` -> resolves to Distrik Kampus (`distrik_kampus`)
+  const stKampus = { currentMap: 'kampus', ledger: l, clock: { day: 1, month: 1, timeOfDay: 600 } };
+  const okGate = canOrderOjek(stKampus, 'gerbang_unibarox');
+  assert.equal(okGate.ok, true);
+  assert.equal(okGate.destination.areaId, 'distrik_kampus');
+  assert.equal(canOrderOjek(stKampus, 'apartemen').ok, false);
 
   // Deduct flat Rp7.000 fare in double-entry ledger & verify invariants
   const exp = createOjekExpense(stHome.clock, okSchool.destination.name);
@@ -385,8 +395,8 @@ test('11. First-encounter NPC visibility gates & all 5 building intro story JSON
   }
 });
 
-test('12. Ambient citizens appear across Kampung Halaman & Pusat Kota by schedule (decorative only, zero dupes)', () => {
-  assert.equal(AMBIENT_CITIZEN_SCHEDULES.length, 18);
+test('12. Ambient citizens appear across Kampung Halaman, Pusat Kota & Universitas Barox by schedule (decorative only, zero dupes)', () => {
+  assert.equal(AMBIENT_CITIZEN_SCHEDULES.length, 27);
   // Masjid during Dzuhur (12:30 = 750) should have praying jamaah (bapak peci, ibu mukena, pemuda koko)
   const masjidDzuhur = getAmbientCitizensAtMap('masjid', { timeOfDay: 750 });
   assert.equal(masjidDzuhur.length, 3);
@@ -397,11 +407,12 @@ test('12. Ambient citizens appear across Kampung Halaman & Pusat Kota by schedul
   assert.ok(getAmbientCitizensAtMap('gym', { timeOfDay: 480 }).length >= 2);
   // Mini Mart at 17:00 (1020) has shoppers
   assert.ok(getAmbientCitizensAtMap('minimarket', { timeOfDay: 1020 }).length >= 1);
-  // Pusat Kota daytime (12:30 = 750) now also has vibrant diverse ambient citizens!
+  // Pusat Kota & Universitas Barox daytime (12:30 = 750) have vibrant diverse ambient citizens!
   assert.ok(getAmbientCitizensAtMap('kota_pusat', { timeOfDay: 750 }).length >= 3);
-  // Zero duplicate citizen across ALL 12 scheduled maps at any minute of the day
+  assert.ok(getAmbientCitizensAtMap('distrik_kampus', { timeOfDay: 750 }).length >= 6);
+  // Zero duplicate citizen across ALL 13 scheduled maps at any minute of the day
   const maps = [
-    'town_hub', 'kota_pusat', 'masjid', 'minimarket', 'gym', 'toko_kosmetik',
+    'town_hub', 'kota_pusat', 'distrik_kampus', 'masjid', 'minimarket', 'gym', 'toko_kosmetik',
     'spbu', 'game_center', 'kampus', 'kantor', 'hunian_kos', 'apartemen'
   ];
   for (let m = 0; m < 1440; m += 15) {
@@ -415,12 +426,12 @@ test('12. Ambient citizens appear across Kampung Halaman & Pusat Kota by schedul
   }
 });
 
-test('13. Audio soundtrack config is active and all 19 BGM + 10 SFX MP3 files exist on disk', () => {
+test('13. Audio soundtrack config is active and all 21 BGM + 10 SFX MP3 files exist on disk', () => {
   const cfg = JSON.parse(fs.readFileSync(path.resolve('game/data/audio.config.json'), 'utf8'));
   assert.equal(cfg.hasAudioFiles, true);
   const trackEntries = Object.entries(cfg.tracks || {});
   const sfxEntries = Object.entries(cfg.sfx || {});
-  assert.equal(trackEntries.length, 19);
+  assert.equal(trackEntries.length, 21);
   assert.equal(sfxEntries.length, 10);
   for (const [id, def] of [...trackEntries, ...sfxEntries]) {
     const fp = path.resolve('game', def.file);
@@ -886,10 +897,10 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
     return rects;
   };
 
-  // 1. Verify EVERY spawn point on ALL 14 maps is 100% clear (exact +0.5 tile offset, mounted hitbox 14x8!)
+  // 1. Verify EVERY spawn point on ALL 15 maps is 100% clear (exact +0.5 tile offset, mounted hitbox 14x8!)
   const mapDir = path.resolve('game/data/maps');
   const mapFiles = fs.readdirSync(mapDir).filter(f => f.endsWith('.layout.json'));
-  assert.equal(mapFiles.length, 14);
+  assert.equal(mapFiles.length, 15);
   const rectsByMap = {};
   for (const mf of mapFiles) {
     const layout = JSON.parse(fs.readFileSync(path.join(mapDir, mf), 'utf8'));
@@ -906,14 +917,16 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
     }
   }
 
-  // 2. Verify EVERY Ojek Online drop-off across BOTH exterior districts is 100% clear!
-  const kotaIds = new Set(['halte_kota', 'kampus', 'kantor', 'hunian_kos', 'apartemen', 'obj_dekor_mall', 'obj_taman_danau_umkm', 'obj_dekor_taman_air', 'obj_dekor_kafe', 'obj_dekor_bank', 'obj_dekor_menara', 'obj_dekor_bioskop', 'obj_dekor_hotel']);
+  // 2. Verify EVERY Ojek Online drop-off across ALL 3 exterior districts is 100% clear!
+  const kotaIds = new Set(['halte_kota', 'kantor', 'hunian_kos', 'apartemen', 'obj_dekor_mall', 'obj_taman_danau_umkm', 'obj_dekor_taman_air', 'obj_dekor_kafe', 'obj_dekor_bank', 'obj_dekor_menara', 'obj_dekor_bioskop', 'obj_dekor_hotel']);
+  const kampusIds = new Set(['halte_kampus', 'gerbang_unibarox', 'parkir_kampus', 'taman_sungai_barox', 'tugu_unibarox', 'kampus', 'obj_kampus_fakultas', 'obj_kampus_perpus', 'obj_kampus_kantin', 'obj_kampus_auditorium']);
   for (const [destId, [ox, oy]] of Object.entries(OJEK_DROPOFF_COORDS)) {
-    const rects = rectsByMap[kotaIds.has(destId) ? 'kota_pusat' : 'town_hub'];
+    const targetArea = kampusIds.has(destId) ? 'distrik_kampus' : (kotaIds.has(destId) ? 'kota_pusat' : 'town_hub');
+    const rects = rectsByMap[targetArea];
     const sx = (ox + 0.5) * TS, sy = (oy + 0.5) * TS;
     for (const r of rects) {
       const hit = (sx + 14 > r.x && sx - 14 < r.x + r.w && sy + 8 > r.y && sy - 8 < r.y + r.h);
-      assert.equal(hit, false, `Ojek drop-off ${destId} (${ox},${oy}) collides with ${r.name}!`);
+      assert.equal(hit, false, `Ojek drop-off ${destId} (${ox},${oy}) on ${targetArea} collides with ${r.name}!`);
     }
   }
 
@@ -1694,6 +1707,85 @@ test('43. v19.0 Lake Ripples, HarmoniOS Telepon App (22:00 Sleep Guard), Portrai
   assert.ok(phoneSrc.includes('function renderTelepon()') && phoneSrc.includes("phoneCard.classList.toggle('is-landscape', safeAppId === 'peta')"), 'Smartphone must wire Telepon app & auto-landscape rotation for Peta Dunia');
   assert.ok(phoneSrc.includes('worldmap_town_hub.webp') && phoneSrc.includes('worldmap_kota_pusat.webp') && phoneSrc.includes('pinchStartDist'), 'Peta Dunia must render zoomable real full world maps with pinch/wheel zoom');
   assert.ok(cssSrc.includes('width: 266px;') && cssSrc.includes('height: 506px;') && cssSrc.includes('.lj-phone-card.is-landscape'), 'CSS must enforce sleek 9:17 portrait phone and rotated landscape phone for Peta Dunia');
+});
+
+test('44. v20.0 Distrik Kampus — Universitas Barox (Rocky River, Swans/Ducks, Ripples, Stone Walls, Gate, Parking, Bus, Ojek & World Map)', () => {
+  // 1. Layout & Terrain Integrity
+  const layout = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/distrik_kampus.layout.json'), 'utf8'));
+  assert.equal(layout.id, 'distrik_kampus');
+  assert.equal(layout.displayName, 'Universitas Barox');
+  assert.equal(layout.type, 'exterior');
+  assert.equal(layout.world.widthTiles, 96);
+  assert.equal(layout.world.heightTiles, 72);
+  assert.ok(Array.isArray(layout.riverZones) && layout.riverZones.length === 1, 'Must define horizontal rocky riverZone');
+  assert.ok(layout.riverZones[0].swans >= 3 && layout.riverZones[0].ducks >= 4, 'Must spawn swimming swans & ducks');
+  assert.equal(layout.riverZones[0].bridges.length, 3, 'Must have 3 river bridges');
+  assert.ok(layout.objects.length >= 10, 'Must place 5 main campus buildings + south college-town rukos');
+  assert.ok(layout.props.some(p => p.assetId === 'prop_gerbang_unibarox'), 'Must place UNIVERSITAS BAROX main gate');
+  assert.ok(layout.props.some(p => p.assetId === 'prop_pos_satpam_kampus'), 'Must place Pos Satpam Kampus');
+  assert.ok(layout.props.some(p => p.assetId === 'prop_pagar_batu_h') && layout.props.some(p => p.assetId === 'prop_pagar_batu_v'), 'Must frame map with stone perimeter walls');
+  assert.ok(layout.props.some(p => p.assetId === 'prop_kanopi_parkir'), 'Must feature shaded parking canopies');
+  assert.ok(layout.props.some(p => p.assetId === 'prop_jembatan_kampus_utama') && layout.props.some(p => p.assetId === 'prop_jembatan_kayu_batu'), 'Must feature main & side river bridges');
+  assert.ok(layout.interactables.some(i => i.type === 'bus_stop' && i.originArea === 'distrik_kampus'), 'Must have Halte Bus Kampus');
+  assert.ok(layout.interactables.some(i => i.type === 'door' && i.targetMap === 'kampus'), 'Must link Gedung Rektorat door to kampus interior');
+
+  // 2. All 20 new v20.0 assets + terrain plate + real WebP world map exist on disk!
+  const requiredFiles = [
+    'assets/terrain/terrain_plate_kampus_v20.png',
+    'assets/maps/worldmap_distrik_kampus.webp',
+    'assets/buildings/bld_kampus_fakultas.png',
+    'assets/buildings/bld_kampus_auditorium.png',
+    'assets/props/prop_gerbang_unibarox.png',
+    'assets/props/prop_pos_satpam_kampus.png',
+    'assets/props/prop_pagar_batu_h.png',
+    'assets/props/prop_pagar_batu_v.png',
+    'assets/props/prop_pagar_batu_sudut.png',
+    'assets/props/prop_pagar_sungai_batu.png',
+    'assets/props/prop_jembatan_kampus_utama.png',
+    'assets/props/prop_jembatan_kayu_batu.png',
+    'assets/props/prop_pergola_kayu.png',
+    'assets/props/prop_tugu_unibarox.png',
+    'assets/props/prop_kanopi_parkir.png',
+    'assets/props/prop_mading_kampus.png',
+    'assets/props/prop_batu_sungai_1.png',
+    'assets/props/prop_batu_sungai_2.png',
+    'assets/props/prop_planter_kampus.png',
+    'assets/props/critter_angsa.png',
+    'assets/props/critter_itik.png',
+    'assets/npcs/npc_satpam_kampus.png',
+    'assets/npcs/actions/npc_satpam_kampus_act.png'
+  ];
+  for (const rel of requiredFiles) {
+    const full = path.resolve('game', rel);
+    assert.ok(fs.existsSync(full), `Missing v20.0 campus asset: ${rel}`);
+  }
+  // Verify exact spritesheet PNG dimensions for swans, ducks & 6-frame Satpam!
+  const pngDims = (rel) => {
+    const buf = fs.readFileSync(path.resolve('game', rel));
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  };
+  assert.deepEqual(pngDims('assets/props/critter_angsa.png'), { w: 160, h: 36 });
+  assert.deepEqual(pngDims('assets/props/critter_itik.png'), { w: 128, h: 28 });
+  assert.deepEqual(pngDims('assets/npcs/npc_satpam_kampus.png'), { w: 288, h: 64 });
+  assert.deepEqual(pngDims('assets/npcs/actions/npc_satpam_kampus_act.png'), { w: 480, h: 64 });
+
+  // 3. Swimming Swans/Ducks + Natural River Ripples wired in AmbientLifeSystem
+  const ambSrc = fs.readFileSync(path.resolve('game/src/game/effects/ambientLifeSystem.js'), 'utf8');
+  assert.ok(ambSrc.includes('_spawnRiverLife') && ambSrc.includes('_updateRiverLife') && ambSrc.includes('critter_angsa') && ambSrc.includes('critter_itik'), 'AmbientLifeSystem must animate swimming swans/ducks & river ripples');
+
+  // 4. World Atlas, Ojek Online, Vehicle & Campus Citizens integration
+  assert.equal(resolveAreaForMap('distrik_kampus'), 'distrik_kampus');
+  assert.equal(resolveAreaForMap('kampus'), 'distrik_kampus');
+  assert.ok(WORLD_AREAS.distrik_kampus && WORLD_AREAS.distrik_kampus.buildings.length >= 9);
+  const ojekCtx = getOjekAreaContext('distrik_kampus');
+  assert.equal(ojekCtx.areaId, 'distrik_kampus');
+  assert.equal(ojekCtx.isIndoor, false);
+  assert.ok(ojekCtx.destinations.length >= 9, 'Ojek Online must list Universitas Barox drop-offs');
+  assert.equal(canMountVehicle({ gasoline: 80 }, 'distrik_kampus').canMount, true, 'Motorcycle must be rideable in Universitas Barox');
+
+  const kampusDayNpcs = getAmbientCitizensAtMap('distrik_kampus', { timeOfDay: 10 * 60 });
+  assert.ok(kampusDayNpcs.some(c => c.assetId === 'npc_satpam_kampus'), 'Satpam Kampus must guard the gate');
+  assert.ok(kampusDayNpcs.length >= 6, 'Universitas Barox must be lively with students, lecturers & Satpam');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
