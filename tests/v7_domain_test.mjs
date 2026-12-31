@@ -44,6 +44,7 @@ import path from 'node:path';
 import { buildSkipTutorialPatch } from '../src/domain/tutorial.js';
 import { getSavings } from '../src/domain/ledger.js';
 import { canMountVehicle } from '../src/domain/vehicle.js';
+import { computePhoneBadges } from '../src/ui/phoneApps/notificationBadges.js';
 import { WORLD_AREAS, resolveAreaForMap } from '../src/domain/worldAtlas.js';
 import {
   OJEK_FLAT_FARE, OJEK_RIDE_MINUTES, OJEK_DROPOFF_COORDS,
@@ -1701,11 +1702,12 @@ test('43. v19.0 Lake Ripples, HarmoniOS Telepon App (22:00 Sleep Guard), Portrai
     assert.ok(res.lines.length >= 2, `Expected multi-line phone dialogue for ${npcId}`);
   }
 
-  // 4. Portrait Phone (9:17) + Auto-Landscape World Map + Telepon App wired in SmartphoneMenu & CSS
+  // 4. Portrait Phone (9:17) + Auto-Landscape World Map + Telepon App wired in SmartphoneMenu, phoneApps & CSS
   const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  const petaSrc = fs.readFileSync(path.resolve('game/src/ui/phoneApps/petaApp.js'), 'utf8');
   const cssSrc = fs.readFileSync(path.resolve('game/src/ui/tokens.css'), 'utf8');
   assert.ok(phoneSrc.includes('function renderTelepon()') && phoneSrc.includes("phoneCard.classList.toggle('is-landscape', safeAppId === 'peta')"), 'Smartphone must wire Telepon app & auto-landscape rotation for Peta Dunia');
-  assert.ok(phoneSrc.includes('worldmap_town_hub.webp') && phoneSrc.includes('worldmap_kota_pusat.webp') && phoneSrc.includes('pinchStartDist'), 'Peta Dunia must render zoomable real full world maps with pinch/wheel zoom');
+  assert.ok(petaSrc.includes('worldmap_town_hub.webp') && petaSrc.includes('worldmap_kota_pusat.webp') && petaSrc.includes('worldmap_distrik_kampus.webp') && petaSrc.includes('pinchStartDist'), 'Peta Dunia must render zoomable real full world maps with pinch/wheel zoom');
   assert.ok(cssSrc.includes('width: 266px;') && cssSrc.includes('height: 506px;') && cssSrc.includes('.lj-phone-card.is-landscape'), 'CSS must enforce sleek 9:17 portrait phone and rotated landscape phone for Peta Dunia');
 });
 
@@ -1786,6 +1788,89 @@ test('44. v20.0 Distrik Kampus — Universitas Barox (Rocky River, Swans/Ducks, 
   const kampusDayNpcs = getAmbientCitizensAtMap('distrik_kampus', { timeOfDay: 10 * 60 });
   assert.ok(kampusDayNpcs.some(c => c.assetId === 'npc_satpam_kampus'), 'Satpam Kampus must guard the gate');
   assert.ok(kampusDayNpcs.length >= 6, 'Universitas Barox must be lively with students, lecturers & Satpam');
+});
+
+test('45. v21.0 Fase 1: 100% Unified Lore, Lazy Terrain VRAM Optimization, HarmoniOS Dock + Live Badges & Exterior Micro-Interactions', () => {
+  // 1. Automated Lore Consistency Linter across ALL active src/ and data/ files!
+  const forbiddenLore = /(Universitas Harmoni|Kota Harmoni|SMA Negeri 1 Harmoni|Masjid Al-Harmoni|SPBU Harmoni|Gym Harmoni)/;
+  const walkFiles = (dir, ext) => {
+    const out = [];
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) out.push(...walkFiles(full, ext));
+      else if (ent.name.endsWith(ext) && !ent.name.startsWith('asset-briefs') && !ent.name.startsWith('furniture-catalog')) out.push(full);
+    }
+    return out;
+  };
+  const checked = [...walkFiles(path.resolve('game/src'), '.js'), ...walkFiles(path.resolve('game/data'), '.json')];
+  for (const fp of checked) {
+    const txt = fs.readFileSync(fp, 'utf8');
+    const m = txt.match(forbiddenLore);
+    assert.equal(m, null, `Legacy lore "${m?.[0]}" still found in ${path.relative(process.cwd(), fp)}`);
+  }
+
+  // 2. Dead legacy terrain bloat removed & Preload.js no longer eagerly decodes unused/giant exterior terrain plates!
+  for (const dead of [
+    'assets/terrain/terrain_plate_v1.png',
+    'assets/terrain/terrain_plate_hub.png',
+    'assets/terrain/terrain_plate_hub_v7.png',
+    'assets/terrain/terrain_plate_hub_v8.png',
+    'assets/terrain/terrain_plate_kota_v8.png',
+    'assets/terrain/terrain_plate_kota_v16.png',
+    'assets/buildings/bld_game_center_v4.png'
+  ]) {
+    assert.equal(fs.existsSync(path.resolve('game', dead)), false, `Dead legacy file should be deleted: ${dead}`);
+  }
+  const preloadSrc = fs.readFileSync(path.resolve('game/src/game/scenes/Preload.js'), 'utf8');
+  assert.equal(preloadSrc.includes("this.load.image('terrain_plate_kota_v16'"), false, 'Preload must not load unused terrain_plate_kota_v16');
+  assert.equal(preloadSrc.includes("this.load.image('terrain_plate_kampung_v10'"), false, 'Active exterior terrain plates must be lazy-loaded in MapManager');
+  assert.equal(preloadSrc.includes("this.load.image('terrain_plate_kota_v17'"), false, 'Active exterior terrain plates must be lazy-loaded in MapManager');
+  assert.equal(preloadSrc.includes("this.load.image('terrain_plate_kampus_v20'"), false, 'Active exterior terrain plates must be lazy-loaded in MapManager');
+
+  const mmSrc = fs.readFileSync(path.resolve('game/src/game/mapManager.js'), 'utf8');
+  assert.ok(mmSrc.includes('EXTERIOR_TERRAIN_PATHS') && mmSrc.includes('_ensureTerrainPlateLoaded') && mmSrc.includes('texMgr.remove'), 'MapManager must lazy-load exterior terrain plates & evict inactive plates from VRAM');
+
+  // 3. Modularized phoneApps + HarmoniOS Bottom Dock + Live Notification Badges!
+  const cleanBadges = computePhoneBadges({
+    lifeStage: { stage: 'sma', age: 17 },
+    clock: { day: 1, month: 1, year: 1 },
+    housing: { currentHousingId: 'rumah_ortu', rentOverdue: false },
+    career: {},
+    affinity: {},
+    story: { seenChapters: [] },
+    missions: [{ id: 'M1', completed: false }]
+  });
+  assert.equal(cleanBadges.hudAlertCount, 0, 'Fresh day-1 state should have 0 urgent red HUD alerts');
+  assert.equal(cleanBadges.perApp.misi?.text, '1');
+  assert.equal(cleanBadges.perApp.misi?.tone, 'info');
+
+  // Trigger multiple urgent alerts: overdue rent + Stage 5 Budi unseen heart + broken charger!
+  const urgentBadges = computePhoneBadges({
+    lifeStage: { stage: 'post_sma', age: 18 },
+    clock: { day: 5, month: 2, year: 2 },
+    housing: { currentHousingId: 'kos_sederhana', rentOverdue: true },
+    career: { collegeTierId: 'reguler' },
+    affinity: { npc_budi: { stage: 5, xp: 10 } },
+    flags: { charger_broken: true },
+    story: { seenChapters: [] },
+    missions: []
+  });
+  assert.equal(urgentBadges.perApp.karier?.tone, 'urgent');
+  assert.equal(urgentBadges.perApp.kontak?.tone, 'urgent');
+  assert.equal(urgentBadges.perApp.setelan?.tone, 'urgent');
+  assert.ok(urgentBadges.hudAlertCount >= 3, `Expected >=3 urgent alerts, got ${urgentBadges.hudAlertCount}`);
+
+  const phoneSrc = fs.readFileSync(path.resolve('game/src/ui/smartphoneMenu.js'), 'utf8');
+  const hudSrc = fs.readFileSync(path.resolve('game/src/ui/hud.js'), 'utf8');
+  assert.ok(phoneSrc.includes('lj-phone-dock') && phoneSrc.includes('renderTeleponApp') && phoneSrc.includes('renderPetaApp'), 'SmartphoneMenu must use HarmoniOS Bottom Dock & extracted phoneApps modules');
+  assert.ok(hudSrc.includes('hud-phone-notif-badge') && hudSrc.includes('computePhoneBadges'), 'HUD Menu HP button must display live notification badge');
+
+  // 4. Exterior Micro-Interactions across ALL 3 districts (town_hub, kota_pusat, distrik_kampus)!
+  for (const [mid, minInfo] of [['town_hub', 6], ['kota_pusat', 7], ['distrik_kampus', 7]]) {
+    const lay = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${mid}.layout.json`), 'utf8'));
+    const infos = (lay.interactables || []).filter(i => i.type === 'info_sign');
+    assert.ok(infos.length >= minInfo, `${mid} must have >=${minInfo} micro-interactions, got ${infos.length}`);
+  }
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
