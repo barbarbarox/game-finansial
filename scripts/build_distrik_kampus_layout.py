@@ -66,7 +66,7 @@ def main():
     # stroll behind buildings through the shaded north campus gardens with smooth fade!
     add_obj(
         "obj_kampus_fakultas", "Fakultas Sains & Teknologi", "bld_kampus_fakultas",
-        x=10.5, y=22.6, fw=11.6, fh=4.6, decorative=True,
+        x=10.5, y=22.6, fw=11.6, fh=4.6, decorative=False,
         night_lights=[
             {"dx": -110, "dy": -120, "color": "0xBFE8FF"},
             {"dx": 0, "dy": -65, "color": "0xFFE6A8"},
@@ -76,7 +76,7 @@ def main():
 
     add_obj(
         "obj_kampus_perpus", "Perpustakaan Pusat Universitas Barox", "bld_kampus_perpus",
-        x=27.5, y=22.6, fw=11.6, fh=4.6, decorative=True,
+        x=27.5, y=22.6, fw=11.6, fh=4.6, decorative=False,
         night_lights=[
             {"dx": -100, "dy": -150, "color": "0xFFE6A8"},
             {"dx": 0, "dy": -95, "color": "0xFFF0C4"},
@@ -96,7 +96,7 @@ def main():
 
     add_obj(
         "obj_kampus_kantin", "Student Center & Kantin Kampus", "bld_kampus_kantin",
-        x=68.5, y=22.6, fw=11.2, fh=4.4, decorative=True,
+        x=68.5, y=22.6, fw=11.2, fh=4.4, decorative=False,
         night_lights=[
             {"dx": -90, "dy": -75, "color": "0xFFD884"},
             {"dx": 90, "dy": -75, "color": "0xFFD884"}
@@ -105,7 +105,7 @@ def main():
 
     add_obj(
         "obj_kampus_auditorium", "Auditorium Universitas Barox", "bld_kampus_auditorium",
-        x=85.5, y=22.6, fw=12.0, fh=4.6, decorative=True,
+        x=85.5, y=22.6, fw=12.0, fh=4.6, decorative=False,
         night_lights=[
             {"dx": -115, "dy": -110, "color": "0xFFE29E"},
             {"dx": 0, "dy": -75, "color": "0xFFF0C4"},
@@ -548,59 +548,71 @@ def main():
             "postSmaOnly": True
         },
         {
-            "id": "info_fakultas_sains",
-            "type": "info_sign",
-            "label": "Fakultas Sains & Teknologi",
-            "prompt": "Tekan [E] Info Gedung Fakultas Sains",
+            "id": "door_kampus_fakultas",
+            "type": "door",
+            "label": "Masuk Fakultas Sains & Teknologi",
+            "prompt": "Tekan [E] Masuk Fakultas Sains & Teknologi (Lab & Ujian UTS/UAS)",
             "x": 9.0,
-            "y": 22.2,
-            "w": 3.0,
-            "h": 1.4,
-            "message": "Fakultas Sains & Teknologi Universitas Barox — Ruang laboratorium & kuliah teknik (interior segera dibuka pada update berikutnya)."
+            "y": 22.0,
+            "w": 3.4,
+            "h": 1.6,
+            "targetMap": "kampus_fakultas",
+            "targetSpawn": "from_hub",
+            "openingHoursId": "kampus_fakultas",
+            "postSmaOnly": True
         },
         {
-            "id": "info_perpus_kampus",
-            "type": "info_sign",
-            "label": "Perpustakaan Pusat Universitas Barox",
-            "prompt": "Tekan [E] Info Perpustakaan Pusat",
+            "id": "door_kampus_perpus",
+            "type": "door",
+            "label": "Masuk Perpustakaan Pusat Universitas Barox",
+            "prompt": "Tekan [E] Masuk Perpustakaan Pusat (Riset & Skripsi)",
             "x": 26.0,
-            "y": 22.2,
-            "w": 3.0,
-            "h": 1.4,
-            "message": "Perpustakaan Pusat Universitas Barox — Koleksi ribuan buku & ruang baca sunyi (interior segera dibuka pada update berikutnya)."
+            "y": 22.0,
+            "w": 3.4,
+            "h": 1.6,
+            "targetMap": "kampus_perpus",
+            "targetSpawn": "from_hub",
+            "openingHoursId": "kampus_perpus",
+            "postSmaOnly": True
         },
         {
-            "id": "info_student_center",
-            "type": "info_sign",
-            "label": "Student Center & Kantin Kampus",
-            "prompt": "Tekan [E] Info Student Center & Kantin",
+            "id": "door_kampus_kantin",
+            "type": "door",
+            "label": "Masuk Student Center & Kantin Kampus",
+            "prompt": "Tekan [E] Masuk Student Center & Kantin (UKM & Koperasi)",
             "x": 67.0,
-            "y": 22.2,
-            "w": 3.0,
-            "h": 1.4,
-            "message": "Student Center & Kantin Universitas Barox — Pusat UKM, koperasi & kuliner mahasiswa (interior segera dibuka pada update berikutnya)."
+            "y": 22.0,
+            "w": 3.4,
+            "h": 1.6,
+            "targetMap": "kampus_kantin",
+            "targetSpawn": "from_hub",
+            "openingHoursId": "kampus_kantin",
+            "postSmaOnly": True
         },
         {
-            "id": "info_auditorium",
-            "type": "info_sign",
-            "label": "Auditorium Universitas Barox",
-            "prompt": "Tekan [E] Info Auditorium",
+            "id": "door_kampus_auditorium",
+            "type": "door",
+            "label": "Masuk Auditorium Universitas Barox",
+            "prompt": "Tekan [E] Masuk Auditorium (Seminar Tamu & Wisuda Sarjana)",
             "x": 84.0,
-            "y": 22.2,
-            "w": 3.0,
-            "h": 1.4,
-            "message": "Auditorium Universitas Barox — Gedung megah untuk seminar nasional, pentas seni & wisuda (interior segera dibuka pada update berikutnya)."
+            "y": 22.0,
+            "w": 3.4,
+            "h": 1.6,
+            "targetMap": "kampus_auditorium",
+            "targetSpawn": "from_hub",
+            "openingHoursId": "kampus_auditorium",
+            "postSmaOnly": True
         },
         {
             "id": "info_pos_satpam",
             "type": "info_sign",
             "label": "Pos Satpam Universitas Barox",
-            "prompt": "Tekan [E] Sapa Pos Satpam",
+            "prompt": "Tekan [E] Info Pos Satpam Gerbang",
             "x": 38.2,
             "y": 60.8,
             "w": 3.2,
             "h": 1.6,
-            "message": "Pak Slamet (Satpam): \"Selamat datang di Universitas Barox, Dek! Parkiran mobil di kiri, motor di kanan — jangan lupa kunci ganda helmnya ya!\""
+            "message": "Pos Satpam Universitas Barox: Parkir mobil di sisi kiri, parkir motor mahasiswa & VIP di sisi kanan. Jangan lupa kunci ganda helm!"
         },
         {
             "id": "info_tugu_unibarox",
@@ -622,7 +634,51 @@ def main():
             "y": 48.2,
             "w": 2.8,
             "h": 1.5,
-            "message": "Mading Universitas Barox: Info Beasiswa Prestasi (Gratis UKT), jadwal UKM mahasiswa & pengumuman seminar publik Auditorium!"
+            "message": "Mading Universitas Barox: Pendaftaran 3 UKM dibuka di Student Center! Raih IPK ≥ 3,50 saat UAS di Fakultas Sains untuk Beasiswa Penuh Gratis UKT!"
+        },
+        {
+            "id": "info_taman_sungai",
+            "type": "info_sign",
+            "label": "Plang Taman Sungai Berbatu",
+            "prompt": "Tekan [E] Baca Info Taman Sungai",
+            "x": 32.0,
+            "y": 35.0,
+            "w": 3.2,
+            "h": 1.4,
+            "message": "Taman Sungai Berbatu Universitas Barox: Kawasan konservasi angsa & itik kampus. Silakan duduk santai di bangku kayu dan jaga kebersihan air."
+        },
+        {
+            "id": "info_parkir_barat",
+            "type": "info_sign",
+            "label": "Papan Parkir Mobil & Sepeda Barat",
+            "prompt": "Tekan [E] Info Parkir Barat",
+            "x": 39.2,
+            "y": 56.8,
+            "w": 2.6,
+            "h": 1.4,
+            "message": "Area Parkir Mobil & Rak Sepeda Mahasiswa Universitas Barox — gratis bagi civitas akademika dengan kartu mahasiswa."
+        },
+        {
+            "id": "info_parkir_timur",
+            "type": "info_sign",
+            "label": "Papan Parkir Motor Mahasiswa Timur",
+            "prompt": "Tekan [E] Info Parkir Timur",
+            "x": 54.0,
+            "y": 56.8,
+            "w": 2.6,
+            "h": 1.4,
+            "message": "Area Parkir Motor Mahasiswa & Dosen Universitas Barox dilengkapi kanopi teduh dan pos keamanan 24 jam."
+        },
+        {
+            "id": "info_mading_plaza",
+            "type": "info_sign",
+            "label": "Papan Pengumuman Plaza Akademik",
+            "prompt": "Tekan [E] Baca Pengumuman Plaza",
+            "x": 35.8,
+            "y": 23.0,
+            "w": 2.6,
+            "h": 1.4,
+            "message": "Jadwal Seminar Tamu & Prosesi Wisuda Sarjana digelar di Auditorium Timur. Bimbingan Skripsi Semester 7–8 dilayani Prof. Darmawan!"
         }
     ]
 
@@ -658,6 +714,10 @@ def main():
                 "from_town_hub": {"x": 20.5, "y": 62.8},
                 "from_kota_pusat": {"x": 20.5, "y": 62.8},
                 "from_kampus": {"x": 48.0, "y": 23.8},
+                "from_fakultas": {"x": 10.5, "y": 23.8},
+                "from_perpus": {"x": 27.5, "y": 23.8},
+                "from_kantin": {"x": 68.5, "y": 23.8},
+                "from_auditorium": {"x": 85.5, "y": 23.8},
                 "from_gate": {"x": 48.0, "y": 62.6}
             }
         },

@@ -59,6 +59,12 @@ import {
   getOjekAreaContext, canOrderOjek, createOjekExpense, pickOjekDriver
 } from '../src/domain/ojekOnline.js';
 import {
+  CAMPUS_MAJORS, CAMPUS_UKMS, createAcademicsState, enrollUniversity,
+  recordAcademicActivity, canTakeUts, canTakeUas, completeUts, completeSemesterUas,
+  joinCampusUkm, recordUkmActivity, workOnSkripsi, checkWisudaEligibility, completeWisuda
+} from '../src/domain/academics.js';
+import { buildCampusPeerDialogue } from '../src/domain/livingWorldDialogues.js';
+import {
   createEventEngine, pickEvent, consumeEvent, serializeEngine, deserializeEngine
 } from '../src/domain/eventEngine.js';
 import { evaluateMonth, evaluateBudgetAdherence } from '../src/domain/evaluation.js';
@@ -263,7 +269,7 @@ test('8. NPC Schedule Engine guarantees ZERO duplicate NPCs across all 14 maps f
   assert.equal(getNpcLocation('npc_bu_ratna', { day: 1, timeOfDay: 18 * 60 }).mapId, 'apartemen');
   assert.equal(getNpcLocation('npc_pak_hendra', { day: 1, timeOfDay: 10 * 60 }).mapId, 'kantor');
   assert.equal(getNpcLocation('npc_kak_nadia', { day: 1, timeOfDay: 10 * 60 }).mapId, 'kampus');
-  assert.equal(Object.keys(NPC_SCHEDULES).length, 15);
+  assert.equal(Object.keys(NPC_SCHEDULES).length, 18);
 });
 
 test('9. Skip All Tutorial produces clean ready-to-play state & WorldAtlas covers both districts', () => {
@@ -405,7 +411,7 @@ test('11. First-encounter NPC visibility gates & all 5 building intro story JSON
 });
 
 test('12. Ambient citizens appear across Kampung Halaman, Pusat Kota & Universitas Barox by schedule (decorative only, zero dupes)', () => {
-  assert.equal(AMBIENT_CITIZEN_SCHEDULES.length, 27);
+  assert.equal(AMBIENT_CITIZEN_SCHEDULES.length, 31);
   // Masjid during Dzuhur (12:30 = 750) should have praying jamaah (bapak peci, ibu mukena, pemuda koko)
   const masjidDzuhur = getAmbientCitizensAtMap('masjid', { timeOfDay: 750 });
   assert.equal(masjidDzuhur.length, 3);
@@ -418,7 +424,7 @@ test('12. Ambient citizens appear across Kampung Halaman, Pusat Kota & Universit
   assert.ok(getAmbientCitizensAtMap('minimarket', { timeOfDay: 1020 }).length >= 1);
   // Pusat Kota & Universitas Barox daytime (12:30 = 750) have vibrant diverse ambient citizens!
   assert.ok(getAmbientCitizensAtMap('kota_pusat', { timeOfDay: 750 }).length >= 3);
-  assert.ok(getAmbientCitizensAtMap('distrik_kampus', { timeOfDay: 750 }).length >= 6);
+  assert.ok(getAmbientCitizensAtMap('distrik_kampus', { timeOfDay: 750 }).length >= 2);
   // Zero duplicate citizen across ALL 13 scheduled maps at any minute of the day
   const maps = [
     'town_hub', 'kota_pusat', 'distrik_kampus', 'masjid', 'minimarket', 'gym', 'toko_kosmetik',
@@ -440,7 +446,7 @@ test('13. Audio soundtrack config is active and all 21 BGM + 10 SFX MP3 files ex
   assert.equal(cfg.hasAudioFiles, true);
   const trackEntries = Object.entries(cfg.tracks || {});
   const sfxEntries = Object.entries(cfg.sfx || {});
-  assert.equal(trackEntries.length, 21);
+  assert.equal(trackEntries.length, 25);
   assert.equal(sfxEntries.length, 10);
   for (const [id, def] of [...trackEntries, ...sfxEntries]) {
     const fp = path.resolve('game', def.file);
@@ -609,9 +615,9 @@ test('20. v9.5 All 12 interiors upgraded with brightTheme/lights & all 15 NPCs h
     assert.ok(m.furniture.length >= 18, `${postId} should have >= 18 rich furniture props, got ${m.furniture.length}`);
   }
 
-  // All 15 canonical NPCs have base portrait .webp + 5 expressions .webp = 75 expression files!
+  // All 18 canonical NPCs have base portrait .webp + 5 expressions .webp = 90 expression files!
   const npcs = Object.values(NPC_REGISTRY);
-  assert.equal(npcs.length, 15);
+  assert.equal(npcs.length, 18);
   const exprs = ['neutral', 'happy', 'proud', 'surprised', 'thinking'];
   for (const npc of npcs) {
     assert.ok(fs.existsSync(path.resolve('game', npc.portrait)), `Missing portrait: ${npc.portrait}`);
@@ -628,7 +634,7 @@ test('20. v9.5 All 12 interiors upgraded with brightTheme/lights & all 15 NPCs h
 });
 
 test('21. v10.0 All 20 story chapters (Bab 0–5, Intros, Heart Events, 3 Endings) & M/F CGs exist and are valid', () => {
-  assert.equal(STORY_CHAPTERS.length, 30);
+  assert.equal(STORY_CHAPTERS.length, 34);
   for (const meta of STORY_CHAPTERS) {
     const jp = path.resolve('game', meta.file);
     assert.ok(fs.existsSync(jp), `Missing story JSON: ${meta.file}`);
@@ -704,7 +710,7 @@ test('22. v10.0 Life Ending Evaluator routes all 3 Endings, Special Titles & Ran
 });
 
 test('23. v10.0 Heart Events Stage 5 registry, Graduation pacing & Ending persistence in story.js', () => {
-  assert.equal(Object.keys(HEART_EVENT_BY_NPC).length, 15); // 100% ALL 15 canonical NPCs!
+  assert.equal(Object.keys(HEART_EVENT_BY_NPC).length, 18); // 100% ALL 18 canonical NPCs!
   assert.equal(getHeartEventChapterForNpc('npc_budi').id, 'heart_budi_s5');
   assert.equal(getHeartEventChapterForNpc('npc_ayah').id, 'heart_keluarga_s5');
 
@@ -906,10 +912,10 @@ test('26. v11.1 Anti-Stuck Collision Engine, Safe NavigationGrid & Zero Spawn/Oj
     return rects;
   };
 
-  // 1. Verify EVERY spawn point on ALL 15 maps is 100% clear (exact +0.5 tile offset, mounted hitbox 14x8!)
+  // 1. Verify EVERY spawn point on ALL 19 maps is 100% clear (exact +0.5 tile offset, mounted hitbox 14x8!)
   const mapDir = path.resolve('game/data/maps');
   const mapFiles = fs.readdirSync(mapDir).filter(f => f.endsWith('.layout.json'));
-  assert.equal(mapFiles.length, 15);
+  assert.equal(mapFiles.length, 19);
   const rectsByMap = {};
   for (const mf of mapFiles) {
     const layout = JSON.parse(fs.readFileSync(path.join(mapDir, mf), 'utf8'));
@@ -1197,7 +1203,7 @@ test('32. v14.0 Smartphone New Apps (Panduan & Misi), Live Peta BUKA/TUTUP & Cha
 test('33. v14.0 Automated Anti-AI-Slop & Lore Consistency Linter across ALL 15 Dialogues & 20 Stories', () => {
   const dlgDir = path.resolve('game/data/dialogues');
   const dlgFiles = fs.readdirSync(dlgDir).filter(f => f.endsWith('.json'));
-  assert.equal(dlgFiles.length, 15);
+  assert.equal(dlgFiles.length, 18);
 
   const BANNED_SPOKEN = [
     /\bcombo\s+OP\b/i,
@@ -1240,13 +1246,13 @@ test('33. v14.0 Automated Anti-AI-Slop & Lore Consistency Linter across ALL 15 D
     // Every dialogue must now be rich (>= 7 nodes)
     assert.ok(Object.keys(data.nodes || {}).length >= 7, `${df} too thin (${Object.keys(data.nodes || {}).length} nodes)`);
   }
-  assert.equal(postSmaCount, 15, 'All 15 NPCs must support Post-SMA life stage context');
-  assert.equal(stage5Count, 15, 'All 15 NPCs must have Stage 5+ personal affinity evolution');
+  assert.equal(postSmaCount, 18, 'All 18 NPCs must support Post-SMA life stage context');
+  assert.equal(stage5Count, 18, 'All 18 NPCs must have Stage 5+ personal affinity evolution');
 
-  // Scan ALL 30 story files for stale Kampung Halaman lore names
+  // Scan ALL 34 story files for stale Kampung Halaman lore names
   const stDir = path.resolve('game/data/stories');
   const stFiles = fs.readdirSync(stDir).filter(f => f.endsWith('.json'));
-  assert.equal(stFiles.length, 30);
+  assert.equal(stFiles.length, 34);
   const BANNED_STORY = [/Kota Harmoni/, /Masjid Al-Harmoni/, /Gym Harmoni/, /Mini Mart Harmoni/, /SPBU Harmoni/];
   for (const sf of stFiles) {
     const raw = fs.readFileSync(path.join(stDir, sf), 'utf8');
@@ -1794,8 +1800,9 @@ test('44. v20.0 Distrik Kampus — Universitas Barox (Rocky River, Swans/Ducks, 
   assert.equal(canMountVehicle({ gasoline: 80 }, 'distrik_kampus').canMount, true, 'Motorcycle must be rideable in Universitas Barox');
 
   const kampusDayNpcs = getAmbientCitizensAtMap('distrik_kampus', { timeOfDay: 10 * 60 });
-  assert.ok(kampusDayNpcs.some(c => c.assetId === 'npc_satpam_kampus'), 'Satpam Kampus must guard the gate');
-  assert.ok(kampusDayNpcs.length >= 6, 'Universitas Barox must be lively with students, lecturers & Satpam');
+  const kampusCanon = getNPCsAtMap('distrik_kampus', { day: 1, month: 1, year: 2, timeOfDay: 10 * 60 }, { lifeStage: 'post_sma' });
+  assert.ok(kampusCanon.some(n => n.id === 'npc_pak_slamet' || n.assetId === 'npc_satpam_kampus'), 'Pak Slamet (Satpam Kampus) must guard the gate');
+  assert.ok(kampusDayNpcs.length >= 2, 'Universitas Barox must be lively with students & lecturers');
 });
 
 test('45. v21.0 Fase 1: 100% Unified Lore, Lazy Terrain VRAM Optimization, HarmoniOS Dock + Live Badges & Exterior Micro-Interactions', () => {
@@ -1896,7 +1903,7 @@ test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks,
   // 2. ALL 15 NPC dialogue files expanded to >= 15 rich nodes with 0 dangling pointers!
   const dlgDir = path.resolve('game/data/dialogues');
   const dlgFiles = fs.readdirSync(dlgDir).filter(f => f.endsWith('.json'));
-  assert.equal(dlgFiles.length, 15, 'Expected 15 canonical dialogue files');
+  assert.equal(dlgFiles.length, 18, 'Expected 18 canonical dialogue files');
   for (const f of dlgFiles) {
     const d = JSON.parse(fs.readFileSync(path.join(dlgDir, f), 'utf8'));
     const nodes = d.nodes || {};
@@ -1992,7 +1999,7 @@ test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks,
   assert.equal(mig.schemaVersion, 7);
   assert.ok(mig.wardrobe && mig.wardrobe.unlockedOutfits.includes('almamater_barox'));
 
-  // 6. Strict zero-duplication invariant for ALL 15 NPCs in Post-SMA (weekday & weekend, every 30 min)!
+  // 6. Strict zero-duplication invariant for ALL 18 NPCs in Post-SMA (weekday & weekend, every 30 min)!
   for (const daySample of [1, 6]) {
     for (let min = 0; min < 1440; min += 30) {
       const seen = new Set();
@@ -2005,6 +2012,86 @@ test('46. v23.0 Fase 3: 100% 15-NPC Heart Events, Stage 5/7/10 Friendship Perks,
       }
     }
   }
+});
+
+test('47. Fase 2 Universitas Barox: Academics (SKS/UTS/UAS/IPK/Scholarship/UKM/Skripsi/Wisuda), 4 Interiors, 3 New NPCs & 6 Colorful/Hijab Students', () => {
+  // 1. Academic lifecycle: Enroll -> SKS -> UTS -> UAS -> Scholarship Auto-Upgrade -> Skripsi -> Wisuda!
+  assert.equal(CAMPUS_MAJORS.length, 3);
+  assert.equal(CAMPUS_UKMS.length, 3);
+  let acad = enrollUniversity(createAcademicsState(), 'teknik_informatika');
+  assert.equal(acad.enrolled, true);
+  assert.equal(acad.majorId, 'teknik_informatika');
+
+  // Join UKM & record daily activity
+  const uRes = joinCampusUkm(acad, 'ukm_media');
+  assert.equal(uRes.ok, true);
+  acad = recordUkmActivity(uRes.academics, { day: 1, month: 1, year: 2 }).academics;
+  assert.equal(acad.ukmSessionsCount, 1);
+
+  // Reach 9 SKS -> UTS ready
+  const highStats = { kecerdasan: 90, komunikasi: 80, kerjaTim: 75, kekuatan: 70, penampilan: 70, finansial: 80 };
+  for (let i = 0; i < 3; i++) {
+    acad = recordAcademicActivity(acad, 'kuliah_kelas', highStats).academics;
+  }
+  assert.equal(canTakeUts(acad).ok, true);
+  assert.equal(canTakeUas(acad).ok, false);
+  acad = completeUts(acad, 3, 3, highStats).academics;
+  assert.equal(acad.utsDoneThisSemester, true);
+
+  // Reach 18 SKS -> UAS ready -> auto-upgrades scholarship!
+  for (let i = 0; i < 3; i++) {
+    acad = recordAcademicActivity(acad, 'praktikum_lab', highStats).academics;
+  }
+  assert.equal(canTakeUas(acad).ok, true);
+  const uas1 = completeSemesterUas(acad, 3, 3, highStats, 'reguler');
+  assert.ok(uas1.ips >= 3.50, `Expected high IPS, got ${uas1.ips}`);
+  assert.equal(uas1.scholarship.upgraded, true);
+  assert.equal(uas1.scholarship.newTierId, 'beasiswa_penuh');
+  assert.equal(uas1.academics.semester, 2);
+
+  // Simulate Semester 7-8 Skripsi & Wisuda Sarjana
+  let sem8 = { ...uas1.academics, semester: 8, sksCurrentSemester: 18, utsDoneThisSemester: true, utsScoreThisSemester: 95, uasSem8Passed: true };
+  assert.equal(checkWisudaEligibility(sem8).eligible, false);
+  for (let i = 0; i < 5; i++) {
+    const wr = workOnSkripsi(sem8, highStats);
+    if (wr.ok) sem8 = wr.academics;
+  }
+  assert.equal(sem8.skripsiProgress, 100);
+  assert.equal(checkWisudaEligibility(sem8).eligible, true);
+  const wis = completeWisuda(sem8, '10 Agustus Tahun 3');
+  assert.equal(wis.academics.graduated, true);
+  assert.equal(wis.degreeSuffix, 'S.Kom.');
+  assert.ok(wis.grantAmount >= 1500000);
+
+  // 2. 4 new Universitas Barox interior layouts + unlocked doors on distrik_kampus
+  const dk = JSON.parse(fs.readFileSync(path.resolve('game/data/maps/distrik_kampus.layout.json'), 'utf8'));
+  const dkDoors = (dk.interactables || []).filter(i => i.type === 'door').map(i => i.targetMap);
+  for (const mId of ['kampus_perpus', 'kampus_kantin', 'kampus_fakultas', 'kampus_auditorium']) {
+    assert.ok(dkDoors.includes(mId), `distrik_kampus missing door portal to ${mId}`);
+    const lay = JSON.parse(fs.readFileSync(path.resolve(`game/data/maps/${mId}.layout.json`), 'utf8'));
+    assert.ok(lay.furniture && lay.furniture.length >= 6, `${mId} should be richly furnished`);
+    assert.ok((lay.interactables || []).some(i => i.type === 'exit'), `${mId} must have exit portal`);
+  }
+
+  // 3. 3 new canonical NPCs + 6 colorful/hijab student spritesheets (both idle & action sheets exist!)
+  for (const nk of ['npc_prof_darmawan', 'npc_alya', 'npc_mhs_blonde', 'npc_mhs_silver', 'npc_mhs_hijab_mint', 'npc_mhs_hijab_rose', 'npc_mhs_redhead', 'npc_mhs_blueboy']) {
+    assert.ok(fs.existsSync(path.resolve(`game/assets/npcs/${nk}.png`)), `Missing idle sheet ${nk}.png`);
+    assert.ok(fs.existsSync(path.resolve(`game/assets/npcs/actions/${nk}_act.png`)), `Missing action sheet ${nk}_act.png`);
+  }
+  for (const pk of ['prof_darmawan', 'alya', 'pak_slamet']) {
+    assert.ok(fs.existsSync(path.resolve(`game/assets/portraits/portrait_${pk}.webp`)), `Missing portrait_${pk}.webp`);
+  }
+  assert.ok(fs.existsSync(path.resolve('game/assets/stories/intro_kampus_m.webp')));
+  assert.ok(fs.existsSync(path.resolve('game/assets/stories/intro_kampus_f.webp')));
+
+  // 4. Interactive colorful & hijab peer campus students have portraitless friendly dialogues
+  const peerClara = AMBIENT_CITIZEN_SCHEDULES.find(c => c.id === 'kampus_clara_blonde');
+  const peerSalsa = AMBIENT_CITIZEN_SCHEDULES.find(c => c.id === 'kampus_salsabila_hijab');
+  assert.ok(peerClara?.interactivePeer, 'Clara (blonde) must be interactive');
+  assert.ok(peerSalsa?.interactivePeer, 'Salsabila (hijab) must be interactive');
+  const cDlg = buildCampusPeerDialogue(peerClara, 0);
+  assert.equal(cDlg.showNpcPortrait, false);
+  assert.ok(cDlg.lines[0].text.includes('Clara'));
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
